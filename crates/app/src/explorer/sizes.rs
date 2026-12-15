@@ -15,8 +15,10 @@
 //!   subfolder, so opening one of those finds its subfolders already computed (same amount of
 //!   walking).
 //! - A change seen in a folder (a tab's watcher) marks the cached sizes of that folder and every
-//!   folder above it out of date, so going up recomputes them (showing the old values meanwhile). Changes deeper down that no tab watches show
-//!   after [`REUSE_FOR`] or F5.
+//!   folder above it out of date, so going up recomputes them (showing the old values meanwhile),
+//!   and so does a list that shows one of those folders as a row, in this tab or another: its row
+//!   is walked again once on screen ([`Explorer::refresh_outdated_sizes`], #1349). Changes deeper
+//!   down that no tab watches show after [`REUSE_FOR`] or F5.
 //! - New subfolders, or ones whose mtime changed (direct children added or removed), are recomputed
 //!   without F5. This only runs when the listing version changes, not on every render.
 //! - Volumes the search index follows live through the change journal (background service) are
@@ -34,7 +36,7 @@
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::time::{Duration, Instant, SystemTime};
 
 use arke_core::EntryKind;
@@ -74,6 +76,9 @@ impl Known {
 #[derive(Default)]
 pub(crate) struct SharedSizes {
     known: Mutex<HashMap<PathBuf, Known>>,
+    /// Counts the times a size went out of date, so a list can tell with one load that sizes it
+    /// shows may have (#1349).
+    outdated_rev: AtomicU64,
     /// Walks running right now.
     walking: Mutex<usize>,
     walk_done: Condvar,
@@ -123,13 +128,20 @@ impl SharedSizes {
     /// Something in `dir` changed: its size and those of the folders above it are out of date.
     /// They stay as the last known values (shown, and sorted by) until walked again, so a folder
     /// keeps its place in a list sorted by size instead of dropping to zero meanwhile (#161).
-    fn outdate_with_ancestors(&self, dir: &Path) {
+    /// Whether a size that was up to date is not now.
+    fn outdate_with_ancestors(&self, dir: &Path) -> bool {
         let mut known = self.known.lock();
+        let mut changed = false;
         for path in dir.ancestors() {
             if let Some(k) = known.get_mut(path) {
+                changed |= !k.outdated;
                 k.outdated = true;
             }
         }
+        if changed {
+            self.outdated_rev.fetch_add(1, Ordering::Relaxed);
+        }
+        changed
     }
 
     /// Waits for a walk slot; `None` if cancelled meanwhile.
@@ -187,8 +199,13 @@ fn shared(cx: &mut App) -> Arc<SharedSizes> {
 /// F5 on folders whose sizes were asked for: the next ask walks them again.
 pub(super) fn outdate(folders: impl Iterator<Item = PathBuf>, cx: &mut App) {
     let shared = shared(cx);
+    let mut changed = false;
     for folder in folders {
-        shared.outdate_with_ancestors(&folder);
+        changed |= shared.outdate_with_ancestors(&folder);
+    }
+    if changed {
+        // The lists that show these sizes look again at their next frame.
+        cx.refresh_windows();
     }
 }
 
@@ -346,6 +363,8 @@ pub(crate) struct FolderSizes {
     seen: HashMap<Arc<str>, Option<SystemTime>>,
     /// Listing version at the last recompute check
     checked_version: u64,
+    /// [`SharedSizes::outdated_rev`] when the sizes were last looked at for ones gone out of date
+    outdated_seen: u64,
     /// Tree revision and listing version when the expanded folders were last looked at
     /// ([`Explorer::track_expanded_folders`])
     tree_checked: Option<(u64, u64)>,
@@ -519,6 +538,7 @@ impl Explorer {
             && !self.folder_sizes.stale
         {
             self.refresh_changed_sizes();
+            self.refresh_outdated_sizes(cx);
             self.track_expanded_folders(cx);
             self.request_needed_sizes(cx);
             return;
@@ -540,6 +560,8 @@ impl Explorer {
         // F5 walks everything again; otherwise recent sizes are used as they are.
         let reuse = !std::mem::take(&mut self.folder_sizes.stale);
         let shared = shared(cx);
+        // Read before the sizes are, so one marked meanwhile is seen at the next look.
+        self.folder_sizes.outdated_seen = shared.outdated_rev.load(Ordering::Relaxed);
         let mut sizes = HashMap::new();
         let mut waiting = HashMap::new();
         for (name, modified) in &dirs {
@@ -696,6 +718,39 @@ impl Explorer {
         self.folder_sizes.seen.extend(changed.iter().cloned());
         // Like the rest: computed once on screen (or needed by the sort or the selection).
         self.folder_sizes.waiting.extend(changed);
+    }
+
+    /// Sizes shown that went out of date since the last look (#1349): something changed deep
+    /// inside a subfolder, which no change in this listing shows, and another tab's watcher, or an
+    /// operation, marked its cached size. They are walked again like any other size that waits:
+    /// once on screen, or needed by the sort or the selection, and show the old value meanwhile.
+    /// A load per frame when nothing changed.
+    fn refresh_outdated_sizes(&mut self, cx: &mut App) {
+        let Some(dir) = self.folder_sizes.dir.clone() else {
+            return;
+        };
+        let shared = shared(cx);
+        let rev = shared.outdated_rev.load(Ordering::Relaxed);
+        if rev == self.folder_sizes.outdated_seen {
+            return;
+        }
+        self.folder_sizes.outdated_seen = rev;
+        let mut stale = Vec::new();
+        {
+            let known = shared.known.lock();
+            for (name, modified) in &self.folder_sizes.seen {
+                // Already being worked out, or waiting to be.
+                if self.folder_sizes.pending.contains(name)
+                    || self.folder_sizes.waiting.contains_key(name)
+                {
+                    continue;
+                }
+                if known.get(&dir.join(&**name)).is_some_and(|k| k.outdated) {
+                    stale.push((Arc::clone(name), *modified));
+                }
+            }
+        }
+        self.folder_sizes.waiting.extend(stale);
     }
 
     /// The folders inside expanded folders (the Details view's tree, #1193) get sizes too, like
@@ -882,8 +937,11 @@ impl Explorer {
     /// The watcher saw a change in the folder shown: cached sizes of it and the folders above it
     /// are out of date.
     pub(super) fn folder_contents_changed(&self, cx: &mut App) {
-        if let Some(path) = self.model.as_ref().map(|m| m.path.as_path()) {
-            shared(cx).outdate_with_ancestors(path);
+        if let Some(path) = self.model.as_ref().map(|m| m.path.as_path())
+            && shared(cx).outdate_with_ancestors(path)
+        {
+            // The other lists that show a size of it (another tab, another window) look again.
+            cx.refresh_windows();
         }
     }
 
