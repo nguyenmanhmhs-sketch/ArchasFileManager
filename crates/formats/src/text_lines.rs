@@ -340,6 +340,24 @@ fn decode_line(
     let mut keep = content.len().min(max_bytes);
     if matches!(encoding, TextEncoding::Utf16Le | TextEncoding::Utf16Be) {
         keep &= !1;
+        // Not between the two halves of a character (#1573). A lone high surrogate is the file's
+        // own damage and stays a replacement character.
+        let unit = |at: usize| {
+            let pair = [content[at], content[at + 1]];
+            if encoding == TextEncoding::Utf16Le {
+                u16::from_le_bytes(pair)
+            } else {
+                u16::from_be_bytes(pair)
+            }
+        };
+        if cut
+            && keep >= 2
+            && keep + 2 <= content.len()
+            && (0xD800..0xDC00).contains(&unit(keep - 2))
+            && (0xDC00..0xE000).contains(&unit(keep))
+        {
+            keep -= 2;
+        }
     }
     let part = &content[..keep];
     let mut text = match encoding {
