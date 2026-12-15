@@ -4,8 +4,9 @@
 //! once picked there.
 //!
 //! A folder never set takes what the nearest folder above it set (#905): its view and sort from
-//! the nearest remembered one, and each of grouping, folder order and columns from the nearest
-//! one that has it. A folder set later above it reaches it the next time it opens.
+//! the nearest remembered one, and each of folder order and columns from the nearest one that has
+//! it. Not its grouping: that is the folder's own, or else the default in Settings (#478). A
+//! folder set later above it reaches it the next time it opens.
 //!
 //! Stored in its own file, `%APPDATA%\Arke\folder_views.json`, next to `settings.json` rather than
 //! inside it:
@@ -59,7 +60,8 @@ pub(crate) struct FolderView {
 }
 
 /// What a folder may set beyond its view and sort; `None` where it hasn't, which takes the
-/// nearest folder above that has (see [`FolderViews::resolve`]), or else the settings.
+/// nearest folder above that has (see [`FolderViews::resolve`]), or else the settings. The
+/// grouping is the exception: it never comes from a folder above.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(crate) struct Picked {
     /// How its list is grouped (#402, #478, #995).
@@ -71,16 +73,16 @@ pub(crate) struct Picked {
 }
 
 impl Picked {
-    /// What this lacks, from `farther`, a folder further up.
+    /// What this lacks, from `farther`, a folder further up. Not the grouping: that stays the
+    /// folder's own (#478).
     fn fill_from(&mut self, farther: &Self) {
-        self.group = self.group.or(farther.group);
         self.folders = self.folders.or(farther.folders);
         self.columns = self.columns.or(farther.columns);
     }
 
     /// Nothing is left to take from further up.
     const fn complete(&self) -> bool {
-        self.group.is_some() && self.folders.is_some() && self.columns.is_some()
+        self.folders.is_some() && self.columns.is_some()
     }
 }
 
@@ -92,7 +94,8 @@ pub(crate) struct Resolved {
     pub(crate) view: FolderView,
     /// `view` is the folder's own.
     pub(crate) own: bool,
-    /// Grouping, folder order and columns, each from the nearest folder that set it.
+    /// Folder order and columns, each from the nearest folder that set it; the grouping only
+    /// when this folder set it.
     pub(crate) picked: Picked,
 }
 
@@ -365,8 +368,8 @@ impl FolderViews {
     }
 
     /// How `path` is to be shown: its own remembered view, or the nearest remembered folder's
-    /// above it, with grouping, folder order and columns each from the nearest folder that set
-    /// it (#905). `None` when neither it nor any folder above it is remembered. Counts as a use
+    /// above it, with folder order and columns each from the nearest folder that set it (#905).
+    /// Its grouping is its own only (#478). `None` when neither it nor any folder above it is remembered. Counts as a use
     /// of `path` only. String work over the path's few ancestors; the file system isn't asked.
     pub(crate) fn resolve(&mut self, path: &Path) -> Option<Resolved> {
         let now = self.tick();
@@ -384,10 +387,15 @@ impl FolderViews {
             if let Some(resolved) = found.as_mut() {
                 resolved.picked.fill_from(&slot.view.picked);
             } else {
+                let mut picked = slot.view.picked;
+                if depth != 0 {
+                    // A folder above doesn't group this one (#478).
+                    picked.group = None;
+                }
                 found = Some(Resolved {
                     view: slot.view,
                     own: depth == 0,
-                    picked: slot.view.picked,
+                    picked,
                 });
             }
             if found.as_ref().is_some_and(|r| r.picked.complete()) {

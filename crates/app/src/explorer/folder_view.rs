@@ -5,9 +5,11 @@
 //!   view, icon size and sort, or else the nearest remembered folder's above it (#905), or else the
 //!   Settings defaults. Refreshing changes nothing.
 //! - Grouping, where folders go and the Details columns are picked per folder too (#309, #478,
-//!   #732, #1020). Each comes from the folder, or the nearest folder above it that picked it, or
-//!   the settings: the setting "Group items", where folders go and the columns in Settings stay
-//!   the defaults of folders that never picked their own, and reach them when changed.
+//!   #732, #1020). Where folders go and the columns come from the folder, or the nearest folder
+//!   above it that picked them, or the settings. The grouping comes from the folder itself or
+//!   the settings, never from a folder above (#478). The setting "Group items", where folders go
+//!   and the columns in Settings stay the defaults of folders that never picked their own, and
+//!   reach them when changed.
 //! - Picking a view, sort, grouping, folder order or columns records it for the folder shown.
 //!   Leaving a folder records nothing.
 //! - Search results neither record nor apply: they aren't a folder.
