@@ -134,7 +134,8 @@ impl Explorer {
                 .on_action(cx.listener(Self::menu_confirm))
                 .on_action(cx.listener(Self::menu_dismiss))
                 .on_key_down(cx.listener(Self::menu_key))
-                .on_mouse_down_out(cx.listener(|this, _: &MouseDownEvent, window, cx| {
+                .on_mouse_down_out(cx.listener(|this, e: &MouseDownEvent, window, cx| {
+                    log::info!("menu closes: {:?} button pressed in its window", e.button);
                     this.close_menu(window, cx);
                 }))
                 .into_any_element(),
@@ -183,6 +184,7 @@ impl Explorer {
             let dismiss: crate::popup::Dismiss = {
                 let this = this.clone();
                 Rc::new(move |cx| {
+                    log::info!("menu closes: a press beside its panel");
                     let _ = owner.update(cx, |_, window, cx| {
                         this.update(cx, |this, cx| this.close_menu(window, cx))
                     });
