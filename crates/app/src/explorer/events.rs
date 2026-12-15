@@ -828,11 +828,10 @@ impl Explorer {
             self.cursor = None;
         }
         // Otherwise a refresh keeps the selection.
-        self.model = Some(DirModel::new(
-            path.to_path_buf(),
-            pending.generation,
-            sorted_by,
-        ));
+        let arrived = DirModel::new(path.to_path_buf(), pending.generation, sorted_by);
+        if let Some(left) = self.model.replace(arrived) {
+            arke_core::model::free_aside(left.entries);
+        }
         self.filter.result = None;
         self.show_loading = false;
         self.loading_task = None;
