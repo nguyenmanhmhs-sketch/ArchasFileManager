@@ -320,7 +320,7 @@ impl Fs for RealFs {
         let name = path
             .file_name()
             .map_or_default(|n| n.to_string_lossy().into_owned());
-        Ok(Entry::from_metadata(&name, &meta))
+        Ok(Entry::from_metadata(&name, &meta, || path.to_path_buf()))
     }
 
     #[cfg(windows)]
