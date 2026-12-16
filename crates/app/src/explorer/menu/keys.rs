@@ -245,6 +245,9 @@ impl Explorer {
         true
     }
 
+    /// Enter: opens the highlighted submenu or runs the highlighted row. On one that can't be
+    /// picked (greyed while the highlight was on it) nothing happens and the menu stays, as a
+    /// click on it does; with no row highlighted the menu closes.
     pub(super) fn menu_confirm(
         &mut self,
         _: &MenuConfirm,
@@ -261,8 +264,10 @@ impl Explorer {
                 _ => None,
             }
         });
+        let on_row = (self.context_menu.open.as_ref()).is_some_and(|m| m.highlighted.is_some());
         match command {
             Some(command) => self.run_menu_command(command, window, cx),
+            None if on_row => {}
             None => self.close_menu(window, cx),
         }
     }
