@@ -384,6 +384,32 @@ impl Explorer {
                     }
                 }
             }
+            C::ToggleBookmarkGroup(group_id) => {
+                let target = match targets.first() {
+                    Some((path, is_dir)) => Some((path.clone(), !*is_dir)),
+                    None => self.current_path().map(|p| (PathBuf::from(p), false)),
+                };
+                if let Some((path, is_file)) = target {
+                    SettingsStore::global(cx).update(cx, |s, cx| {
+                        s.update(
+                            |st| {
+                                let present = st.bookmark_group(group_id).is_some_and(|g| {
+                                    g.items
+                                        .iter()
+                                        .any(|item| arke_core::path::same(&item.path, &path))
+                                });
+                                if present {
+                                    let _ = st.remove_bookmark_from_group(group_id, &path);
+                                } else {
+                                    st.set_bookmark_group_collapsed(group_id, false);
+                                    let _ = st.add_bookmark_to_group(group_id, path, is_file, None);
+                                }
+                            },
+                            cx,
+                        );
+                    });
+                }
+            }
         }
         cx.notify();
     }

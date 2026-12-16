@@ -61,6 +61,8 @@ pub(crate) enum PinSlot {
 pub(crate) enum SidebarSection {
     Home,
     Favorites,
+    /// User-defined bookmark groups (OneCommander-style), shown as a reorderable section.
+    Bookmarks,
     ThisPc,
     Network,
     /// Added in 0.11; 0.10 skips the name (`known_sections`) and shows the Shelf.
@@ -68,6 +70,30 @@ pub(crate) enum SidebarSection {
     /// The Recycle Bin's row, a section of its own since 0.13 (#1026): hidden while it isn't
     /// pinned (`Settings::recycle_pinned`), never stored in `hidden_sections`.
     RecycleBin,
+}
+
+/// One bookmarked folder or file inside a [`BookmarkGroup`].
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub(crate) struct BookmarkItem {
+    pub(crate) path: PathBuf,
+    /// Optional custom display name (`None` shows the folder or file name).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) name: Option<String>,
+    /// True when the bookmarked target is a file rather than a folder.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub(crate) is_file: bool,
+}
+
+/// A user-defined sidebar bookmark group.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub(crate) struct BookmarkGroup {
+    /// Stable unique id used for element IDs, dragging, and inline rename.
+    pub(crate) id: u64,
+    pub(crate) name: String,
+    #[serde(default)]
+    pub(crate) collapsed: bool,
+    #[serde(default)]
+    pub(crate) items: Vec<BookmarkItem>,
 }
 
 /// Reads the collapsed sections, skipping names this version doesn't know (a section added later):
@@ -908,6 +934,9 @@ pub(crate) struct Settings {
     /// Pinned folders on the tiles (at most [`FAVORITES_MAX`]). `None` means the defaults
     /// (Desktop, Downloads, Documents, Pictures, Music, Videos).
     pub(crate) favorites: Option<Vec<PathBuf>>,
+    /// User-defined sidebar bookmark groups.
+    #[serde(default)]
+    pub(crate) bookmark_groups: Vec<BookmarkGroup>,
     /// Folders pinned to Quick Access in File Explorer as of the last sync into the favorites
     /// (#45). `None` until the first sync. Kept so a folder removed from the favorites here is not
     /// added back while it stays pinned in Windows.
@@ -1306,6 +1335,7 @@ impl Default for Settings {
             place_names: crate::place_names::Names::new(),
             favorite_names: crate::place_names::Names::new(),
             favorite_files: Vec::new(),
+            bookmark_groups: Vec::new(),
             theme: ThemeMode::default(),
             accent: Accent::default(),
             tint: Tint::default(),
@@ -1814,6 +1844,246 @@ impl Settings {
         } else {
             Some(self.pin_file(path))
         }
+    }
+
+    // ─── Bookmark groups ─────────────────────────────────────────────────
+
+    /// Finds a bookmark group by `id`.
+    pub(crate) fn bookmark_group(&self, id: u64) -> Option<&BookmarkGroup> {
+        self.bookmark_groups.iter().find(|g| g.id == id)
+    }
+
+    /// Creates a new bookmark group with `name` and returns its stable `id`.
+    pub(crate) fn add_bookmark_group(&mut self, name: String) -> u64 {
+        let next = self
+            .bookmark_groups
+            .iter()
+            .map(|g| g.id)
+            .max()
+            .unwrap_or(0)
+            .saturating_add(1);
+        self.bookmark_groups.push(BookmarkGroup {
+            id: next,
+            name,
+            collapsed: false,
+            items: Vec::new(),
+        });
+        next
+    }
+
+    /// Renames a bookmark group when `name` is non-empty after trimming.
+    pub(crate) fn rename_bookmark_group(&mut self, id: u64, name: &str) -> bool {
+        let trimmed = name.trim();
+        if trimmed.is_empty() {
+            return false;
+        }
+        let Some(group) = self.bookmark_groups.iter_mut().find(|g| g.id == id) else {
+            return false;
+        };
+        if group.name == trimmed {
+            return false;
+        }
+        trimmed.clone_into(&mut group.name);
+        true
+    }
+
+    /// Removes a bookmark group, returning its previous index and value for Undo.
+    pub(crate) fn delete_bookmark_group(&mut self, id: u64) -> Option<(usize, BookmarkGroup)> {
+        let ix = self.bookmark_groups.iter().position(|g| g.id == id)?;
+        Some((ix, self.bookmark_groups.remove(ix)))
+    }
+
+    /// Restores a previously deleted bookmark group at `ix` (clamped to the end).
+    pub(crate) fn restore_bookmark_group(&mut self, ix: usize, group: BookmarkGroup) {
+        if self.bookmark_groups.iter().any(|g| g.id == group.id) {
+            return;
+        }
+        let at = ix.min(self.bookmark_groups.len());
+        self.bookmark_groups.insert(at, group);
+    }
+
+    /// Toggles whether bookmark group `id` is collapsed.
+    pub(crate) fn toggle_bookmark_group_collapsed(&mut self, id: u64) -> Option<bool> {
+        let group = self.bookmark_groups.iter_mut().find(|g| g.id == id)?;
+        group.collapsed = !group.collapsed;
+        Some(group.collapsed)
+    }
+
+    /// Expands or collapses bookmark group `id`.
+    pub(crate) fn set_bookmark_group_collapsed(&mut self, id: u64, collapsed: bool) -> bool {
+        let Some(group) = self.bookmark_groups.iter_mut().find(|g| g.id == id) else {
+            return false;
+        };
+        if group.collapsed == collapsed {
+            return false;
+        }
+        group.collapsed = collapsed;
+        true
+    }
+
+    /// Reorders bookmark group `id` according to `to` (Up, Down, Top, Bottom).
+    pub(crate) fn move_bookmark_group(
+        &mut self,
+        id: u64,
+        to: crate::key_reorder::KeyMove,
+    ) -> Option<(usize, usize)> {
+        let count = self.bookmark_groups.len();
+        let at = self.bookmark_groups.iter().position(|g| g.id == id)?;
+        let target = crate::key_reorder::target(at, count, to)?;
+        let group = self.bookmark_groups.remove(at);
+        self.bookmark_groups.insert(target, group);
+        Some((target, count))
+    }
+
+    /// Adds `path` to bookmark group `group_id` at `at` (or at the end when `None`).
+    /// Returns `false` if the group does not exist or already contains `path`.
+    pub(crate) fn add_bookmark_to_group(
+        &mut self,
+        group_id: u64,
+        path: PathBuf,
+        is_file: bool,
+        at: Option<usize>,
+    ) -> bool {
+        let Some(group) = self.bookmark_groups.iter_mut().find(|g| g.id == group_id) else {
+            return false;
+        };
+        if group
+            .items
+            .iter()
+            .any(|item| arke_core::path::same(&item.path, &path))
+        {
+            return false;
+        }
+        let ix = at.map_or(group.items.len(), |i| i.min(group.items.len()));
+        group.items.insert(
+            ix,
+            BookmarkItem {
+                path,
+                name: None,
+                is_file,
+            },
+        );
+        true
+    }
+
+    /// Removes `path` from bookmark group `group_id`, returning its previous index and item for Undo.
+    pub(crate) fn remove_bookmark_from_group(
+        &mut self,
+        group_id: u64,
+        path: &Path,
+    ) -> Option<(usize, BookmarkItem)> {
+        let group = self.bookmark_groups.iter_mut().find(|g| g.id == group_id)?;
+        let ix = group
+            .items
+            .iter()
+            .position(|item| arke_core::path::same(&item.path, path))?;
+        Some((ix, group.items.remove(ix)))
+    }
+
+    /// Restores a previously removed bookmark item into `group_id` at `ix`.
+    pub(crate) fn restore_bookmark_in_group(
+        &mut self,
+        group_id: u64,
+        ix: usize,
+        item: BookmarkItem,
+    ) {
+        let Some(group) = self.bookmark_groups.iter_mut().find(|g| g.id == group_id) else {
+            return;
+        };
+        if group
+            .items
+            .iter()
+            .any(|existing| arke_core::path::same(&existing.path, &item.path))
+        {
+            return;
+        }
+        let at = ix.min(group.items.len());
+        group.items.insert(at, item);
+    }
+
+    /// Sets a custom display name for a bookmark in `group_id`. Clearing or typing `default_name`
+    /// restores the default name (`None`).
+    pub(crate) fn rename_bookmark_in_group(
+        &mut self,
+        group_id: u64,
+        path: &Path,
+        name: &str,
+        default_name: &str,
+    ) -> bool {
+        let Some(group) = self.bookmark_groups.iter_mut().find(|g| g.id == group_id) else {
+            return false;
+        };
+        let Some(item) = group
+            .items
+            .iter_mut()
+            .find(|item| arke_core::path::same(&item.path, path))
+        else {
+            return false;
+        };
+        let trimmed = name.trim();
+        let next = if trimmed.is_empty() || trimmed == default_name {
+            None
+        } else {
+            Some(trimmed.to_owned())
+        };
+        if item.name == next {
+            return false;
+        }
+        item.name = next;
+        true
+    }
+
+    /// Moves bookmark `path` from `from_group` to `to_group` at `to_index`.
+    /// When moving across groups, avoids duplicating an entry that is already in `to_group`.
+    pub(crate) fn move_bookmark(
+        &mut self,
+        from_group: u64,
+        path: &Path,
+        to_group: u64,
+        to_index: usize,
+    ) -> bool {
+        if from_group == to_group {
+            let Some(group) = self.bookmark_groups.iter_mut().find(|g| g.id == from_group) else {
+                return false;
+            };
+            let Some(from_ix) = group
+                .items
+                .iter()
+                .position(|item| arke_core::path::same(&item.path, path))
+            else {
+                return false;
+            };
+            let target = to_index.min(group.items.len());
+            let dest = if from_ix < target {
+                target.saturating_sub(1)
+            } else {
+                target
+            };
+            if from_ix == dest {
+                return false;
+            }
+            let item = group.items.remove(from_ix);
+            group.items.insert(dest.min(group.items.len()), item);
+            return true;
+        }
+        let target_has_same = self.bookmark_groups.iter().any(|g| {
+            g.id == to_group
+                && g.items
+                    .iter()
+                    .any(|item| arke_core::path::same(&item.path, path))
+        });
+        if target_has_same || !self.bookmark_groups.iter().any(|g| g.id == to_group) {
+            return false;
+        }
+        let Some((_, item)) = self.remove_bookmark_from_group(from_group, path) else {
+            return false;
+        };
+        if let Some(group) = self.bookmark_groups.iter_mut().find(|g| g.id == to_group) {
+            let at = to_index.min(group.items.len());
+            group.items.insert(at, item);
+            return true;
+        }
+        false
     }
 }
 
@@ -4424,5 +4694,82 @@ mod tests {
             serde_json::json!([1, 2])
         );
         assert_eq!(settings.remote_places[1].other["label"], "A");
+    }
+
+    #[test]
+    fn bookmark_groups_crud_reorder_and_roundtrip() {
+        use crate::key_reorder::KeyMove;
+
+        // Legacy settings without `bookmark_groups` deserialize cleanly to an empty list.
+        let legacy: Settings = serde_json::from_str("{}").unwrap();
+        assert!(legacy.bookmark_groups.is_empty());
+
+        let mut s = Settings::default();
+        let g1 = s.add_bookmark_group("Work".to_owned());
+        let g2 = s.add_bookmark_group("Canvas".to_owned());
+        let g3 = s.add_bookmark_group("Cloud".to_owned());
+        assert_eq!([g1, g2, g3], [1, 2, 3]);
+
+        assert!(s.rename_bookmark_group(g1, "  To chuc thi  "));
+        assert_eq!(s.bookmark_group(g1).unwrap().name, "To chuc thi");
+        assert!(!s.rename_bookmark_group(g1, "   "));
+
+        assert_eq!(s.move_bookmark_group(g3, KeyMove::First), Some((0, 3)));
+        assert_eq!(
+            s.bookmark_groups.iter().map(|g| g.id).collect::<Vec<_>>(),
+            [g3, g1, g2]
+        );
+        assert_eq!(s.move_bookmark_group(g3, KeyMove::Later), Some((1, 3)));
+        assert_eq!(
+            s.bookmark_groups.iter().map(|g| g.id).collect::<Vec<_>>(),
+            [g1, g3, g2]
+        );
+        assert_eq!(s.move_bookmark_group(g1, KeyMove::Last), Some((2, 3)));
+        assert_eq!(
+            s.bookmark_groups.iter().map(|g| g.id).collect::<Vec<_>>(),
+            [g3, g2, g1]
+        );
+
+        let a = PathBuf::from(r"C:\a");
+        let b = PathBuf::from(r"C:\b");
+        assert!(s.add_bookmark_to_group(g1, a.clone(), false, None));
+        assert!(!s.add_bookmark_to_group(g1, a.clone(), false, None));
+        assert!(s.add_bookmark_to_group(g1, b.clone(), false, Some(0)));
+        assert_eq!(
+            s.bookmark_group(g1)
+                .unwrap()
+                .items
+                .iter()
+                .map(|i| i.path.as_path())
+                .collect::<Vec<_>>(),
+            [b.as_path(), a.as_path()]
+        );
+
+        assert!(s.rename_bookmark_in_group(g1, &a, "ExamFormat", "a"));
+        assert_eq!(
+            s.bookmark_group(g1).unwrap().items[1].name.as_deref(),
+            Some("ExamFormat")
+        );
+        assert!(s.rename_bookmark_in_group(g1, &a, "", "a"));
+        assert_eq!(s.bookmark_group(g1).unwrap().items[1].name, None);
+
+        // Reorder within group and move across groups.
+        assert!(s.move_bookmark(g1, &a, g1, 0));
+        assert_eq!(s.bookmark_group(g1).unwrap().items[0].path, a);
+        assert!(s.move_bookmark(g1, &a, g2, 0));
+        assert_eq!(s.bookmark_group(g1).unwrap().items.len(), 1);
+        assert_eq!(s.bookmark_group(g2).unwrap().items[0].path, a);
+
+        // Delete and restore group.
+        let (ix, removed) = s.delete_bookmark_group(g2).unwrap();
+        assert_eq!(s.bookmark_groups.len(), 2);
+        s.restore_bookmark_group(ix, removed);
+        assert_eq!(s.bookmark_groups.len(), 3);
+        assert_eq!(s.bookmark_groups[ix].id, g2);
+
+        // Round-trip JSON.
+        let json = serde_json::to_string(&s).unwrap();
+        let back: Settings = serde_json::from_str(&json).unwrap();
+        assert_eq!(back.bookmark_groups, s.bookmark_groups);
     }
 }

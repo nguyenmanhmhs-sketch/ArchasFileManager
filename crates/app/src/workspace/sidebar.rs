@@ -35,6 +35,7 @@ use crate::shell::{KnownFolder, PlaceKind};
 use crate::text_input::TextInput;
 use crate::theme;
 
+use bookmarks::{BookmarkRename, BookmarkState, GroupRename};
 use favorites::FavoriteRename;
 use tree::Tree;
 
@@ -44,6 +45,7 @@ use super::tabdrag::PlaceRow;
 use gpui::px;
 
 mod actions;
+mod bookmarks;
 mod favorites;
 mod layout;
 mod menu;
@@ -203,6 +205,42 @@ pub(super) enum SidebarAction {
     DiskCleanup(PathBuf),
     /// Arranging a region: a row of its menu (`workspace/arrange.rs`).
     Layout(super::arrange::LayoutAction),
+    /// Bookmark groups (OneCommander-style, `sidebar/bookmarks.rs`).
+    BookmarkGroupNew,
+    BookmarkGroupRename(u64),
+    BookmarkGroupMove {
+        id: u64,
+        to: crate::key_reorder::KeyMove,
+    },
+    BookmarkGroupDelete(u64),
+    BookmarkAddCurrent(u64),
+    BookmarkRename {
+        group_id: u64,
+        path: PathBuf,
+    },
+    BookmarkRemove {
+        group_id: u64,
+        path: PathBuf,
+    },
+    BookmarkMoveToGroupMenu {
+        from_group: u64,
+        path: PathBuf,
+    },
+    BookmarkMoveToGroup {
+        from_group: u64,
+        path: PathBuf,
+        to_group: u64,
+    },
+    AddToBookmarkGroupMenu {
+        path: PathBuf,
+        is_file: bool,
+    },
+    AddToBookmarkGroup {
+        group_id: u64,
+        path: PathBuf,
+        is_file: bool,
+        present: bool,
+    },
 }
 
 /// One row of a sidebar or Home menu.
@@ -434,6 +472,9 @@ pub(crate) struct Sidebar {
     pub(super) place_rename: Option<super::place_rename::PlaceRename>,
     /// The favorite being renamed in place (#259).
     pub(super) favorite_rename: Option<FavoriteRename>,
+    pub(super) group_rename: Option<GroupRename>,
+    pub(super) bookmark_rename: Option<BookmarkRename>,
+    pub(super) bookmarks: BookmarkState,
     /// The pinned tab being renamed in place.
     pub(super) tab_rename: Option<super::tab_rename::TabRename>,
     /// Folders the tree expanded by itself to show the current folder (#241). They collapse again
@@ -529,6 +570,9 @@ impl Sidebar {
             rail_below_scroll: ScrollHandle::new(),
             place_rename: None,
             favorite_rename: None,
+            group_rename: None,
+            bookmark_rename: None,
+            bookmarks: BookmarkState::default(),
             tab_rename: None,
             tree_auto: HashSet::new(),
             followed: None,

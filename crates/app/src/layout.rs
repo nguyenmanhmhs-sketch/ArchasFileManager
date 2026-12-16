@@ -109,6 +109,8 @@ pub(crate) enum Item {
     /// 0.13 (#1028).
     Shelf,
     ThisPc,
+    /// User-defined bookmark groups (OneCommander-style), placed after This PC by default.
+    Bookmarks,
     Network,
     /// The vertical tabs (with the tabs on top, the sidebar has none).
     Tabs,
@@ -143,6 +145,7 @@ impl Region {
                 Item::RecycleBin,
                 Item::Shelf,
                 Item::ThisPc,
+                Item::Bookmarks,
                 Item::Network,
                 Item::Tabs,
             ],
@@ -197,7 +200,7 @@ impl Area {
 
 impl Item {
     /// Every item.
-    pub(crate) const ALL: [Self; 26] = [
+    pub(crate) const ALL: [Self; 27] = [
         Self::Back,
         Self::Forward,
         Self::Refresh,
@@ -222,6 +225,7 @@ impl Item {
         Self::RecycleBin,
         Self::Shelf,
         Self::ThisPc,
+        Self::Bookmarks,
         Self::Network,
         Self::Tabs,
     ];
@@ -253,6 +257,7 @@ impl Item {
             Self::RecycleBin => "recycle_bin",
             Self::Shelf => "shelf",
             Self::ThisPc => "this_pc",
+            Self::Bookmarks => "bookmarks",
             Self::Network => "network",
             Self::Tabs => "tabs",
         }
@@ -280,6 +285,7 @@ impl Item {
             | Self::RecycleBin
             | Self::Shelf
             | Self::ThisPc
+            | Self::Bookmarks
             | Self::Network
             | Self::Tabs => Region::Sidebar,
         }
@@ -327,6 +333,7 @@ impl Item {
             Self::RecycleBin => t!("recycle.title"),
             Self::Shelf => t!("shelf.title"),
             Self::ThisPc => t!("sidebar.this_pc"),
+            Self::Bookmarks => t!("sidebar.bookmarks"),
             Self::Network => t!("sidebar.network"),
             Self::Tabs => t!("sidebar.tabs"),
         }
@@ -340,6 +347,7 @@ impl Item {
             Self::RecycleBin => SidebarSection::RecycleBin,
             Self::Shelf => SidebarSection::Shelf,
             Self::ThisPc => SidebarSection::ThisPc,
+            Self::Bookmarks => SidebarSection::Bookmarks,
             Self::Network => SidebarSection::Network,
             _ => return None,
         })
@@ -353,6 +361,7 @@ impl Item {
             SidebarSection::RecycleBin => Self::RecycleBin,
             SidebarSection::Shelf => Self::Shelf,
             SidebarSection::ThisPc => Self::ThisPc,
+            SidebarSection::Bookmarks => Self::Bookmarks,
             SidebarSection::Network => Self::Network,
         }
     }
@@ -951,6 +960,7 @@ mod tests {
                 "recycle_bin",
                 "shelf",
                 "this_pc",
+                "bookmarks",
                 "tabs",
                 "network"
             ]

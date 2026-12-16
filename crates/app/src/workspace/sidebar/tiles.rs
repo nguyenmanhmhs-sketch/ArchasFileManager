@@ -342,6 +342,7 @@ impl Sidebar {
                 // Shift+Alt with the arrows moves it among the tiles (#836).
                 pin: Some((row_menu, crate::settings::PinSlot::Tile(ix))),
                 section: None,
+                bookmark: None,
             },
             self.workspace.clone(),
         )

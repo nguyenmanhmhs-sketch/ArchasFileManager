@@ -139,8 +139,10 @@ fn file_insert(window: &Window, cx: &App) -> Option<(PinSlot, Option<Mark>)> {
     let (list, ix) = place.item?;
     let area = if list == TILES {
         PinArea::Tiles
-    } else {
+    } else if list == LIST {
         PinArea::List
+    } else {
+        return None;
     };
     let mark = match at {
         Insert::Before => Some(Mark {

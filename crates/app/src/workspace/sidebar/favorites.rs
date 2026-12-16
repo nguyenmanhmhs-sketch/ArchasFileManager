@@ -574,6 +574,7 @@ impl Sidebar {
                 pin: None,
                 // A section of its own: Shift+Alt with the arrows moves it among the others.
                 section: Some(crate::layout::Item::RecycleBin),
+                bookmark: None,
             },
             self.workspace.clone(),
         )
@@ -591,7 +592,11 @@ impl Sidebar {
 
 /// What a favorite on the tiles is called without a name of its own: the place's name (a mapped
 /// drive's custom one included), or the folder's.
-fn favorite_default(names: &crate::place_names::Names, places: &[Place], path: &Path) -> String {
+pub(super) fn favorite_default(
+    names: &crate::place_names::Names,
+    places: &[Place],
+    path: &Path,
+) -> String {
     places.iter().find(|p| p.path == path).map_or_else(
         || display_name(path),
         |p| crate::place_names::place_label(names, p),

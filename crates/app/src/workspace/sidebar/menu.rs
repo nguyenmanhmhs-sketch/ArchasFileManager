@@ -53,7 +53,11 @@ pub(super) const fn menu_glyph(action: &SidebarAction) -> Option<Icon> {
         A::MoveToList(_) => Icon::ViewList,
         A::MoveToTiles(_) => Icon::ViewGrid,
         A::HidePlace(_) => Icon::EyeOff,
-        A::RenamePlace(_) | A::RenameFavorite(_) | A::RenameTab(_) => Icon::Rename,
+        A::RenamePlace(_)
+        | A::RenameFavorite(_)
+        | A::RenameTab(_)
+        | A::BookmarkGroupRename(_)
+        | A::BookmarkRename { .. } => Icon::Rename,
         A::OpenTerminal(_) => Icon::Terminal,
         A::OpenInExplorer(_) => Icon::Explorer,
         A::CopyPath(_) => Icon::CopyPath,
@@ -65,7 +69,7 @@ pub(super) const fn menu_glyph(action: &SidebarAction) -> Option<Icon> {
         }
         A::EjectDrive(_) => Icon::ArrowUp,
         A::FormatDrive(_) => Icon::Drive,
-        A::DiskCleanup(_) | A::EmptyRecycleBin => Icon::Trash,
+        A::DiskCleanup(_) | A::EmptyRecycleBin | A::BookmarkGroupDelete(_) => Icon::Trash,
         A::DisconnectDrive(_) => Icon::Power,
         A::MapDrive => Icon::NetDrive,
         A::ToggleSearchNetwork(_) => Icon::Search,
@@ -76,9 +80,10 @@ pub(super) const fn menu_glyph(action: &SidebarAction) -> Option<Icon> {
         | A::ShelfRemove(_)
         | A::ShelfClear
         | A::CloseTab(_)
-        | A::CloseSide(_) => Icon::Close,
+        | A::CloseSide(_)
+        | A::BookmarkRemove { .. } => Icon::Close,
         A::DuplicateTab(_) => Icon::TabNew,
-        A::NewTab => Icon::Plus,
+        A::NewTab | A::BookmarkGroupNew | A::BookmarkAddCurrent(_) => Icon::Plus,
         A::OpenWorkspaces | A::SaveWorkspace => Icon::Workspaces,
         A::OpenCommandPalette => Icon::Bolt,
         A::TabsToSide => Icon::TabsSide,
@@ -90,11 +95,18 @@ pub(super) const fn menu_glyph(action: &SidebarAction) -> Option<Icon> {
         A::WindowClose => Icon::WinClose,
         A::OpenSettings => Icon::Settings,
         A::SetSidebarPeek(_) => Icon::Sidebar,
-        A::ToggleFollow(true) | A::FavoritesAsList(true) => Icon::Check,
+        A::ToggleFollow(true)
+        | A::FavoritesAsList(true)
+        | A::AddToBookmarkGroup { present: true, .. } => Icon::Check,
         A::Layout(action) => return action.glyph(),
+        A::BookmarkGroupMove { .. }
+        | A::BookmarkMoveToGroupMenu { .. }
+        | A::BookmarkMoveToGroup { .. }
+        | A::AddToBookmarkGroupMenu { .. }
+        | A::AddToBookmarkGroup { present: false, .. }
         // The saved workspaces under "Save tabs as workspace…" are a list of names, set in under
         // its icon.
-        A::ToggleFollow(false)
+        | A::ToggleFollow(false)
         | A::FavoritesAsList(false)
         | A::CloseOtherTabs(_)
         | A::CloseAllTabs
@@ -118,7 +130,10 @@ fn access_name(label: &str, action: &SidebarAction) -> Option<&'static str> {
         A::RestoreAllRecycled => "restore_all",
         A::MoveToList(_) => "move_list",
         A::MoveToTiles(_) => "move_tiles",
-        A::RenamePlace(_) | A::RenameFavorite(_) => "rename",
+        A::RenamePlace(_)
+        | A::RenameFavorite(_)
+        | A::BookmarkGroupRename(_)
+        | A::BookmarkRename { .. } => "rename",
         A::DisconnectDrive(_) => "disconnect",
         A::EjectDrive(_) => "eject",
         A::FormatDrive(_) => "format",
@@ -172,7 +187,16 @@ fn access_name(label: &str, action: &SidebarAction) -> Option<&'static str> {
         | A::MoreWorkspaces
         | A::OpenCommandPalette
         | A::TabsToSide
-        | A::Layout(_) => return None,
+        | A::Layout(_)
+        | A::BookmarkGroupNew
+        | A::BookmarkGroupMove { .. }
+        | A::BookmarkGroupDelete(_)
+        | A::BookmarkAddCurrent(_)
+        | A::BookmarkRemove { .. }
+        | A::BookmarkMoveToGroupMenu { .. }
+        | A::BookmarkMoveToGroup { .. }
+        | A::AddToBookmarkGroupMenu { .. }
+        | A::AddToBookmarkGroup { .. } => return None,
     })
 }
 
@@ -210,7 +234,11 @@ const fn menu_group(action: &SidebarAction) -> u8 {
         | A::MoveToTiles(_)
         | A::RenamePlace(_)
         | A::RenameFavorite(_)
-        | A::HidePlace(_) => 1,
+        | A::HidePlace(_)
+        | A::BookmarkRename { .. }
+        | A::BookmarkMoveToGroupMenu { .. }
+        | A::BookmarkRemove { .. }
+        | A::AddToBookmarkGroupMenu { .. } => 1,
         // The Recycle Bin row's own commands, a group of their own between opening and the
         // favorites' rows; a recent file's own row, after its properties (in another menu).
         A::EmptyRecycleBin | A::RestoreAllRecycled | A::RemoveRecent(_) => 13,
@@ -253,6 +281,11 @@ const fn menu_group(action: &SidebarAction) -> u8 {
         // Saving the tabs as a workspace, and the saved ones to open.
         A::SaveWorkspace | A::OpenWorkspace { .. } | A::MoreWorkspaces => 19,
         A::Layout(action) => 20 + action.group(),
+        A::BookmarkGroupRename(_) => 30,
+        A::BookmarkGroupMove { .. } => 31,
+        A::BookmarkGroupNew | A::BookmarkAddCurrent(_) => 32,
+        A::BookmarkGroupDelete(_) => 33,
+        A::BookmarkMoveToGroup { .. } | A::AddToBookmarkGroup { .. } => 34,
     }
 }
 
@@ -260,7 +293,9 @@ const fn menu_group(action: &SidebarAction) -> u8 {
 pub(super) const fn menu_checked(action: &SidebarAction) -> bool {
     matches!(
         action,
-        SidebarAction::ToggleFollow(true) | SidebarAction::FavoritesAsList(true)
+        SidebarAction::ToggleFollow(true)
+            | SidebarAction::FavoritesAsList(true)
+            | SidebarAction::AddToBookmarkGroup { present: true, .. }
     )
 }
 
@@ -294,9 +329,9 @@ pub(in crate::workspace) fn file_menu(path: &Path) -> Vec<SidebarRow> {
 
 /// The menu of a favorite that is a file (#348): a file's rows, as a recent file's on Home has
 /// them, with the favorite's own (remove, rename) and Copy beside Copy path.
-fn favorite_file_menu(path: &Path) -> Vec<SidebarRow> {
+fn favorite_file_menu(path: &Path, has_bookmark_groups: bool) -> Vec<SidebarRow> {
     let path = path.to_path_buf();
-    vec![
+    let mut items = vec![
         row(t!("menu.open"), SidebarAction::OpenFile(path.clone())),
         row(
             t!("menu.open_file_location"),
@@ -306,6 +341,17 @@ fn favorite_file_menu(path: &Path) -> Vec<SidebarRow> {
             t!("sidebar.remove_favorite"),
             SidebarAction::TogglePin(path.clone()),
         ),
+    ];
+    if has_bookmark_groups {
+        items.push(row(
+            t!("sidebar.add_to_group"),
+            SidebarAction::AddToBookmarkGroupMenu {
+                path: path.clone(),
+                is_file: true,
+            },
+        ));
+    }
+    items.extend([
         row(
             t!("menu.rename"),
             SidebarAction::RenameFavorite(path.clone()),
@@ -316,7 +362,8 @@ fn favorite_file_menu(path: &Path) -> Vec<SidebarRow> {
             t!("menu.properties"),
             SidebarAction::Properties(path, false),
         ),
-    ]
+    ]);
+    items
 }
 
 pub(in crate::workspace) struct SidebarMenu {
@@ -395,7 +442,7 @@ impl Workspace {
         let settings = &store.read(cx).settings;
         let favorite = matches!(at, MenuFor::Favorite | MenuFor::HomeFavorite);
         if favorite && settings.is_favorite_file(path) {
-            return favorite_file_menu(path);
+            return favorite_file_menu(path, !settings.bookmark_groups.is_empty());
         }
         // The place itself (a drive, a network place, a favorite), not a folder in its tree.
         let top = !matches!(at, MenuFor::Tree { depth } if depth > 0);
@@ -423,6 +470,15 @@ impl Workspace {
             },
             SidebarAction::TogglePin(place.clone()),
         ));
+        if !settings.bookmark_groups.is_empty() {
+            items.push(row(
+                t!("sidebar.add_to_group"),
+                SidebarAction::AddToBookmarkGroupMenu {
+                    path: place.clone(),
+                    is_file: false,
+                },
+            ));
+        }
         let on_tiles = settings.tiles(places).iter().any(|p| p == path);
         let in_list = settings.pinned.iter().any(|p| p == path);
         if on_tiles && favorite {

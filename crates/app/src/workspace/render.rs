@@ -55,6 +55,7 @@ impl Render for Workspace {
         self.sidebar.update(cx, |s, cx| {
             s.favorite_drag.frame();
             s.pin_target.update(window, cx);
+            s.bookmarks.frame(window, cx);
         });
         self.tab_layout.borrow_mut().clear();
         self.sync_locks(cx);

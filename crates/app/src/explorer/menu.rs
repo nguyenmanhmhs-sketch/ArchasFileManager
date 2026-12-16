@@ -231,6 +231,8 @@ pub(crate) enum MenuCommand {
     /// Pin or unpin (the current folder if nothing is selected). Goes to the tiles if one is free,
     /// else the list below.
     TogglePin,
+    /// Add or remove the selected item (or current folder) in bookmark group `u64`.
+    ToggleBookmarkGroup(u64),
     /// Open this folder in a new window.
     OpenInNewWindow,
     /// Windows Properties dialog, opened in the menu process so third-party property sheets stay

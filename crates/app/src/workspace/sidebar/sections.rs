@@ -218,6 +218,7 @@ pub(super) fn section_id(section: SidebarSection) -> (&'static str, SharedString
         // Kept from when the heading only labelled the pinned list.
         SidebarSection::Favorites => ("pin-list-label", t!("sidebar.favorites")),
         SidebarSection::ThisPc => ("this-pc-header", t!("sidebar.this_pc")),
+        SidebarSection::Bookmarks => ("bookmarks-header", t!("sidebar.bookmarks")),
         SidebarSection::Network => ("network-header", t!("sidebar.network")),
         // The Shelf's row, not a heading; the name is what the menu of the empty space lists.
         SidebarSection::Shelf => ("shelf-row", t!("shelf.title")),
@@ -234,6 +235,7 @@ const fn section_icon(section: SidebarSection) -> Icon {
         SidebarSection::Home => Icon::KfHome,
         SidebarSection::Favorites => Icon::Pin,
         SidebarSection::ThisPc => Icon::Drive,
+        SidebarSection::Bookmarks => Icon::Folder,
         SidebarSection::Network => Icon::Globe,
         SidebarSection::Shelf => Icon::Shelf,
         SidebarSection::RecycleBin => Icon::Trash,
@@ -255,6 +257,7 @@ fn heading_row(section: SidebarSection, collapsed: bool) -> NavRow {
         menu: Some(Rc::new(move |_, cx| section_menu(section, cx))),
         pin: None,
         section: Some(Item::of_section(section)),
+        bookmark: None,
     }
 }
 
@@ -287,6 +290,12 @@ pub(in crate::workspace) fn item_menu(item: Item, cx: &App) -> Vec<SidebarRow> {
                 SidebarAction::Layout(super::super::arrange::LayoutAction::DefaultFolders),
             ));
         }
+    }
+    if item == Item::Bookmarks {
+        items.push(row(
+            t!("sidebar.new_group"),
+            SidebarAction::BookmarkGroupNew,
+        ));
     }
     items.extend(arrange::item_rows(item, &shown));
     items.extend(Workspace::sidebar_space_menu(cx));

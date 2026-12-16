@@ -100,7 +100,9 @@ impl Workspace {
         self.menu = None;
         match action {
             // Its row opens a submenu (`submenu.rs`).
-            SidebarAction::MoreOptions(_) => {}
+            SidebarAction::MoreOptions(_)
+            | SidebarAction::BookmarkMoveToGroupMenu { .. }
+            | SidebarAction::AddToBookmarkGroupMenu { .. } => {}
             SidebarAction::ShelfToHere { .. }
             | SidebarAction::ShelfClear
             | SidebarAction::ShelfRemove(_)
@@ -114,6 +116,32 @@ impl Workspace {
             }
             SidebarAction::SetSidebarPeek(on) => Self::set_sidebar_peek(on, cx),
             SidebarAction::Layout(layout) => self.run_layout_action(layout, window, cx),
+            SidebarAction::BookmarkGroupNew => self.new_bookmark_group(window, cx),
+            SidebarAction::BookmarkGroupRename(id) => self.start_group_rename(id, window, cx),
+            SidebarAction::BookmarkGroupMove { id, to } => self.move_bookmark_group(id, to, cx),
+            SidebarAction::BookmarkGroupDelete(id) => self.delete_bookmark_group(id, cx),
+            SidebarAction::BookmarkAddCurrent(id) => self.add_current_to_bookmark_group(id, cx),
+            SidebarAction::BookmarkRename { group_id, path } => {
+                self.start_bookmark_rename(group_id, &path, window, cx);
+            }
+            SidebarAction::BookmarkRemove { group_id, path } => {
+                self.remove_bookmark_from_group(group_id, &path, cx);
+            }
+            SidebarAction::BookmarkMoveToGroup {
+                from_group,
+                path,
+                to_group,
+            } => {
+                self.move_bookmark_to_group(from_group, &path, to_group, cx);
+            }
+            SidebarAction::AddToBookmarkGroup {
+                group_id,
+                path,
+                is_file,
+                present,
+            } => {
+                self.toggle_bookmark_in_group(group_id, &path, is_file, present, cx);
+            }
             SidebarAction::ToggleFollow(on) => self.set_follow(!on, cx),
             SidebarAction::OpenFile(path) => self.open_with_shell(path, cx),
             SidebarAction::RevealFile(path) => {

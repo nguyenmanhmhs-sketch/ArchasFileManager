@@ -265,15 +265,29 @@ impl Explorer {
         cx: &mut Context<Self>,
     ) -> ContextMenu {
         let targets = self.menu_targets();
-        let pinned = {
+        let (pinned, bookmark_groups): (bool, Vec<(u64, String, bool)>) = {
             let store = SettingsStore::global(cx);
             let settings = &store.read(cx).settings;
-            match targets.first() {
-                Some((path, _)) => settings.is_pinned(path, &self.places),
-                None => self
-                    .current_path()
-                    .is_some_and(|p| settings.is_pinned(p, &self.places)),
-            }
+            let target_path: Option<&std::path::Path> = match targets.as_slice() {
+                [(path, _)] => Some(path.as_path()),
+                [] => self.current_path(),
+                _ => None,
+            };
+            let pinned = target_path.is_some_and(|p| settings.is_pinned(p, &self.places));
+            let groups = target_path.map_or_default(|p| {
+                settings
+                    .bookmark_groups
+                    .iter()
+                    .map(|g| {
+                        let present = g
+                            .items
+                            .iter()
+                            .any(|item| arke_core::path::same(&item.path, p));
+                        (g.id, g.name.clone(), present)
+                    })
+                    .collect()
+            });
+            (pinned, groups)
         };
         // Background menu: "Undo <operation>" names the operation it would undo.
         let undo = crate::explorer::UndoHistory::last(cx)
@@ -307,6 +321,7 @@ impl Explorer {
         let mut entries = self.build_menu(
             &targets,
             pinned,
+            &bookmark_groups,
             (undo, redo),
             &apps,
             net_search,
@@ -634,6 +649,34 @@ impl Explorer {
         }
     }
 
+    /// "Add to bookmark group ›": toggles the selected item or current folder in each group.
+    fn bookmark_groups_submenu(groups: &[(u64, String, bool)]) -> MenuEntry {
+        use MenuCommand as C;
+        let children = groups
+            .iter()
+            .map(|(id, name, present)| {
+                checked_item(
+                    gpui::SharedString::from(name.clone()),
+                    None,
+                    C::ToggleBookmarkGroup(*id),
+                    *present,
+                )
+            })
+            .collect();
+        MenuEntry::Submenu {
+            label: t!("sidebar.add_to_group").into(),
+            access: None,
+            enabled: true,
+            icon: None,
+            glyph: Some(Icon::Folder),
+            children,
+            shell: false,
+            lazy: None,
+            key: None,
+            pin: None,
+        }
+    }
+
     #[expect(
         clippy::too_many_lines,
         reason = "One section per menu kind (background, single, multi), listed top to bottom as on screen"
@@ -642,6 +685,7 @@ impl Explorer {
         &self,
         targets: &[(PathBuf, bool)],
         pinned: bool,
+        bookmark_groups: &[(u64, String, bool)],
         (undo, redo): (Option<String>, Option<String>),
         apps: &[OpenWithApp],
         net_search: Option<bool>,
@@ -693,6 +737,11 @@ impl Explorer {
                 ),
                 MenuEntry::Separator,
                 item(pin_label(pinned), None, C::TogglePin),
+            ]);
+            if !bookmark_groups.is_empty() {
+                entries.push(Self::bookmark_groups_submenu(bookmark_groups));
+            }
+            entries.extend([
                 // The folder's own, as Alt+Enter with nothing selected; Windows' would open
                 // Explorer's dialog from "Show more options" otherwise.
                 item(
@@ -748,6 +797,9 @@ impl Explorer {
             ));
             entries.push(MenuEntry::Separator);
             entries.push(item(pin_label(pinned), None, C::TogglePin));
+            if !bookmark_groups.is_empty() {
+                entries.push(Self::bookmark_groups_submenu(bookmark_groups));
+            }
             // Network folders can be added to whole-PC search on their own, so large shares needn't
             // be indexed whole.
             if let Some(searched) = net_search {
@@ -909,6 +961,9 @@ impl Explorer {
             entries.push(super::open_with::open_with_submenu(apps));
             // A file can be a favorite too (#348), a row of the sidebar's list that opens it.
             entries.push(item(file_pin_label(pinned), None, C::TogglePin));
+            if !bookmark_groups.is_empty() {
+                entries.push(Self::bookmark_groups_submenu(bookmark_groups));
+            }
         }
         entries.push(item(
             lab("shelf", t!("menu.add_to_shelf")),

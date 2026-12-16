@@ -249,6 +249,7 @@ impl Sidebar {
         let settings = &SettingsStore::global(cx).read(cx).settings;
         let this_pc_collapsed = settings.is_collapsed(SidebarSection::ThisPc);
         let this_pc_hidden = settings.is_hidden(SidebarSection::ThisPc);
+        let bookmarks_hidden = settings.is_hidden(SidebarSection::Bookmarks);
         let network_collapsed = settings.is_collapsed(SidebarSection::Network);
         let network_hidden = settings.is_hidden(SidebarSection::Network);
         let shelf_hidden = settings.is_hidden(SidebarSection::Shelf);
@@ -349,6 +350,13 @@ impl Sidebar {
                         let start = items.len();
                         self.render_this_pc(places, current, network_hidden, &mut items, cx);
                         self.drop_in(SidebarSection::ThisPc, &mut items, start);
+                    }
+                }
+                Item::Bookmarks => {
+                    if !bookmarks_hidden {
+                        self.render_bookmark_groups(current, rule, &mut items, cx);
+                    } else if editing {
+                        items.push(hidden_section_row(Item::Bookmarks));
                     }
                 }
                 Item::Network => {
@@ -491,6 +499,7 @@ impl Sidebar {
                 menu: Some(Rc::new(|_, cx| Workspace::tabs_heading_menu(cx))),
                 pin: None,
                 section: Some(Item::Tabs),
+                bookmark: None,
             },
             self.workspace.clone(),
         )

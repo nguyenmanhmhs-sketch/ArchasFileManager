@@ -82,10 +82,53 @@ pub(in crate::workspace) struct WholeMenu {
 /// Whether a row opens a submenu (it has a chevron).
 pub(super) const fn opens_submenu(action: &SidebarAction) -> bool {
     match action {
-        SidebarAction::MoreOptions(_) => true,
+        SidebarAction::MoreOptions(_)
+        | SidebarAction::BookmarkMoveToGroupMenu { .. }
+        | SidebarAction::AddToBookmarkGroupMenu { .. } => true,
         SidebarAction::Layout(layout) => layout.opens_list(),
         _ => false,
     }
+}
+
+fn bookmark_submenu_rows(action: &SidebarAction, cx: &gpui::App) -> Vec<SidebarRow> {
+    SettingsStore::try_global(cx).map_or_else(Vec::new, |s| {
+        let groups = &s.read(cx).settings.bookmark_groups;
+        match action {
+            SidebarAction::BookmarkMoveToGroupMenu { from_group, path } => groups
+                .iter()
+                .filter(|g| g.id != *from_group)
+                .map(|g| {
+                    row(
+                        g.name.clone().into(),
+                        SidebarAction::BookmarkMoveToGroup {
+                            from_group: *from_group,
+                            path: path.clone(),
+                            to_group: g.id,
+                        },
+                    )
+                })
+                .collect(),
+            SidebarAction::AddToBookmarkGroupMenu { path, is_file } => groups
+                .iter()
+                .map(|g| {
+                    let present = g
+                        .items
+                        .iter()
+                        .any(|item| arke_core::path::same(&item.path, path));
+                    row(
+                        g.name.clone().into(),
+                        SidebarAction::AddToBookmarkGroup {
+                            group_id: g.id,
+                            path: path.clone(),
+                            is_file: *is_file,
+                            present,
+                        },
+                    )
+                })
+                .collect(),
+            _ => Vec::new(),
+        }
+    })
 }
 
 impl Workspace {
@@ -183,6 +226,14 @@ impl Workspace {
         };
         let (rows, actions) = match &action {
             SidebarAction::MoreOptions(path) => (SideRows::Windows(path.clone()), Vec::new()),
+            SidebarAction::BookmarkMoveToGroupMenu { .. }
+            | SidebarAction::AddToBookmarkGroupMenu { .. } => {
+                let rows = bookmark_submenu_rows(&action, cx);
+                (
+                    SideRows::Own(side_rows(&rows, false, |_| None)),
+                    rows.into_iter().map(|(_, action)| action).collect(),
+                )
+            }
             SidebarAction::Layout(layout) if layout.opens_list() => {
                 let rows = self.listed_rows(layout, cx);
                 (

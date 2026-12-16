@@ -123,6 +123,17 @@ pub(super) type RowMenu =
 /// Where a row was drawn, set while painting.
 type DrawnAt = Rc<Cell<Option<Bounds<Pixels>>>>;
 
+/// A bookmark group or item under the sidebar cursor that `Shift+Alt` with arrows can reorder.
+#[derive(Clone)]
+pub(super) enum BookmarkNav {
+    Group(u64),
+    Item {
+        group_id: u64,
+        path: std::path::PathBuf,
+        ix: usize,
+    },
+}
+
 /// What a sidebar row does, for the keyboard and screen readers.
 #[derive(Clone)]
 pub(super) struct NavRow {
@@ -140,6 +151,8 @@ pub(super) struct NavRow {
     pub(super) pin: Option<(std::path::PathBuf, PinSlot)>,
     /// A section's heading, which Shift+Alt with Up and Down moves among the sections (R-2).
     pub(super) section: Option<crate::layout::Item>,
+    /// A bookmark group or item inside a group that Shift+Alt with Up/Down reorders.
+    pub(super) bookmark: Option<BookmarkNav>,
 }
 
 /// The sidebar's keyboard state (in `sidebar::Sidebar`).
@@ -608,6 +621,44 @@ impl Workspace {
             }
             return;
         }
+        if let Some(bm) = row.bookmark {
+            match bm {
+                BookmarkNav::Group(group_id) => {
+                    self.move_bookmark_group(group_id, to, cx);
+                    let keys = &self.sidebar.read(cx).keys;
+                    keys.reveal.set(true);
+                    self.sidebar.update(cx, |_, cx| cx.notify());
+                    cx.notify();
+                }
+                BookmarkNav::Item { group_id, path, ix } => {
+                    let count = SettingsStore::global(cx)
+                        .read(cx)
+                        .settings
+                        .bookmark_group(group_id)
+                        .map_or(0, |g| g.items.len());
+                    let Some(place) = crate::key_reorder::target(ix, count, to) else {
+                        return;
+                    };
+                    let to_index = if place > ix { place + 1 } else { place };
+                    let mut changed = false;
+                    SettingsStore::global(cx).update(cx, |s, cx| {
+                        s.update(
+                            |st| changed = st.move_bookmark(group_id, &path, group_id, to_index),
+                            cx,
+                        );
+                    });
+                    if changed {
+                        let keys = &self.sidebar.read(cx).keys;
+                        *keys.said.borrow_mut() =
+                            Some(crate::key_reorder::position_text(place, count));
+                        keys.reveal.set(true);
+                        self.sidebar.update(cx, |_, cx| cx.notify());
+                        cx.notify();
+                    }
+                }
+            }
+            return;
+        }
         let Some((path, slot)) = row.pin else {
             return;
         };
@@ -755,6 +806,8 @@ impl Workspace {
                 action,
                 super::sidebar::SidebarAction::RenameFavorite(_)
                     | super::sidebar::SidebarAction::RenamePlace(_)
+                    | super::sidebar::SidebarAction::BookmarkGroupRename(_)
+                    | super::sidebar::SidebarAction::BookmarkRename { .. }
             )
             .then_some(action)
         });
@@ -762,7 +815,8 @@ impl Workspace {
             let back = window.focused(cx);
             self.run_sidebar_action(action, window, cx);
             if let Some(back) = back {
-                self.rename_returns_to(back, cx);
+                self.rename_returns_to(back.clone(), cx);
+                self.bookmark_rename_returns_to(back, cx);
             }
         }
     }
