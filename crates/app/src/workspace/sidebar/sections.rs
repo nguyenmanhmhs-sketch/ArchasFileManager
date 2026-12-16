@@ -291,6 +291,12 @@ pub(in crate::workspace) fn item_menu(item: Item, cx: &App) -> Vec<SidebarRow> {
             ));
         }
     }
+    if item == Item::ThisPc {
+        items.push(row(
+            t!("sidebar.manage_drives"),
+            SidebarAction::Layout(super::super::arrange::LayoutAction::ManageDrives),
+        ));
+    }
     if item == Item::Bookmarks {
         items.push(row(
             t!("sidebar.new_group"),

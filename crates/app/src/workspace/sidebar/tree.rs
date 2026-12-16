@@ -1001,7 +1001,7 @@ fn list_subfolders(
 
 /// The places listed under This PC. Network drives go under Network, unless Network is hidden
 /// (`mapped`): then they stay in reach under This PC, as File Explorer lists them (#387).
-const fn in_this_pc(kind: PlaceKind, mapped: bool) -> bool {
+pub(super) const fn in_this_pc(kind: PlaceKind, mapped: bool) -> bool {
     match kind {
         PlaceKind::Drive { remote: true, .. } => mapped,
         _ => matches!(
@@ -1121,7 +1121,7 @@ fn loading_row(indent: Pixels) -> AnyElement {
 impl Workspace {
     /// The folder the sidebar marks as the current location. None while a page (Home, Settings...)
     /// covers the active tab: the folder under it isn't where the user is (#98).
-    pub(super) fn sidebar_here(&self, cx: &App) -> Option<PathBuf> {
+    pub(in crate::workspace) fn sidebar_here(&self, cx: &App) -> Option<PathBuf> {
         if self.page_shown() {
             return None;
         }

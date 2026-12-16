@@ -60,7 +60,9 @@ actions!(
         SidebarMenu,
         /// F2: renames the row, where its menu has Rename (a favorite, a drive, a network
         /// place), as that item does (#795).
-        SidebarRename
+        SidebarRename,
+        /// Ctrl+Shift+C: copies the path of the cursor row (or active folder).
+        SidebarCopyPath
     ]
 );
 
@@ -80,6 +82,7 @@ pub(crate) fn bind_keys(cx: &mut gpui::App) {
         gpui::KeyBinding::new("menu", SidebarMenu, sidebar),
         gpui::KeyBinding::new("shift-menu", SidebarMenu, sidebar),
         gpui::KeyBinding::new("f2", SidebarRename, sidebar),
+        gpui::KeyBinding::new("ctrl-shift-c", SidebarCopyPath, sidebar),
         // A space typed in a rename box in the sidebar is text, not "open the row" (#807).
         gpui::KeyBinding::new("space", gpui::NoAction, Some("Sidebar > TextInput")),
     ]);
@@ -818,6 +821,34 @@ impl Workspace {
                 self.rename_returns_to(back.clone(), cx);
                 self.bookmark_rename_returns_to(back, cx);
             }
+        }
+    }
+
+    /// Ctrl+Shift+C in the sidebar: copies the path of the focused row (or active folder).
+    pub(super) fn sidebar_copy_path(
+        &mut self,
+        _: &SidebarCopyPath,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let row = {
+            let sidebar = self.sidebar.read(cx);
+            sidebar
+                .keys
+                .cursor
+                .borrow()
+                .as_ref()
+                .and_then(|key| sidebar.keys.row(key))
+        };
+        let copy = row.and_then(|r| r.menu).and_then(|menu| {
+            menu(self, cx).into_iter().find_map(|(_, action)| {
+                matches!(action, super::sidebar::SidebarAction::CopyPath(_)).then_some(action)
+            })
+        });
+        if let Some(action) = copy {
+            self.run_sidebar_action(action, window, cx);
+        } else if let Some(here) = self.sidebar_here(cx) {
+            self.run_sidebar_action(super::sidebar::SidebarAction::CopyPath(here), window, cx);
         }
     }
 

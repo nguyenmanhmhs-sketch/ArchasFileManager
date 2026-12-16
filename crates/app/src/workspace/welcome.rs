@@ -209,7 +209,10 @@ impl WelcomePage {
                         Pins::Read(
                             pinned
                                 .into_iter()
-                                .filter(|p| !crate::quick_access::is_favorite(settings, p, &places))
+                                .filter(|p| {
+                                    !crate::quick_access::is_favorite(settings, p, &places)
+                                        && !crate::quick_access::is_drive_root(p, &places)
+                                })
                                 .map(|p| (p, true))
                                 .collect(),
                         )

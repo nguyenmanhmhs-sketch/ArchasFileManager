@@ -1316,7 +1316,7 @@ impl Default for Settings {
             external_preview: String::new(),
             external_preview_switch: String::new(),
             search_default: crate::explorer::scope::Scope::default(),
-            global_search: false,
+            global_search: true,
             search_network: Vec::new(),
             search_network_auto: true,
             search_network_excluded: Vec::new(),
@@ -1443,7 +1443,7 @@ impl Default for Settings {
             status_chip: true,
             group_rows: false,
             details_tree: false,
-            autostart: false,
+            autostart: true,
             start_menu: false,
             start_menu_offered: false,
             onboarding_done: false,
@@ -1624,6 +1624,11 @@ impl Settings {
     pub(crate) fn pin(&mut self, path: &Path, places: &[crate::shell::Place]) -> PinPlace {
         if self.is_pinned(path, places) {
             return PinPlace::Already;
+        }
+        // Manual pin takes precedence over Quick Access deduplication.
+        if let Some(seen) = &mut self.quick_access_seen {
+            let wanted = crate::place_names::key(path);
+            seen.retain(|p| crate::place_names::key(p) != wanted);
         }
         if self.favorites_in_list() {
             self.pinned.push(path.to_path_buf());

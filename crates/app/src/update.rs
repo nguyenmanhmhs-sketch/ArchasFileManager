@@ -1740,7 +1740,9 @@ mod tests {
         );
         assert_eq!(
             stable.sha_url.as_deref(),
-            Some("https://github.com/o/r/releases/download/v0.6.1/ArchasFileManager-0.6.1.exe.sha256")
+            Some(
+                "https://github.com/o/r/releases/download/v0.6.1/ArchasFileManager-0.6.1.exe.sha256"
+            )
         );
         assert_eq!(stable.page, "https://github.com/o/r/releases/tag/v0.6.1");
         assert_eq!(
@@ -1981,8 +1983,12 @@ mod tests {
         assert_eq!(arm.exe_url, "as");
         // Releases from before the installer have none: an installed copy waits for one.
         assert!(pick_for(json, Channel::Stable, &v("0.4.0"), "-setup.exe").is_none());
-        assert!(is_setup(Path::new(r"C:\u\ArchasFileManager-0.4.0-setup.exe")));
-        assert!(is_setup(Path::new(r"C:\u\ArchasFileManager-0.4.0-arm64-setup.exe")));
+        assert!(is_setup(Path::new(
+            r"C:\u\ArchasFileManager-0.4.0-setup.exe"
+        )));
+        assert!(is_setup(Path::new(
+            r"C:\u\ArchasFileManager-0.4.0-arm64-setup.exe"
+        )));
         assert!(!is_setup(Path::new(r"C:\u\ArchasFileManager-0.4.0.exe")));
     }
 
@@ -2008,7 +2014,10 @@ mod tests {
         let at = |name: &str, suffix: &str| downloaded_version(name, suffix).map(|v| v.core);
         assert_eq!(at("ArchasFileManager-0.4.0.exe", ".exe"), Some((0, 4, 0)));
         assert_eq!(
-            at("ArchasFileManager-0.4.0-rc.2-arm64-setup.exe", "-arm64-setup.exe"),
+            at(
+                "ArchasFileManager-0.4.0-rc.2-arm64-setup.exe",
+                "-arm64-setup.exe"
+            ),
             Some((0, 4, 0))
         );
         assert_eq!(
@@ -2026,8 +2035,14 @@ mod tests {
         assert_eq!(at("ArchasFileManager-0.4.0.exe", "-setup.exe"), None);
         assert_eq!(at("ArchasFileManager-0.4.0.part", ".exe"), None);
         assert_eq!(at("notes.txt", ".exe"), None);
-        assert_eq!(at("ArchasFileManager-0.4.0-linux-aarch64.tar.gz", linux), None);
-        assert_eq!(at("ArchasFileManager-0.4.0-linux-x86_64.tar.gz", ".exe"), None);
+        assert_eq!(
+            at("ArchasFileManager-0.4.0-linux-aarch64.tar.gz", linux),
+            None
+        );
+        assert_eq!(
+            at("ArchasFileManager-0.4.0-linux-x86_64.tar.gz", ".exe"),
+            None
+        );
     }
 
     /// Each system updates from its own kind of file: Linux from the tarball for its processor.
@@ -2082,9 +2097,13 @@ mod tests {
             )
             .is_none()
         );
-        assert!(is_tarball(Path::new("/u/ArchasFileManager-0.14.0-linux-x86_64.tar.gz")));
+        assert!(is_tarball(Path::new(
+            "/u/ArchasFileManager-0.14.0-linux-x86_64.tar.gz"
+        )));
         assert!(!is_tarball(Path::new(r"C:\u\ArchasFileManager-0.14.0.exe")));
-        assert!(!is_setup(Path::new("/u/ArchasFileManager-0.14.0-linux-x86_64.tar.gz")));
+        assert!(!is_setup(Path::new(
+            "/u/ArchasFileManager-0.14.0-linux-x86_64.tar.gz"
+        )));
     }
 
     /// A Linux copy that a distribution package put in place leaves updates to the package

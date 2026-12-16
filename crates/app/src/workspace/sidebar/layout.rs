@@ -7,7 +7,7 @@ use std::rc::Rc;
 use std::sync::Arc;
 
 use gpui::{
-    AnyElement, App, Context, Div, MouseButton, MouseDownEvent, MouseMoveEvent, Pixels,
+    AnyElement, App, ClickEvent, Context, Div, MouseButton, MouseDownEvent, MouseMoveEvent, Pixels,
     ScrollHandle, SharedString, Stateful, div, prelude::*, px,
 };
 use rust_i18n::t;
@@ -22,9 +22,9 @@ use crate::layout::Item;
 use crate::settings::{SettingsStore, SidebarSection};
 use crate::splitter::{DragEnd, Splitter};
 use crate::theme;
-use crate::workspace::Workspace;
 use crate::workspace::sidebar_keys::NavRow;
 use crate::workspace::tabdrag::PlaceRow;
+use crate::workspace::{TooltipBelowExt as _, Workspace};
 
 /// How much more readily the tab list shrinks than the places above it when the sidebar runs out
 /// of room (flex shrink factors): it gives way to its minimum before the places shrink.
@@ -341,7 +341,7 @@ impl Sidebar {
                         self.section_header(
                             SidebarSection::ThisPc,
                             this_pc_collapsed,
-                            Vec::new(),
+                            vec![this_pc_manage_button(cx).into_any_element()],
                             cx,
                         )
                         .into_any_element(),
@@ -630,6 +630,7 @@ impl Sidebar {
             .on_action(self.on_window(Workspace::sidebar_leave))
             .on_action(self.on_window(Workspace::sidebar_menu))
             .on_action(self.on_window(Workspace::sidebar_rename))
+            .on_action(self.on_window(Workspace::sidebar_copy_path))
             // Shift+Alt with the arrows moves a favorite (#836) or a section (R-2), and screen
             // readers are told where it went.
             .on_action(self.on_window(Workspace::sidebar_move_earlier))
@@ -824,4 +825,33 @@ impl Sidebar {
             .render(hit, line)
             .into_any_element()
     }
+}
+
+/// The `⋯` button on the This PC heading for managing visible drives.
+fn this_pc_manage_button(cx: &mut Context<Sidebar>) -> impl IntoElement + use<> {
+    let last_pos: std::rc::Rc<std::cell::Cell<Option<gpui::Point<Pixels>>>> =
+        std::rc::Rc::new(std::cell::Cell::new(None));
+    let pos_down = std::rc::Rc::clone(&last_pos);
+    crate::components::IconButton::new(
+        "this-pc-manage-drives",
+        crate::assets::Icon::More,
+        t!("sidebar.manage_drives").into_owned(),
+    )
+    .size(crate::components::IconButtonSize::Compact)
+    .icon_color(theme::text_subtle())
+    .into_div()
+    .debug_selector(|| "this-pc-manage-drives".to_owned())
+    .on_mouse_down(MouseButton::Left, move |e: &MouseDownEvent, _, _| {
+        pos_down.set(Some(e.position));
+    })
+    .on_click(cx.listener(move |_, e: &ClickEvent, _, cx| {
+        cx.stop_propagation();
+        let pos = last_pos.take().unwrap_or_else(|| e.position());
+        let items = super::sections::section_menu(SidebarSection::ThisPc, cx);
+        cx.emit(super::SidebarEvent::OpenMenu {
+            position: pos,
+            items,
+        });
+    }))
+    .tooltip_below(t!("sidebar.manage_drives"))
 }

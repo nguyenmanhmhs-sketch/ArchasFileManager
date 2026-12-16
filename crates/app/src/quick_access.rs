@@ -59,6 +59,21 @@ pub(crate) fn default_folders_missing(settings: &Settings, cx: &App) -> Vec<Plac
         })
 }
 
+/// Whether `path` is a drive root already represented under This PC / Network (such as `C:\`,
+/// `G:\`, `W:\`, `I:\`): Windows Explorer often lists cloud/virtual drives in Quick Access too,
+/// which would duplicate them above Recycle Bin and Shelf.
+pub(crate) fn is_drive_root(path: &std::path::Path, places: &[Place]) -> bool {
+    let k = key(path);
+    if places
+        .iter()
+        .any(|p| matches!(p.kind, crate::shell::PlaceKind::Drive { .. }) && key(&p.path) == k)
+    {
+        return true;
+    }
+    let bytes = k.as_bytes();
+    k.len() == 3 && bytes[0].is_ascii_alphabetic() && &k[1..] == r":\"
+}
+
 /// Whether the folder is already a favorite (on the tiles or in the list), ignoring case.
 pub(crate) fn is_favorite(settings: &Settings, path: &std::path::Path, places: &[Place]) -> bool {
     let wanted = key(path);
@@ -73,9 +88,8 @@ pub(crate) fn is_favorite(settings: &Settings, path: &std::path::Path, places: &
 /// pinned. Returns whether the settings changed.
 ///
 /// A folder is added when Windows has it pinned, the last sync did not know about it (all of them
-/// on the first sync) and it is not a favorite yet. It goes to the end of the list under the
-/// tiles, not onto them: a dozen pins from File Explorer filled the tiles with rows of folders the
-/// user never chose for them (#486). Nothing is ever removed.
+/// on the first sync) and it is not a favorite yet. Drive roots (`C:\`, `G:\`, ...) are skipped so
+/// virtual/cloud drives under This PC aren't duplicated in Favorites.
 pub(crate) fn sync(settings: &mut Settings, windows_pinned: &[PathBuf], places: &[Place]) -> bool {
     // The first sync for someone who already arranged their favorites (upgrading from before
     // the sync): Windows' current pins are only noted, not added all at once; ones pinned later
@@ -92,8 +106,21 @@ pub(crate) fn sync(settings: &mut Settings, windows_pinned: &[PathBuf], places: 
         .map(|p| key(p))
         .collect();
     let mut changed = false;
+    // Remove drive roots that were previously auto-imported from Windows Quick Access.
+    if !seen.is_empty() {
+        let before = settings.pinned.len();
+        settings
+            .pinned
+            .retain(|p| !(is_drive_root(p, places) && seen.contains(&key(p))));
+        if settings.pinned.len() != before {
+            changed = true;
+        }
+    }
     for path in windows_pinned {
-        if seen.contains(&key(path)) || is_favorite(settings, path, places) {
+        if is_drive_root(path, places)
+            || seen.contains(&key(path))
+            || is_favorite(settings, path, places)
+        {
             continue;
         }
         settings.pinned.push(path.clone());
@@ -253,6 +280,24 @@ mod tests {
         st.unpin(&p("a"), &places());
         assert!(sync(&mut st, &[p("a")], &places()));
         assert!(st.is_pinned(&p("a"), &places()));
+    }
+
+    #[test]
+    fn drive_roots_from_quick_access_are_skipped_and_pruned() {
+        let g = PathBuf::from(r"G:\");
+        let w = PathBuf::from(r"W:\");
+        let mut st = Settings::default();
+        assert!(sync(&mut st, &[p("a"), g.clone(), w.clone()], &places()));
+        assert_eq!(st.pinned, vec![p("a")]);
+
+        // Existing profiles that already had drives synced from Quick Access get cleaned up.
+        let mut existing = Settings {
+            pinned: vec![p("a"), g.clone(), w.clone()],
+            quick_access_seen: Some(vec![p("a"), g.clone(), w.clone()]),
+            ..Settings::default()
+        };
+        assert!(sync(&mut existing, &[p("a"), g, w], &places()));
+        assert_eq!(existing.pinned, vec![p("a")]);
     }
 
     #[test]

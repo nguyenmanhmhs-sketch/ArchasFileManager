@@ -38,6 +38,13 @@ pub(super) enum LayoutAction {
     /// A row of the sidebar's "Show hidden items" for a place taken off it on its own (a drive,
     /// a folder of This PC, #670): puts it back.
     ShowPlace(std::path::PathBuf),
+    /// "Manage drives ›" on This PC: submenu toggling individual drives/places under This PC.
+    ManageDrives,
+    /// Toggles visibility of a place under This PC (`visible`: whether it is currently shown).
+    TogglePlace {
+        path: std::path::PathBuf,
+        visible: bool,
+    },
     /// "Show hidden items ›": a submenu of the area's hidden items.
     Hidden(Area),
     /// "Add back default folders ›" in the Favorites heading's menu (#1081): a submenu of the
@@ -62,7 +69,12 @@ impl LayoutAction {
             Self::NavTo(..) => Icon::ArrowRight,
             Self::Edit => Icon::Rename,
             Self::DefaultFolders => Icon::Plus,
-            Self::Move { .. } | Self::Show(_) | Self::ShowPlace(_) | Self::Hidden(_) => {
+            Self::Move { .. }
+            | Self::Show(_)
+            | Self::ShowPlace(_)
+            | Self::ManageDrives
+            | Self::TogglePlace { .. }
+            | Self::Hidden(_) => {
                 return None;
             }
         })
@@ -71,11 +83,11 @@ impl LayoutAction {
     /// Which group of the menu it is in: a line parts the groups (`sidebar/menu.rs`).
     pub(super) const fn group(&self) -> u8 {
         match self {
-            Self::Move { .. } | Self::Hide(_) | Self::DefaultFolders => 0,
+            Self::Move { .. } | Self::Hide(_) | Self::DefaultFolders | Self::ManageDrives => 0,
             Self::NavTo(..) => 1,
             Self::Hidden(_) | Self::Reset(_) => 2,
             Self::Edit => 3,
-            Self::Show(_) | Self::ShowPlace(_) => 4,
+            Self::Show(_) | Self::ShowPlace(_) | Self::TogglePlace { .. } => 4,
         }
     }
 
@@ -97,7 +109,10 @@ impl LayoutAction {
 
     /// Its row opens a submenu (`sidebar/submenu.rs`).
     pub(super) const fn opens_list(&self) -> bool {
-        matches!(self, Self::Hidden(_) | Self::DefaultFolders)
+        matches!(
+            self,
+            Self::Hidden(_) | Self::DefaultFolders | Self::ManageDrives
+        )
     }
 }
 
@@ -290,6 +305,11 @@ impl Workspace {
                     s.update(|st| st.set_place_hidden(&path, false), cx);
                 });
             }
+            LayoutAction::TogglePlace { path, visible } => {
+                SettingsStore::global(cx).update(cx, |s, cx| {
+                    s.update(|st| st.set_place_hidden(&path, visible), cx);
+                });
+            }
             LayoutAction::Reset(area) => self.reset_area(area, cx),
             LayoutAction::NavTo(item, place) => {
                 SettingsStore::global(cx).update(cx, |s, cx| {
@@ -298,7 +318,8 @@ impl Workspace {
             }
             LayoutAction::Edit => self.edit_layout(&EditLayout, window, cx),
             // Their rows open a submenu (`sidebar/submenu.rs`).
-            LayoutAction::Hidden(_) | LayoutAction::DefaultFolders => {}
+            LayoutAction::Hidden(_) | LayoutAction::DefaultFolders | LayoutAction::ManageDrives => {
+            }
         }
         cx.notify();
     }

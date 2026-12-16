@@ -610,7 +610,9 @@ fn sections_hide_from_their_heading_and_come_back(cx: &mut TestAppContext) {
     let at = bounds(cx, "this-pc-header").center();
     right_click(cx, at);
     let hide = hide_label("sidebar.this_pc");
-    assert_eq!(menu(&ws, cx), Some(heading_menu(&hide, true, true)));
+    let mut expected = heading_menu(&hide, true, true);
+    expected.insert(0, t!("sidebar.manage_drives").into_owned());
+    assert_eq!(menu(&ws, cx), Some(expected));
     pick(&ws, cx, &hide);
     assert_eq!(current(cx).hidden_sections, vec![SidebarSection::ThisPc]);
     assert!(
@@ -1096,4 +1098,71 @@ fn home_and_settings_line_up_with_the_headings_and_tabs(cx: &mut TestAppContext)
             "{id} starts on the headings' line"
         );
     }
+}
+
+#[gpui::test]
+fn this_pc_manage_drives_toggles_hidden_drives_and_ctrl_shift_c_copies_drive(
+    cx: &mut TestAppContext,
+) {
+    let fs = FakeFs::new();
+    fs.insert_many(r"C:\w", 1);
+    let shell = Arc::new(FakeShell::default());
+    shell.extra_places.lock().extend([
+        crate::shell::Place {
+            label: "Local Disk (C:)".into(),
+            path: PathBuf::from(r"C:\"),
+            kind: crate::shell::PlaceKind::Drive {
+                remote: false,
+                space: None,
+            },
+        },
+        crate::shell::Place {
+            label: "Extra (E:)".into(),
+            path: PathBuf::from(r"E:\"),
+            kind: crate::shell::PlaceKind::Drive {
+                remote: false,
+                space: None,
+            },
+        },
+    ]);
+    let (ws, cx) = setup_workspace_with(cx, fs, Arc::clone(&shell), r"C:\w");
+    let view = ws.update(cx, |ws, _| ws.active_view().clone());
+    wait_until(cx, &view, "load", loaded(r"C:\w"));
+    cx.simulate_resize(gpui::size(px(1200.), px(900.)));
+    refresh(cx);
+
+    assert!(drawn(cx, "sidebar Extra (E:)"));
+
+    // Right-click This PC heading -> Manage drives submenu -> toggle Extra (E:) hidden.
+    let at = bounds(cx, "this-pc-header").center();
+    right_click(cx, at);
+    let manage = t!("sidebar.manage_drives").into_owned();
+    let rows = labels(cx).expect("This PC heading menu");
+    assert!(rows.contains(&manage), "{rows:?}");
+    pick(&ws, cx, &manage);
+    let sub = labels(cx).expect("Manage drives submenu");
+    assert!(sub.iter().any(|l| l == "Extra (E:)"), "{sub:?}");
+    pick(&ws, cx, "Extra (E:)");
+    assert!(!drawn(cx, "sidebar Extra (E:)"), "Extra (E:) hidden");
+    assert!(current(cx).is_place_hidden(Path::new(r"E:\")));
+
+    // Re-open Manage drives via the header button and toggle Extra (E:) back on.
+    let btn = bounds(cx, "this-pc-manage-drives").center();
+    click(cx, btn);
+    pick(&ws, cx, &manage);
+    pick(&ws, cx, "Extra (E:)");
+    assert!(drawn(cx, "sidebar Extra (E:)"), "Extra (E:) shown again");
+    assert!(!current(cx).is_place_hidden(Path::new(r"E:\")));
+
+    // Right-clicking a drive menu offers Copy path with the Ctrl+Shift+C shortcut hint.
+    let drive_pt = bounds(cx, "sidebar Extra (E:)").center();
+    right_click(cx, drive_pt);
+    let rows = menu(&ws, cx).expect("drive context menu");
+    let expected = format!("{} [Ctrl+Shift+C]", t!("menu.copy_path"));
+    assert!(rows.contains(&expected), "{rows:?}");
+    pick(&ws, cx, &t!("menu.copy_path"));
+    wait_until(cx, &view, "copy path", |_| {
+        shell.clipboard_text.lock().is_some()
+    });
+    assert_eq!(shell.clipboard_text.lock().as_deref(), Some("\"E:\\\""));
 }

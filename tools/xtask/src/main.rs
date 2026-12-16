@@ -1155,8 +1155,8 @@ fn cmd_sign_file(args: &[String]) -> Result<()> {
     };
     let key = signing_key()?;
     let file_path = Path::new(file);
-    let data =
-        std::fs::File::open(file_path).with_context(|| format!("reading {}", file_path.display()))?;
+    let data = std::fs::File::open(file_path)
+        .with_context(|| format!("reading {}", file_path.display()))?;
     let signature = minisign::sign(
         None,
         &key,

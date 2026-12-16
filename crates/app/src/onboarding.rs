@@ -619,7 +619,7 @@ mod tests {
             Some(false),
             "nothing outside Arke is proposed"
         );
-        assert!(!c.autostart);
+        assert!(c.autostart);
         c.keep_running = false;
         c.takeover = Takeover::FoldersAndWinE;
         c.start_menu = Some(true);

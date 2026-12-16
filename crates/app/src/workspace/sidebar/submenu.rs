@@ -437,6 +437,25 @@ impl Workspace {
                     })
                     .collect()
             }
+            LayoutAction::ManageDrives => {
+                let mapped = settings.is_hidden(crate::settings::SidebarSection::Network);
+                let places = &self.active_view().read(cx).places;
+                places
+                    .iter()
+                    .filter(|p| super::tree::in_this_pc(p.kind, mapped))
+                    .map(|place| {
+                        let name = crate::place_names::place_label(&settings.place_names, place);
+                        let visible = !settings.is_place_hidden(&place.path);
+                        named(
+                            name,
+                            SidebarAction::Layout(LayoutAction::TogglePlace {
+                                path: place.path.clone(),
+                                visible,
+                            }),
+                        )
+                    })
+                    .collect()
+            }
             _ => Vec::new(),
         }
     }

@@ -255,7 +255,11 @@ fn search_settings_need_search_this_pc(cx: &mut TestAppContext) {
     cx.run_until_parked();
     settings_category(cx, &t!("settings.search"));
     cx.run_until_parked();
-    assert!(!settings(cx).global_search, "off by default");
+    assert!(settings(cx).global_search, "on by default");
+    cx.update(|_, cx| {
+        SettingsStore::global(cx).update(cx, |s, cx| s.update(|st| st.global_search = false, cx));
+    });
+    cx.run_until_parked();
     let click_switch = |cx: &mut VisualTestContext| {
         let bounds = cx
             .debug_bounds("search-skip-build")
@@ -287,7 +291,12 @@ fn the_wheel_over_dimmed_settings_scrolls_the_page(cx: &mut TestAppContext) {
     cx.run_until_parked();
     settings_category(cx, &t!("settings.search"));
     cx.run_until_parked();
-    assert!(!settings(cx).global_search, "off by default");
+    assert!(settings(cx).global_search, "on by default");
+    cx.update(|_, cx| {
+        crate::settings::SettingsStore::global(cx)
+            .update(cx, |s, cx| s.update(|st| st.global_search = false, cx));
+    });
+    cx.run_until_parked();
     let page = |cx: &mut VisualTestContext| {
         read_settings(&ws, cx, |p, _| p.scroll_for_test())
             .expect("settings should be open")

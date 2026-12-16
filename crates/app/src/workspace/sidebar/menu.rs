@@ -296,6 +296,10 @@ pub(super) const fn menu_checked(action: &SidebarAction) -> bool {
         SidebarAction::ToggleFollow(true)
             | SidebarAction::FavoritesAsList(true)
             | SidebarAction::AddToBookmarkGroup { present: true, .. }
+            | SidebarAction::Layout(super::super::arrange::LayoutAction::TogglePlace {
+                visible: true,
+                ..
+            })
     )
 }
 
@@ -1076,6 +1080,7 @@ impl Workspace {
             A::OpenSettings => key("open_settings"),
             A::OpenCommandPalette => key("command_palette"),
             A::NewTab => key("go_to_folder"),
+            A::CopyPath(_) => key("copy_as_path"),
             A::WindowClose => Some("Alt+F4".into()),
             A::Layout(action) => action.shortcut(),
             _ => None,

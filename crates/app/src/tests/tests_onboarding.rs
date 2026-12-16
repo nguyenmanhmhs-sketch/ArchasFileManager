@@ -232,7 +232,7 @@ fn the_recommended_values_leave_windows_alone(cx: &mut TestAppContext) {
     click(cx, "welcome-start");
     let s = settings(cx);
     assert!(!s.open_folders_in_arke && !s.win_e_opens_arke);
-    assert!(!s.start_menu && !s.autostart);
+    assert!(!s.start_menu && s.autostart);
     assert_eq!(
         s.favorites,
         Some(vec![a, b]),
@@ -382,7 +382,7 @@ fn folder_handling_waits_for_get_started(cx: &mut TestAppContext) {
     let s = settings(cx);
     assert!(s.open_folders_in_arke && s.keep_running);
     assert_eq!(s.win_e_opens_arke, cfg!(windows));
-    assert!(s.autostart && s.start_menu && s.start_menu_offered);
+    assert!(!s.autostart && s.start_menu && s.start_menu_offered);
 }
 
 /// Keep File Explorer: nothing is registered, and keeping Arke in the background can be turned

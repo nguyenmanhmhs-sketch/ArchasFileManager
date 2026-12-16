@@ -3103,3 +3103,16 @@ layout.shown_done:
   fr: "%{name} affiché"
   ko: "%{name}을(를) 표시했습니다"
   th: "แสดง %{name} แล้ว"
+
+sidebar.manage_drives:
+  en: "Show or hide drives"
+  zh-TW: "顯示或隱藏磁碟機"
+  zh-CN: "显示或隐藏驱动器"
+  de: "Laufwerke ein- oder ausblenden"
+  es: "Mostrar u ocultar unidades"
+  pt-BR: "Mostrar ou ocultar unidades"
+  ja: "ドライブの表示/非表示"
+  ru: "Показать или скрыть диски"
+  fr: "Afficher ou masquer les lecteurs"
+  ko: "드라이브 표시 또는 숨기기"
+  th: "แสดงหรือซ่อนไดรฟ์"

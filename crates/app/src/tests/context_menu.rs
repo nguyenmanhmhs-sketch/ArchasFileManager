@@ -715,3 +715,43 @@ fn a_menu_taller_than_the_screen_scrolls(cx: &mut TestAppContext) {
     let (_, offset) = panel(cx);
     assert!(offset < px(0.), "scrolled down to the last row: {offset:?}");
 }
+
+#[gpui::test]
+fn copy_path_shows_shortcut_hint_and_runs_ctrl_shift_c(cx: &mut TestAppContext) {
+    let fs = FakeFs::new();
+    fs.insert_dir(r"C:\p", vec![file("report.txt", 10)]);
+    let shell = Arc::new(FakeShell::default());
+    let (view, cx) = setup(cx, fs, Arc::clone(&shell), r"C:\p");
+    wait_until(cx, &view, "load", loaded(r"C:\p"));
+
+    let copy_label = t!("menu.copy_path").into_owned();
+    let shortcut_of = |v: &Explorer| {
+        v.context_menu
+            .open
+            .as_ref()
+            .and_then(|m| m.shortcut_of(&copy_label))
+    };
+
+    // File selection menu displays the Ctrl+Shift+C hint next to Copy path.
+    right_click(&view, cx, Some(0));
+    assert_eq!(view.update(cx, |v, _| shortcut_of(v)), Some("Ctrl+Shift+C"));
+    cx.simulate_keystrokes("escape");
+    cx.run_until_parked();
+
+    // Folder background menu also displays the Ctrl+Shift+C hint.
+    right_click(&view, cx, None);
+    assert_eq!(view.update(cx, |v, _| shortcut_of(v)), Some("Ctrl+Shift+C"));
+    cx.simulate_keystrokes("escape");
+    cx.run_until_parked();
+
+    // Pressing Ctrl+Shift+C copies the selected item's path.
+    cx.simulate_keystrokes("home");
+    cx.run_until_parked();
+    cx.simulate_keystrokes("ctrl-shift-c");
+    wait_shell("ctrl-shift-c", || shell.clipboard_text.lock().is_some());
+    let expected = format!("\"{}\"", Path::new(r"C:\p").join("report.txt").display());
+    assert_eq!(
+        shell.clipboard_text.lock().as_deref(),
+        Some(expected.as_str())
+    );
+}
