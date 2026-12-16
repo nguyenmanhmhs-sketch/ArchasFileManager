@@ -24,11 +24,11 @@ pub struct CommonDialog {
 }
 
 fn hwnd_of(r: WindowRef) -> HWND {
-    HWND(r.0 as *mut std::ffi::c_void)
+    HWND(r.raw() as *mut std::ffi::c_void)
 }
 
 fn ref_of(hwnd: HWND) -> WindowRef {
-    WindowRef(hwnd.0 as isize)
+    WindowRef::from_raw(hwnd.0 as isize)
 }
 
 fn window_class(hwnd: HWND) -> String {
