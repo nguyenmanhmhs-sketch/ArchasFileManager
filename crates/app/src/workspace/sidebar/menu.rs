@@ -95,8 +95,7 @@ pub(super) const fn menu_glyph(action: &SidebarAction) -> Option<Icon> {
         A::WindowClose => Icon::WinClose,
         A::OpenSettings => Icon::Settings,
         A::SetSidebarPeek(_) => Icon::Sidebar,
-        A::ToggleFollow(true)
-        | A::FavoritesAsList(true)
+        A::FavoritesAsList(true)
         | A::AddToBookmarkGroup { present: true, .. } => Icon::Check,
         A::Layout(action) => return action.glyph(),
         A::BookmarkGroupMove { .. }
@@ -106,7 +105,6 @@ pub(super) const fn menu_glyph(action: &SidebarAction) -> Option<Icon> {
         | A::AddToBookmarkGroup { present: false, .. }
         // The saved workspaces under "Save tabs as workspace…" are a list of names, set in under
         // its icon.
-        | A::ToggleFollow(false)
         | A::FavoritesAsList(false)
         | A::CloseOtherTabs(_)
         | A::CloseAllTabs
@@ -172,7 +170,6 @@ fn access_name(label: &str, action: &SidebarAction) -> Option<&'static str> {
         A::MapDrive
         | A::RemoveRecent(_)
         | A::SetSidebarPeek(_)
-        | A::ToggleFollow(_)
         | A::FavoritesAsList(_)
         | A::ShelfToHere { .. }
         | A::ShelfClear
@@ -271,7 +268,6 @@ const fn menu_group(action: &SidebarAction) -> u8 {
         A::ShelfClear | A::ShelfRemove(_) => 10,
         A::HistoryJump { .. } | A::TimelineStep { .. } => 11,
         A::SetSidebarPeek(_) => 12,
-        A::ToggleFollow(_) => 14,
         A::FavoritesAsList(_) => 15,
         // The "All tabs" list: the tabs, then what the title row had no room for.
         A::SwitchToTab(_) => 16,
@@ -293,8 +289,7 @@ const fn menu_group(action: &SidebarAction) -> u8 {
 pub(super) const fn menu_checked(action: &SidebarAction) -> bool {
     matches!(
         action,
-        SidebarAction::ToggleFollow(true)
-            | SidebarAction::FavoritesAsList(true)
+        SidebarAction::FavoritesAsList(true)
             | SidebarAction::AddToBookmarkGroup { present: true, .. }
             | SidebarAction::Layout(super::super::arrange::LayoutAction::TogglePlace {
                 visible: true,

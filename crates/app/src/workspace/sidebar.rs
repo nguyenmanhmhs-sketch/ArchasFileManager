@@ -173,9 +173,6 @@ pub(super) enum SidebarAction {
     RestoreAllRecycled,
     /// The collapsed sidebar opens over the content on hover (#122).
     SetSidebarPeek(bool),
-    /// "Expand to open folder" in the menu of the sidebar's empty space, checked while the tree
-    /// follows the current folder (`true`): picked, it is turned off or on (#416).
-    ToggleFollow(bool),
     /// Copy or move the shelf's items into the active tab's folder.
     ShelfToHere {
         is_move: bool,

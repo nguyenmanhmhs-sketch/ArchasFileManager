@@ -1287,9 +1287,13 @@ impl Workspace {
         let places = Arc::clone(&self.active_view().read(cx).places);
         let settings = &SettingsStore::global(cx).read(cx).settings;
         let mapped = settings.is_hidden(SidebarSection::Network);
-        let off = settings.is_collapsed(SidebarSection::ThisPc)
-            || settings.is_hidden(SidebarSection::ThisPc)
-            || !settings.sidebar_follow;
+        // Sidebar is locked fixed: never auto-expand or auto-scroll to the active path.
+        let _ = (
+            settings.is_collapsed(SidebarSection::ThisPc),
+            settings.is_hidden(SidebarSection::ThisPc),
+            settings.sidebar_follow,
+        );
+        let off = true;
         let Some(to_list) = self
             .sidebar
             .update(cx, |s, _| s.follow(here, &places, mapped, off))
@@ -1341,21 +1345,6 @@ impl Workspace {
             });
         })
         .detach();
-    }
-
-    /// Turns the tree's following of the current folder on or off (#416). Turned on, the tree
-    /// opens to the folder at once; turned off, it stays as it is.
-    pub(super) fn set_follow(&mut self, on: bool, cx: &mut Context<Self>) {
-        SettingsStore::global(cx).update(cx, |s, cx| {
-            s.update(|st| st.sidebar_follow = on, cx);
-        });
-        if on {
-            // The folder was followed before: forget it, so the tree opens to it again.
-            self.sidebar.update(cx, |s, _| s.followed = None);
-            let here = self.sidebar_here(cx);
-            self.follow_tree(here, cx);
-        }
-        cx.notify();
     }
 }
 
