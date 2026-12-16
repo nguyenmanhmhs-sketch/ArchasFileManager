@@ -623,8 +623,16 @@ for (its `CHANGELOG.md` is left out):
   node's `keyboard_shortcut` and `access_key` are given to UI Automation as `AcceleratorKey` and
   `AccessKey`. The adapter left both out, so a menu item's key ("Alt+Enter") and access key
   ("R") never reached a screen reader, which reads them (or not) as it does for Windows' own
-  menus. Worth offering upstream. Not kept by `cargo xtask gpui-patches`: compare the copy with
-  the crates.io package of the same version by hand. (#795)
+  menus. Worth offering upstream. (#795)
+- `src/util.rs` `client_top_left` returns an error (UI Automation's "element not available") when
+  the window is gone, and its callers in `node.rs` and `text.rs` pass it on; `src/adapter.rs`
+  `QueuedEvents::raise` drops an event that can't be raised. All of them panicked, and a panic in a
+  COM method ends the process: a screen reader or another program asking about a window just closed
+  ended Arke (#1810). Worth offering upstream. Test: `src/tests/simple.rs`
+  `a_closed_window_is_an_error`, run with `cargo test` in that folder.
+
+Not kept by `cargo xtask gpui-patches`: compare the copy with the crates.io package of the same
+version by hand.
 
 ## xim-ctext 0.3.0
 
