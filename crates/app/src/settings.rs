@@ -1308,7 +1308,7 @@ impl Default for Settings {
             quick_access_seen: None,
             recycle_pinned: true,
             recent: Vec::new(),
-            tab_layout: TabLayout::default(),
+            tab_layout: TabLayout::Horizontal,
             tab_strip_place: TabStripPlace::default(),
             one_tab_per_folder: true,
             new_tab: NewTabAction::default(),
@@ -3603,7 +3603,7 @@ mod tests {
         std::fs::write(&path, br#"{"pinned":["D:\\x"]}"#).unwrap();
         let old = load(&path).unwrap();
         assert_eq!(old.pinned, [PathBuf::from(r"D:\x")]);
-        assert_eq!(old.tab_layout, TabLayout::Vertical);
+        assert_eq!(old.tab_layout, TabLayout::Horizontal);
         assert!(
             old.show_extensions
                 && old.show_thumbnails

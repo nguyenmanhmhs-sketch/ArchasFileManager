@@ -922,10 +922,14 @@ fn double_click_on_empty_space_goes_up_when_enabled(cx: &mut TestAppContext) {
         }
         cx.run_until_parked();
     };
+    cx.update(|_, cx| {
+        crate::settings::SettingsStore::global(cx)
+            .update(cx, |s, cx| s.update(|st| st.double_click_up = false, cx));
+    });
     double_click(cx);
     assert!(
         view.update(cx, |v, _| loaded(r"C:\p\child")(v)),
-        "off by default: should stay"
+        "when off: should stay"
     );
     cx.update(|_, cx| {
         crate::settings::SettingsStore::global(cx)
