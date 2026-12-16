@@ -1,0 +1,67 @@
+[upstream]
+remote_ref = "upstream/main"
+
+[fork]
+require_empty_release_repo = true
+required_files = [
+  "crates/app/src/workspace/sidebar/bookmarks.rs",
+  "crates/app/src/tests/sidebar_bookmarks.rs",
+]
+# Các pattern bị cấm (tránh merge nhầm upstream đưa link tải repo gốc quay trở lại)
+forbidden_patterns = [
+  "github.com/Koimsurai/Arke/releases",
+  "github.com/Koimsurai/scoop-bucket",
+  "sourceforge.net/projects/arke",
+  "github.com/Koimsurai/arke-packages",
+]
+forbidden_scan_paths = [
+  "README.md",
+  "README.de.md",
+  "README.es.md",
+  "README.fr.md",
+  "README.ja.md",
+  "README.ko.md",
+  "README.pt-BR.md",
+  "README.ru.md",
+  "README.zh-CN.md",
+  "README.zh-TW.md",
+  "SECURITY.md",
+  "CONTRIBUTING.md",
+  "packaging/linux/README.md",
+  "crates/app/src/build_info.rs",
+  "installer/arke.iss",
+]
+
+[protection]
+# Nếu upstream sửa file trong cùng thư mục này -> mức REVIEW
+adjacent_dirs = [
+  "crates/app/src/workspace/sidebar/",
+  "crates/app/src/explorer/menu/",
+  "crates/app/src/settings/",
+]
+
+# Các symbol cấu trúc cốt lõi mà tính năng fork phụ thuộc
+watched_symbols = [
+  "SidebarSection",
+  "BookmarkGroup",
+  "BookmarkItem",
+  "bookmark_groups",
+  "MenuCommand",
+  "SidebarNav",
+  "WorkspaceLayout",
+]
+
+# Các file bảo vệ riêng của fork (nếu upstream chạm -> BLOCKED)
+always_blocked_paths = [
+  "release.toml",
+  "crates/app/src/build_info.rs",
+  "installer/arke.iss",
+]
+
+# Các file chỉ thuộc nội bộ fork, bỏ qua khi tính danh sách file fork đã sửa
+ignore_fork_paths = [
+  ".codegraph/",
+  ".fork/",
+  "scripts/",
+  ".github/workflows/build-windows.yml",
+]

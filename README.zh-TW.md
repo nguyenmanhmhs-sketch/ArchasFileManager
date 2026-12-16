@@ -1,13 +1,11 @@
-<p align="center"><img src="crates/app/assets/brand/arke.svg" width="96" alt="Arke 標誌"></p>
+<p align="center"><img src="crates/app/assets/brand/arke.svg" width="96" alt="ArchasFileManager 標誌"></p>
 
-<h1 align="center">Arke</h1>
+<h1 align="center">ArchasFileManager</h1>
 
 <p align="center"><b>永遠不卡的 Windows 檔案總管。</b><br>
 GPU 繪製，用 Rust 寫成，只有一個小小的執行檔。</p>
 
 <p align="center">
-  <a href="https://github.com/Koimsurai/Arke/releases"><img src="https://img.shields.io/github/v/release/Koimsurai/Arke?label=version&color=c2410c" alt="最新版本"></a>
-  <a href="https://github.com/Koimsurai/Arke/stargazers"><img src="https://img.shields.io/github/stars/Koimsurai/Arke?style=flat&label=stars&color=c2410c" alt="GitHub 星星數"></a>
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-c2410c" alt="Windows 10 與 11">
   <a href="#linux-預覽版"><img src="https://img.shields.io/badge/Linux-beta-c2410c" alt="Linux 測試版"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-c2410c" alt="AGPL-3.0"></a>
@@ -15,33 +13,14 @@ GPU 繪製，用 Rust 寫成，只有一個小小的執行檔。</p>
 
 <p align="center">
   <a href="https://trendshift.io/repositories/358399"><picture><source media="(prefers-color-scheme: dark)" srcset="https://trendshift.io/api/badge/trendshift/repositories/358399/daily?language=Rust&theme=dark"><img src="https://trendshift.io/api/badge/trendshift/repositories/358399/daily?language=Rust" width="250" height="55" alt="Trendshift：Rust 專案日榜第 1"></picture></a>
-  <a href="https://upstar.dev/r/Koimsurai/Arke"><picture><source media="(prefers-color-scheme: dark)" srcset="https://upstar.dev/badge/Koimsurai/Arke/award/windows-dark.svg"><img src="https://upstar.dev/badge/Koimsurai/Arke/award/windows.svg" width="250" height="55" alt="Upstar：Windows 類別竄升週榜第 1"></picture></a>
 </p>
 
 <p align="center"><a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <b>繁體中文</b> · <a href="README.ja.md">日本語</a> · <a href="README.de.md">Deutsch</a> · <a href="README.es.md">Español</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.ru.md">Русский</a> · <a href="README.fr.md">Français</a> · <a href="README.ko.md">한국어</a></p>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/assets/hero-dark.webp">
-  <img src=".github/assets/hero.webp" alt="Arke 開著預覽窗格和右鍵選單的資料夾">
+  <img src=".github/assets/hero.webp" alt="ArchasFileManager 開著預覽窗格和右鍵選單的資料夾">
 </picture>
-
-<div align="center">
-
-### 下載
-
-| | x64 | ARM64 |
-| --- | --- | --- |
-| **安裝版** | [arke-setup.exe](https://github.com/Koimsurai/Arke/releases/latest/download/arke-setup.exe) | [arke-arm64-setup.exe](https://github.com/Koimsurai/Arke/releases/latest/download/arke-arm64-setup.exe) |
-| **免安裝版** | [arke.exe](https://github.com/Koimsurai/Arke/releases/latest/download/arke.exe) | [arke-arm64.exe](https://github.com/Koimsurai/Arke/releases/latest/download/arke-arm64.exe) |
-
-不確定選哪個？大多數電腦是 x64。
-
-[所有版本](https://github.com/Koimsurai/Arke/releases) · [Scoop](#安裝) · [Linux 預覽版](#linux-預覽版)
-
-</div>
-
-> [!IMPORTANT]
-> Arke 只在 [GitHub Releases](https://github.com/Koimsurai/Arke/releases) 和 [Scoop bucket](https://github.com/Koimsurai/scoop-bucket) 發布，[SourceForge](https://sourceforge.net/projects/arke/) 上有鏡像。其他下載站都不是我經營的，上面的檔案也和官方版本不一致；`arke-explorer.com` 和 `github.com/arke-file-explorer` [提供的檔案帶有木馬](https://github.com/Koimsurai/Arke/issues/1034)。每個版本都附有 SHA-256 校驗值可以核對；官方的 Arke 第一次啟動時也不會要求系統管理員權限。
 
 <table align="center">
   <tr>
@@ -52,15 +31,15 @@ GPU 繪製，用 Rust 寫成，只有一個小小的執行檔。</p>
   </tr>
 </table>
 
-## 為什麼用 Arke
+## 為什麼用 ArchasFileManager
 
 - **不會卡住。** 列目錄、排序、縮圖、搜尋和檔案操作全都在背景執行。離線的網路位置、十萬個檔案的資料夾，都不會讓你捲動、打字或切分頁時停住。
-- **什麼都找得到，而且馬上。** Arke 替本機磁碟維護一份檔名索引，打開時就是最新的。
+- **什麼都找得到，而且馬上。** ArchasFileManager 替本機磁碟維護一份檔名索引，打開時就是最新的。
 - **同時開很多資料夾也順手。** 分頁放在直式側邊欄，可以存成工作區；兩個窗格能同步瀏覽，或比對兩邊的內容。
 - **不亂動你的系統。** 你沒要求就不會更動 Windows（[會動到什麼、怎麼還原](docs/system-changes.md)，英文）。其他程式的右鍵選單擴充在另一個行程執行，有問題也不會讓
-  Arke 當掉。
+  ArchasFileManager 當掉。
 
-如果 Arke 對你有幫助，在 GitHub 按個 ⭐，能讓更多人找到它。
+如果 ArchasFileManager 對你有幫助，在 GitHub 按個 ⭐，能讓更多人找到它。
 
 ## 功能
 
@@ -74,7 +53,7 @@ GPU 繪製，用 Rust 寫成，只有一個小小的執行檔。</p>
     <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/quick-look-dark.webp"><img src=".github/assets/quick-look.webp" alt="快速預覽 Markdown 檔案"></picture><br><b>快速預覽</b><br>按空白鍵就能看圖片、相機 RAW 檔、PDF、Office、Markdown、程式碼、壓縮檔、影片和音訊。</td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/context-menu-dark.webp"><img src=".github/assets/context-menu.webp" alt="Arke 的右鍵選單"></picture><br><b>快速的右鍵選單</b><br>Arke 自己的選單；完整的 Windows 選單也只差一下。</td>
+    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/context-menu-dark.webp"><img src=".github/assets/context-menu.webp" alt="ArchasFileManager 的右鍵選單"></picture><br><b>快速的右鍵選單</b><br>ArchasFileManager 自己的選單；完整的 Windows 選單也只差一下。</td>
     <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/themes-dark.webp"><img src=".github/assets/themes.webp" alt="淺色與深色的主題和強調色設定"></picture><br><b>自己的配色</b><br>淺色、深色、深灰三種主題，可換強調色、背景色調或背景圖片。</td>
   </tr>
 </table>
@@ -84,23 +63,23 @@ GPU 繪製，用 Rust 寫成，只有一個小小的執行檔。</p>
 - **檔案操作**：每件工作都能單獨暫停，能復原與重做；一次重新命名多個檔案；用暫存架收集檔案。
 - **位置**：網路位置離線時馬上告訴你，大量小檔案會同時傳送；也有 OneDrive 狀態、手機、SFTP 和 WebDAV（實驗性），以及
   zip、7z、tar、RAR 壓縮檔。
-- **Windows 整合**：可以選擇讓資料夾改用 Arke 開啟；啟動器和腳本也能跟它溝通（[整合說明](docs/integration.md)，英文）。
+- **Windows 整合**：可以選擇讓資料夾改用 ArchasFileManager 開啟；啟動器和腳本也能跟它溝通（[整合說明](docs/integration.md)，英文）。
 - **鍵盤與螢幕閱讀器**：全部都能用鍵盤操作，快速鍵都能改（[鍵盤指南](docs/keyboard.md)，英文）；支援螢幕閱讀器，已用 NVDA 檢查過。
 
 [完整功能](docs/features.md)（英文）· [更新記錄](CHANGELOG.zh-TW.md)
 
 ## 效能
 
-<p align="center"><img src=".github/assets/responsive.gif" alt="Arke 開啟十萬個檔案的資料夾，立刻捲動、重新排序、篩選；接著打開離線的伺服器，一秒內就告知，同時照常瀏覽（真實速度）"></p>
+<p align="center"><img src=".github/assets/responsive.gif" alt="ArchasFileManager 開啟十萬個檔案的資料夾，立刻捲動、重新排序、篩選；接著打開離線的伺服器，一秒內就告知，同時照常瀏覽（真實速度）"></p>
 
 <table>
   <tr>
-    <td width="50%" valign="top"><img src=".github/assets/search-compare.gif" alt="在檔案總管、Files、Arke 搜尋整個 C 槽裡的一個檔案（3 倍速，計時器是真實秒數）"><br>在檔案總管、Files 和 Arke 找 C 槽裡的一個檔案</td>
-    <td width="50%" valign="top"><img src=".github/assets/delete-compare.gif" alt="把同一個 2 萬個檔案（2.48 GB）的資料夾丟進資源回收筒：Arke 0.2 秒，檔案總管 47.3 秒，最後再從資源回收筒還原（5 倍速，計時器是真實秒數）"><br>用 Arke 和檔案總管把兩萬個檔案丟進資源回收筒</td>
+    <td width="50%" valign="top"><img src=".github/assets/search-compare.gif" alt="在檔案總管、Files、ArchasFileManager 搜尋整個 C 槽裡的一個檔案（3 倍速，計時器是真實秒數）"><br>在檔案總管、Files 和 ArchasFileManager 找 C 槽裡的一個檔案</td>
+    <td width="50%" valign="top"><img src=".github/assets/delete-compare.gif" alt="把同一個 2 萬個檔案（2.48 GB）的資料夾丟進資源回收筒：ArchasFileManager 0.2 秒，檔案總管 47.3 秒，最後再從資源回收筒還原（5 倍速，計時器是真實秒數）"><br>用 ArchasFileManager 和檔案總管把兩萬個檔案丟進資源回收筒</td>
   </tr>
 </table>
 
-| | Arke | 對照 |
+| | ArchasFileManager | 對照 |
 | --- | --- | --- |
 | 從零建好全碟索引（約 400 萬個檔案） | 約 10 秒，建完後約佔 130 MB 記憶體 | Everything 1.4.1：21 秒，約 400 MB |
 | 在整個 C 槽找一個檔案 | 邊打字邊出結果 | Files 4.3：約 26 秒 · 檔案總管：30 秒後仍沒有結果* |
@@ -112,46 +91,37 @@ GPU 繪製，用 Rust 寫成，只有一個小小的執行檔。</p>
 
 ## 安裝
 
-兩種下載是同一個 Arke，功能和更新方式都一樣：
+兩種下載是同一個 ArchasFileManager，功能和更新方式都一樣：
 
 - **安裝版**：加到開始功能表和「設定 › 應用程式」。裝給自己的帳號不需要系統管理員權限，也可以裝給所有使用者。
-- **免安裝版**：只有一個執行檔，放在哪個資料夾都能執行。要移除就用 設定 › 關於與更新 › **從這台電腦移除 Arke**。
+- **免安裝版**：只有一個執行檔，放在哪個資料夾都能執行。要移除就用 設定 › 關於與更新 › **從這台電腦移除 ArchasFileManager**。
 
 用 [Scoop](https://scoop.sh) 安裝，之後也由它更新：
 
-```bash
-scoop bucket add arke https://github.com/Koimsurai/scoop-bucket
-scoop install arke/arke
-```
-
-Arke 大約每小時向 GitHub 檢查一次新版本，而且只安裝用自己金鑰簽過的檔案。執行檔沒有 Windows 的程式碼簽章，第一次執行時
+ArchasFileManager 大約每小時向 GitHub 檢查一次新版本，而且只安裝用自己金鑰簽過的檔案。執行檔沒有 Windows 的程式碼簽章，第一次執行時
 SmartScreen 可能會要你確認。
 
 ### Linux 預覽版
 
-Arke 也能在 Linux 上執行，目前是隨候選版（RC）推出的預覽版，支援 X11 和 Wayland、x86_64 和 ARM64。下面的指令會裝到你的家目錄，
+ArchasFileManager 也能在 Linux 上執行，目前是隨候選版（RC）推出的預覽版，支援 X11 和 Wayland、x86_64 和 ARM64。下面的指令會裝到你的家目錄，
 不需要 root：
 
-```bash
-curl -fsSL https://github.com/Koimsurai/Arke/releases/latest/download/install.sh | sh
-```
-
-[安裝套件、支援的發行版和目前可用的功能](https://github.com/Koimsurai/Arke/issues/65)（英文）
+[安裝套件、支援的發行版和目前可用的功能](https://github.com/nguyenmanhmhs-sketch/ArcCommander/issues/65)（英文）
 
 ## 常見問題
 
 <details>
 <summary><b>AGPL 對我有影響嗎？我只是在家裡或公司用。</b></summary>
 
-沒有。授權只在你散布修改過的 Arke（或透過網路提供它）時才有義務；單純使用，包括在公司內使用，都沒有任何義務。
+沒有。授權只在你散布修改過的 ArchasFileManager（或透過網路提供它）時才有義務；單純使用，包括在公司內使用，都沒有任何義務。
 
 </details>
 
 <details>
 <summary><b>它會改動我的系統嗎？怎麼移除？</b></summary>
 
-你沒要求就不會。安裝程式、選用的搜尋服務和選用的「用 Arke 開啟資料夾」會寫登錄檔，移除或關掉時都會還原。每個機碼和檔案都列在
-[What Arke changes on your system](docs/system-changes.md)（英文）。用 設定 › 關於與更新 › **從這台電腦移除 Arke**
+你沒要求就不會。安裝程式、選用的搜尋服務和選用的「用 ArchasFileManager 開啟資料夾」會寫登錄檔，移除或關掉時都會還原。每個機碼和檔案都列在
+[What ArchasFileManager changes on your system](docs/system-changes.md)（英文）。用 設定 › 關於與更新 › **從這台電腦移除 ArchasFileManager**
 就能全部移除。
 
 </details>
@@ -160,9 +130,9 @@ curl -fsSL https://github.com/Koimsurai/Arke/releases/latest/download/install.sh
 <summary><b>為什麼 SmartScreen 或防毒軟體會警告？</b></summary>
 
 執行檔沒有程式碼簽章，新的未簽章執行檔在 SmartScreen 那裡沒有信譽。每個版本都附 SHA-256 校驗碼和 VirusTotal 掃描結果；
-`gh attestation verify arke-<版本>.exe -R Koimsurai/Arke` 可以確認執行檔是由這個 repo 的發行流程建置的，你也可以從原始碼自己建置。
+`gh attestation verify arke-<版本>.exe -R nguyenmanhmhs-sketch/ArcCommander` 可以確認執行檔是由這個 repo 的發行流程建置的，你也可以從原始碼自己建置。
 
-有些防毒軟體會擋下每個新版本，直到你允許為止。如果更新後新版本被擋下，Arke 會換回原本的版本並告訴你；允許 `arke.exe`
+有些防毒軟體會擋下每個新版本，直到你允許為止。如果更新後新版本被擋下，ArchasFileManager 會換回原本的版本並告訴你；允許 `arke.exe`
 後再更新一次即可。
 
 </details>
@@ -170,32 +140,32 @@ curl -fsSL https://github.com/Koimsurai/Arke/releases/latest/download/install.sh
 <details>
 <summary><b>會有 Linux 或 macOS 版嗎？</b></summary>
 
-Linux 已經有[預覽版](#linux-預覽版)。macOS 版會晚一點：第一輪研究確認 Arke 能在 Mac 上執行，但還沒有時程
-（[目前進度](https://github.com/Koimsurai/Arke/discussions/1314)）。
+Linux 已經有[預覽版](#linux-預覽版)。macOS 版會晚一點：第一輪研究確認 ArchasFileManager 能在 Mac 上執行，但還沒有時程
+（[目前進度](https://github.com/nguyenmanhmhs-sketch/ArcCommander/discussions/1314)）。
 
 </details>
 
-## Arke 不會做的事
+## ArchasFileManager 不會做的事
 
 這些常有人提，答案已經確定；[原因和替代做法](docs/what-arke-wont-do.md)（英文）。
 
-- **在 Arke 裡執行的外掛。** 其他程式透過[整合 API](docs/integration.md) 跟它搭配。
-- **預設就把程式碼放進其他程式。** 取代它們的「開啟」和「儲存」對話方塊就得這麼做，[目前的情況看這裡](https://github.com/Koimsurai/Arke/discussions/1288)。
+- **在 ArchasFileManager 裡執行的外掛。** 其他程式透過[整合 API](docs/integration.md) 跟它搭配。
+- **預設就把程式碼放進其他程式。** 取代它們的「開啟」和「儲存」對話方塊就得這麼做，[目前的情況看這裡](https://github.com/nguyenmanhmhs-sketch/ArcCommander/discussions/1288)。
 - **自己以系統管理員身分執行。** 只有需要權限的那項操作會詢問。
 - **為單一程式特別支援。**
 - **你沒要求的網路連線**，或遙測。
 - **內嵌網頁瀏覽器。**
-- **每個偏好都有設定**，或**任何讓 Arke 變慢的東西**。
+- **每個偏好都有設定**，或**任何讓 ArchasFileManager 變慢的東西**。
 - **Pull request**，大約到 1.0 才會開放。
 
 ## 意見回饋
 
-**設定 › 關於與更新 › 回報問題** 會填好版本、主要設定和最近的記錄，帳戶、電腦、伺服器和檔案名稱都會先遮掉。另外也會附上 Arke 的安裝方式（資料夾名稱遮掉）和記憶體用量、Windows 安全性列出的防毒軟體與是否開啟、防毒的檔案系統篩選器，以及每個磁碟的類型、檔案系統、是否為 Dev Drive、BitLocker 是否鎖定和剩餘空間（標籤遮掉）。送出前會先看到完整內容。如果 Arke 打不開，記錄檔在 `%LOCALAPPDATA%\Arke\arke.log`。想法和翻譯用詞的指正也歡迎開
-[issue](https://github.com/Koimsurai/Arke/issues)。
+**設定 › 關於與更新 › 回報問題** 會填好版本、主要設定和最近的記錄，帳戶、電腦、伺服器和檔案名稱都會先遮掉。另外也會附上 ArchasFileManager 的安裝方式（資料夾名稱遮掉）和記憶體用量、Windows 安全性列出的防毒軟體與是否開啟、防毒的檔案系統篩選器，以及每個磁碟的類型、檔案系統、是否為 Dev Drive、BitLocker 是否鎖定和剩餘空間（標籤遮掉）。送出前會先看到完整內容。如果 ArchasFileManager 打不開，記錄檔在 `%LOCALAPPDATA%\Arke\arke.log`。想法和翻譯用詞的指正也歡迎開
+[issue](https://github.com/nguyenmanhmhs-sketch/ArcCommander/issues)。
 
-## 支持 Arke
+## 支持 ArchasFileManager
 
-Arke 免費、開源，沒有付費版，所有功能每個人都能用。如果想表達感謝，可以透過[愛發電](https://afdian.com/a/koimsurai)（微信支付、支付寶）或 [Ko-fi](https://ko-fi.com/koimsurai) 支持。收到的錢只會花在開發用的 AI 工具和測試用的機器上。贊助不會解鎖任何東西，不贊助也完全沒關係。
+ArchasFileManager 免費、開源，沒有付費版，所有功能每個人都能用。如果想表達感謝，可以透過[愛發電](https://afdian.com/a/koimsurai)（微信支付、支付寶）或 [Ko-fi](https://ko-fi.com/koimsurai) 支持。收到的錢只會花在開發用的 AI 工具和測試用的機器上。贊助不會解鎖任何東西，不贊助也完全沒關係。
 
 ## 從原始碼建置
 
@@ -215,37 +185,28 @@ Free code signing provided by [SignPath.io](https://about.signpath.io/), certifi
 
 ## 隱私
 
-Arke 不會收集或傳送任何關於你或你的檔案的資料。它只會在這些時候連網：到 GitHub 檢查新版本（可以關閉）、下載新版，以及連到你自己開啟的網路位置（[詳細說明](docs/system-changes.md#network-access)，英文）。
+ArchasFileManager 不會收集或傳送任何關於你或你的檔案的資料。它只會在這些時候連網：到 GitHub 檢查新版本（可以關閉）、下載新版，以及連到你自己開啟的網路位置（[詳細說明](docs/system-changes.md#network-access)，英文）。
 
 ## 致謝
 
-Arke 建立在 Zed 編輯器的介面框架 [GPUI](https://github.com/zed-industries/zed/tree/main/crates/gpui) 上。搜尋語法參考
+ArchasFileManager 建立在 Zed 編輯器的介面框架 [GPUI](https://github.com/zed-industries/zed/tree/main/crates/gpui) 上。搜尋語法參考
 [Everything](https://www.voidtools.com/)，外觀深受 [Files](https://files.community/) 影響，側邊欄分頁則向 Arc 瀏覽器致敬。感謝 [LINUX DO](https://linux.do) 社群。
 
-Arke 是播客 [Windows Weekly 第 1013 集](https://twit.tv/shows/windows-weekly/episodes/1013)的推薦程式，登上了[阮一峰《科技愛好者週刊》第 420 期](https://www.ruanyifeng.com/blog/2026/11/weekly-issue-420.html)，
+ArchasFileManager 是播客 [Windows Weekly 第 1013 集](https://twit.tv/shows/windows-weekly/episodes/1013)的推薦程式，登上了[阮一峰《科技愛好者週刊》第 420 期](https://www.ruanyifeng.com/blog/2026/11/weekly-issue-420.html)，
 [Thurrott](https://www.thurrott.com/windows/windows-11/344630/tip-get-this-free-rust-based-file-explorer-replacement)、
 [Neowin](https://www.neowin.net/news/all-new-windows-11-file-explorer-shows-insane-speed-feats-vs-official-microsoft-app/)、
 [Wccftech](https://wccftech.com/this-free-rust-based-windows-11-file-explorer-alternative-sends-20000-files-to-the-recycle-bin-in-just-0-2-seconds-over-200x-faster-than-microsofts-own/)、
 日本的[窗之杜](https://forest.watch.impress.co.jp/docs/review/2163895.html)、德國的
 [WinFuture](https://winfuture.de/news,163197.html) 和法國的
-[IT-Connect](https://www.it-connect.fr/arke-alternative-explorateur-fichiers-windows/) 也介紹過它。Arke 還收錄在
+[IT-Connect](https://www.it-connect.fr/arke-alternative-explorateur-fichiers-windows/) 也介紹過它。ArchasFileManager 還收錄在
 [awesome-rust](https://github.com/rust-unofficial/awesome-rust)、
 [awesome-gpui](https://github.com/zed-industries/awesome-gpui) 和 [AlternativeTo](https://alternativeto.net/software/arke/about/)。
 
 ## 名字的由來
 
-在希臘神話裡，Arke（唸作 AR-kee）是彩虹女神、眾神信使 Iris 的雙胞胎姊妹。我一開始想叫它 Iris：快、漂亮，總是把東西從一個地方帶到
-另一個地方。但 Iris 大家都認識了。Arke 原本也有閃著虹光的翅膀，後來她站到泰坦那一邊，翅膀被宙斯收走。也有人說，她就是姊妹身旁那道
+在希臘神話裡，ArchasFileManager（唸作 AR-kee）是彩虹女神、眾神信使 Iris 的雙胞胎姊妹。我一開始想叫它 Iris：快、漂亮，總是把東西從一個地方帶到
+另一個地方。但 Iris 大家都認識了。ArchasFileManager 原本也有閃著虹光的翅膀，後來她站到泰坦那一邊，翅膀被宙斯收走。也有人說，她就是姊妹身旁那道
 比較淡的第二道彩虹，下次看到雙彩虹，不妨找找她。這個名字也是在向 Arc 瀏覽器致敬。
-
-## 星星數變化
-
-<a href="https://www.star-history.com/#Koimsurai/Arke&Date">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=Koimsurai/Arke&type=Date&theme=dark">
-    <img src="https://api.star-history.com/svg?repos=Koimsurai/Arke&type=Date" alt="Arke 的 GitHub 星星數變化">
-  </picture>
-</a>
 
 ## 授權
 

@@ -1,12 +1,12 @@
 # Contributing
 
 Bug reports, ideas and feedback are very welcome as
-[issues](https://github.com/Koimsurai/Arke/issues). The notes below are for building Arke yourself
+[issues](https://github.com/nguyenmanhmhs-sketch/ArcCommander/issues). The notes below are for building ArchasFileManager yourself
 or working on a fork.
 
 ## Pull requests
 
-I'm not accepting pull requests right now; they are closed automatically. Arke is a one-person
+I'm not accepting pull requests right now; they are closed automatically. ArchasFileManager is a one-person
 project, and I want to be able to stand behind every line in it: understand it, test it on my own
 machine, and keep the same standard everywhere. Reviewing outside code properly takes me longer
 than writing it, and it's hard to tell whether a contributor understands the code they're sending.
@@ -46,22 +46,22 @@ Ground rules for the code:
 
 - Nothing slow on the UI thread: file system, shell and network calls run on background
   threads and report back.
-- The registry is only written by the opt-in "Open folders in Arke" setting, only under
+- The registry is only written by the opt-in "Open folders in ArchasFileManager" setting, only under
   `HKEY_CURRENT_USER\Software\Classes`, through `arke_core::folder_handler` (previous values
-  backed up and restored exactly when the setting is turned off). The one exception is Arke's
+  backed up and restored exactly when the setting is turned off). The one exception is ArchasFileManager's
   COM class for programs running as administrator, under `HKEY_LOCAL_MACHINE\Software\Classes`
   (`arke_core::folder_handler::machine`), written and removed only by a short elevated run of the
   exe the user approved (`--register-elevated`, `--unregister-elevated`). Tests use the in-memory
   registry, never the real one. The optional index service is installed only when the user asks,
   with administrator approval (the Service Control Manager then records it under
   `HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services`).
-- Third-party shell extensions are never loaded into the Arke process; the Windows context
+- Third-party shell extensions are never loaded into the ArchasFileManager process; the Windows context
   menu is read in a separate `--shell-host` process.
 - UI text lives in `crates/app/locales/*.yml` (split by topic: settings, menus, operations,
   browse, workspace, first_run, network), `crates/core/locales/core.yml` and
-  `crates/remote/locales/remote.yml`, every key in every language Arke ships.
-- Anything Arke leaves on the system outside its own folders (a shortcut, a Credential Manager
-  entry, the jump list, the search service) must also be undone by "Remove Arke from this PC"
+  `crates/remote/locales/remote.yml`, every key in every language ArchasFileManager ships.
+- Anything ArchasFileManager leaves on the system outside its own folders (a shortcut, a Credential Manager
+  entry, the jump list, the search service) must also be undone by "Remove ArchasFileManager from this PC"
   (`crates/app/src/uninstall.rs`). Try `arke --uninstall` only on a copy of the exe with
   `APPDATA` and `LOCALAPPDATA` pointing into `%TEMP%` and `ARKE_UNINSTALL_SANDBOX=1`, which leaves
   out the service, saved passwords and the jump list; `--dry-run` only lists the steps.
@@ -90,7 +90,7 @@ Ground rules for the code:
 
 ## Releases
 
-Arke ships as a single executable. There are three channels:
+ArchasFileManager ships as a single executable. There are three channels:
 
 | Channel | Version | When |
 | --- | --- | --- |
@@ -110,7 +110,7 @@ cargo xtask status
 
 `patch` is a fix, `minor` a feature, `major` a breaking change. The files in `.changeset/` use
 the same format as changesets and knope, with the two translations added (see
-`.changeset/README.md`): Arke shows each version's notes in the user's language, from the three
+`.changeset/README.md`): ArchasFileManager shows each version's notes in the user's language, from the three
 changelogs built into the exe.
 
 Stable release:

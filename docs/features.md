@@ -1,10 +1,10 @@
 # Features
 
-What Arke does, in more detail than the [README](../README.md). What changed when is in the
+What ArchasFileManager does, in more detail than the [README](../README.md). What changed when is in the
 [changelog](../CHANGELOG.md), every shortcut in the [keyboard guide](keyboard.md).
 
 *Experimental* features are covered by automated tests and local test servers but not yet widely
-used. Feedback in [issues](https://github.com/Koimsurai/Arke/issues) is welcome.
+used. Feedback in [issues](https://github.com/nguyenmanhmhs-sketch/ArcCommander/issues) is welcome.
 
 ## Browse
 
@@ -15,9 +15,9 @@ used. Feedback in [issues](https://github.com/Koimsurai/Arke/issues) is welcome.
   header collapses it, and its right-click menu collapses or expands them all.
 - Shortcuts (`.lnk`, `.url`) are shown by their name alone, even with file extensions shown, as in
   File Explorer.
-- File icons of Arke's own that tell about 40 kinds of file apart by shape; source code, PDF and
+- File icons of ArchasFileManager's own that tell about 40 kinds of file apart by shape; source code, PDF and
   scripts say what they are even in a list, and zip, rar and 7z differ in color. In the icons view
-  they carry the icon of the app that opens the file in a corner. Types Arke has no icon for get
+  they carry the icon of the app that opens the file in a corner. Types ArchasFileManager has no icon for get
   Windows' icon, or their extension on a page when Windows has none.
 - The Photos view (Ctrl+Shift+9) lays pictures out in close columns at their own shapes, none
   cropped, with the month on top and the years along the scrollbar.
@@ -48,9 +48,9 @@ used. Feedback in [issues](https://github.com/Koimsurai/Arke/issues) is welcome.
 - A Home page with your favorites, recent files, drives and network locations, each with its own
   right-click menu (drives get eject, Format, Disk Cleanup and Properties).
 - Spring-loaded folders, and a shelf for collecting files from different folders.
-- One window by default: folders from other apps, Win+E and starting Arke again add a tab to the
+- One window by default: folders from other apps, Win+E and starting ArchasFileManager again add a tab to the
   window you used last. Turn off "Single window" in Settings for a window each.
-- With "New windows open to: Last tabs", the windows open when you quit Arke (or Windows shuts
+- With "New windows open to: Last tabs", the windows open when you quit ArchasFileManager (or Windows shuts
   down) come back with their tabs. A window you close while others stay open isn't kept.
 - The › before the drive in the path bar jumps to Home, Documents, any drive or a network share you
   opened; the ⌄ at its end lists the folders you visited last.
@@ -99,7 +99,7 @@ used. Feedback in [issues](https://github.com/Koimsurai/Arke/issues) is welcome.
 - As you type, in this folder, its subfolders or the whole computer, with fuzzy matching and filters
   for type, size and date ([search syntax](search.md)).
 - Search inside files, including PDF and Office documents, in a folder and its subfolders.
-- Files and folders you open often come first in whole-computer results. What Arke remembers (what
+- Files and folders you open often come first in whole-computer results. What ArchasFileManager remembers (what
   you open, the folders you visit, the commands you run) has a switch each in Settings, and Home's
   recent files can be hidden.
 
@@ -113,7 +113,7 @@ used. Feedback in [issues](https://github.com/Koimsurai/Arke/issues) is welcome.
   much faster than one by one; to and from Windows network shares too, four at a time, asking the
   network to compress files that aren't compressed already (text, code, disk images).
 - Big folders go to the Recycle Bin at once on local drives, since Windows doesn't check every file
-  first. Restore works as usual, and anything Arke can't vouch for (network drives, OneDrive, files
+  first. Restore works as usual, and anything ArchasFileManager can't vouch for (network drives, OneDrive, files
   in use, policies) is left to Windows. It can be turned off in Settings. Loose files take a few
   milliseconds each, still two to six times faster than Windows.
 - Ctrl+drag in the same folder makes a copy beside the files ("name - Copy"), as in File Explorer.
@@ -130,9 +130,9 @@ used. Feedback in [issues](https://github.com/Koimsurai/Arke/issues) is welcome.
 - Network shares that fail fast when a server is offline and show the last known contents;
   `\\server` lists its shares. SFTP and WebDAV locations (experimental; plain http only after you
   allow it for that location). Mapped drives and network places can get names of their own, kept in
-  Arke only.
+  ArchasFileManager only.
 - Files on a server or a phone can be dragged to other programs. Those that read the contents (File
-  Explorer, browsers, VS Code) get them straight from there; for the others Arke downloads the files
+  Explorer, browsers, VS Code) get them straight from there; for the others ArchasFileManager downloads the files
   (up to 4 GB) as you let go, with progress and Cancel.
 - OneDrive and other cloud folders with sync status. Previews never download online-only files.
 - Phones and other devices connected by USB show under This PC: browse them, open files and copy them
@@ -153,21 +153,21 @@ used. Feedback in [issues](https://github.com/Koimsurai/Arke/issues) is welcome.
   soon as the menu opens, and Shift+right-click shows the whole Windows menu at once, extended
   commands included, as in File Explorer.
   "Copy path" writes paths in quotes, as they are, or with forward slashes, as you choose.
-- Optionally (experimental) open folders in Arke instead of File Explorer (folders opened from other
+- Optionally (experimental) open folders in ArchasFileManager instead of File Explorer (folders opened from other
   apps included), also "Show in folder" from browsers and "Open file location" from other apps. File
   Explorer you start yourself (Win+E, the taskbar, Start) stays File Explorer unless you also turn on
-  "Win+E and the File Explorer icon open Arke too". On a PC where Windows opens File Explorer
-  directly from its taskbar icon, Settings says so under the option: pin Arke to the taskbar
+  "Win+E and the File Explorer icon open ArchasFileManager too". On a PC where Windows opens File Explorer
+  directly from its taskbar icon, Settings says so under the option: pin ArchasFileManager to the taskbar
   instead (#1281). See [what it changes](system-changes.md#open-folders-in-arke).
-- Launchers and scripts (Listary, ALTRun, AutoHotkey, PowerShell) can read Arke's windows, tabs and
+- Launchers and scripts (Listary, ALTRun, AutoHotkey, PowerShell) can read ArchasFileManager's windows, tabs and
   selection, search the whole computer and open folders through one JSON interface
   ([integration](integration.md)).
-- Updates download quietly in the background and install the next time Arke restarts, never while
+- Updates download quietly in the background and install the next time ArchasFileManager restarts, never while
   files are being copied and never over a metered connection.
 - Quiet when idle: nothing on screen changing means nothing redrawn, minimized included. Folder sizes,
   indexing and the search service run at low priority in Windows' efficiency mode, and with only the
-  tray icon left Arke frees its caches.
-- File operations show their progress on Arke's taskbar button, yellow while one waits for your
+  tray icon left ArchasFileManager frees its caches.
+- File operations show their progress on ArchasFileManager's taskbar button, yellow while one waits for your
   answer. One that took more than 10 seconds ends with a Windows notification while you are in
   another program.
 - Taskbar jump list, safe USB eject, system tray, settings backup. x64 and ARM64 builds, both tested
@@ -175,12 +175,12 @@ used. Feedback in [issues](https://github.com/Koimsurai/Arke/issues) is welcome.
 
 ## Accessibility
 
-Arke works with Windows screen readers through UI Automation, the interface Narrator and NVDA use;
+ArchasFileManager works with Windows screen readers through UI Automation, the interface Narrator and NVDA use;
 JAWS should work too. It has been checked with NVDA and with UI Automation tools. Feedback from people
 who use a screen reader every day is very welcome, other screen readers included.
 
 What works, from the keyboard and with a screen reader: the file list, the sidebar, tabs, the path
 bar, the toolbar, search, Settings, menus and the Properties window. F6 and Shift+F6 move between the
 areas. Some dialogs haven't been checked yet. If something can't be reached or isn't announced, please
-[open an issue](https://github.com/Koimsurai/Arke/issues) and mention your screen reader and its
+[open an issue](https://github.com/nguyenmanhmhs-sketch/ArcCommander/issues) and mention your screen reader and its
 version.

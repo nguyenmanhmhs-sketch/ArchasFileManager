@@ -1,0 +1,97 @@
+name: build-windows
+
+on:
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: Build profile (release = full LTO, fast = quick test build)
+        type: choice
+        default: release
+        options:
+          - release
+          - fast
+      arch:
+        description: Target Windows architecture
+        type: choice
+        default: x64
+        options:
+          - x64
+          - arm64
+      publish_release:
+        description: Create a draft GitHub Release with the built files
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    env:
+      ARKE_REQUIRE_SETUP: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify fork invariants
+        shell: pwsh
+        run: python scripts/upstream_guard.py verify-fork
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          shared-key: windows-dist-${{ inputs.arch }}-${{ inputs.profile }}
+          workspaces: ". -> target/dist"
+
+      - uses: taiki-e/install-action@cfdb7ed4ccc7c7dce37759eae89dc5674b469b39 # v2.90.3
+        with:
+          tool: cargo-about
+
+      - name: Add ARM64 target
+        if: inputs.arch == 'arm64'
+        run: rustup target add aarch64-pc-windows-msvc
+
+      - name: Install Inno Setup
+        uses: ./.github/actions/install-inno-setup
+
+      - name: Build Windows portable exe and installer
+        shell: bash
+        env:
+          ARCH: ${{ inputs.arch }}
+          PROFILE: ${{ inputs.profile }}
+        run: |
+          args=(stable --arch "$ARCH")
+          if [ "$PROFILE" = "fast" ]; then
+            args+=(--fast)
+            out_dir="dist-fast"
+          else
+            out_dir="dist"
+          fi
+          cargo xtask build "${args[@]}"
+          ls -lh "$out_dir"
+          echo "OUT_DIR=$out_dir" >> "$GITHUB_ENV"
+
+      - name: Upload Windows package artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: archasfilemanager-windows-${{ inputs.arch }}-${{ inputs.profile }}
+          path: ${{ env.OUT_DIR }}/
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Create draft GitHub Release
+        if: inputs.publish_release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ARCH: ${{ inputs.arch }}
+          PROFILE: ${{ inputs.profile }}
+          SHA_SHORT: ${{ github.sha }}
+        run: |
+          tag="win-${PROFILE}-${ARCH}-${SHA_SHORT:0:8}"
+          gh release create "$tag" "${OUT_DIR}"/* \
+            --draft \
+            --title "ArchasFileManager Windows (${ARCH}, ${PROFILE}, ${SHA_SHORT:0:8})" \
+            --notes "Automated Windows build from workflow_dispatch (commit ${SHA_SHORT})."
