@@ -121,7 +121,7 @@ SmartScreen pode pedir confirmação na primeira vez.
 O ArchasFileManager também roda no Linux, por enquanto como uma prévia que sai com as versões candidatas (RC): X11 e
 Wayland, x86_64 e ARM64. Este comando o instala na sua pasta pessoal, sem root:
 
-[Pacotes, distribuições e o que já funciona](https://github.com/nguyenmanhmhs-sketch/ArcCommander/issues/65) (em inglês)
+[Pacotes, distribuições e o que já funciona](https://github.com/nguyenmanhmhs-sketch/ArchasFileManager/issues/65) (em inglês)
 
 ## Perguntas frequentes
 
@@ -163,7 +163,7 @@ atualize de novo.
 
 Para Linux há uma [prévia](#prévia-para-linux). A de macOS vem depois: uma primeira pesquisa mostra que o
 ArchasFileManager pode rodar lá, mas ainda não há data
-([situação atual](https://github.com/nguyenmanhmhs-sketch/ArcCommander/discussions/1314)).
+([situação atual](https://github.com/nguyenmanhmhs-sketch/ArchasFileManager/discussions/1314)).
 
 </details>
 
@@ -175,7 +175,7 @@ lugar](docs/what-arke-wont-do.md) (em inglês).
 - **Plugins que rodam dentro do Arke.** Outros programas trabalham com ele pela
   [API de integração](docs/integration.md) (em inglês).
 - **Colocar código em outros programas por padrão.** Substituir as caixas de diálogo Abrir e Salvar
-  deles exigiria isso; [situação atual](https://github.com/nguyenmanhmhs-sketch/ArcCommander/discussions/1288).
+  deles exigiria isso; [situação atual](https://github.com/nguyenmanhmhs-sketch/ArchasFileManager/discussions/1288).
 - **Rodar como administrador por conta própria.** Só a operação que precisa disso pede.
 - **Suporte especial para um único programa.**
 - **Acesso à rede que você não pediu**, nem telemetria.
@@ -192,7 +192,7 @@ o uso de memória, os antivírus que a Segurança do Windows lista e se estão a
 antivírus do sistema de arquivos e, de cada unidade, o tipo, o sistema de arquivos, se é Dev Drive,
 o bloqueio do BitLocker e o espaço livre (rótulos ocultos). Você vê o texto exato antes de enviar.
 Se o ArchasFileManager não iniciar, o log está em `%LOCALAPPDATA%\Arke\arke.log`. Ideias e
-correções de texto também são bem-vindas como [issues](https://github.com/nguyenmanhmhs-sketch/ArcCommander/issues).
+correções de texto também são bem-vindas como [issues](https://github.com/nguyenmanhmhs-sketch/ArchasFileManager/issues).
 
 ## Apoiar o ArchasFileManager
 

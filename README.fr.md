@@ -127,7 +127,7 @@ ArchasFileManager fonctionne aussi sous Linux, pour l'instant comme préversion 
 (RC) : X11 et Wayland, x86_64 et ARM64. Cette commande l'installe dans votre dossier personnel, sans
 root :
 
-[Paquets, distributions et ce qui fonctionne déjà](https://github.com/nguyenmanhmhs-sketch/ArcCommander/issues/65) (en
+[Paquets, distributions et ce qui fonctionne déjà](https://github.com/nguyenmanhmhs-sketch/ArchasFileManager/issues/65) (en
 anglais)
 
 ## FAQ
@@ -170,7 +170,7 @@ signale ; autorisez `arke.exe` et relancez la mise à jour.
 
 Pour Linux, il existe une [préversion](#préversion-pour-linux). macOS viendra plus tard : une première
 étude montre qu'ArchasFileManager peut y fonctionner, mais il n'y a pas encore de date
-([où en est le projet](https://github.com/nguyenmanhmhs-sketch/ArcCommander/discussions/1314)).
+([où en est le projet](https://github.com/nguyenmanhmhs-sketch/ArchasFileManager/discussions/1314)).
 
 </details>
 
@@ -182,7 +182,7 @@ place](docs/what-arke-wont-do.md) (en anglais).
 - **Des plugins qui s'exécutent dans Arke.** Les autres programmes travaillent avec lui via l'
   [API d'intégration](docs/integration.md).
 - **Injecter par défaut du code dans d'autres programmes.** Remplacer leurs boîtes de dialogue Ouvrir et
-  Enregistrer l'exigerait ; [où en est le sujet](https://github.com/nguyenmanhmhs-sketch/ArcCommander/discussions/1288).
+  Enregistrer l'exigerait ; [où en est le sujet](https://github.com/nguyenmanhmhs-sketch/ArchasFileManager/discussions/1288).
 - **S'exécuter seul en tant qu'administrateur.** Seule l'opération qui en a besoin le demande.
 - **Une prise en charge spéciale pour un seul programme.**
 - **Un accès réseau que vous n'avez pas demandé**, ou de la télémétrie.
@@ -200,7 +200,7 @@ filtres antivirus du système de fichiers, et pour chaque lecteur son type, son 
 Dev Drive, le verrouillage BitLocker et l'espace libre (noms de volume masqués). Vous voyez le texte
 exact avant tout envoi. Si ArchasFileManager ne démarre pas, le journal se trouve dans
 `%LOCALAPPDATA%\Arke\arke.log`. Les idées et les corrections de formulation sont aussi les bienvenues
-sous forme de [tickets](https://github.com/nguyenmanhmhs-sketch/ArcCommander/issues).
+sous forme de [tickets](https://github.com/nguyenmanhmhs-sketch/ArchasFileManager/issues).
 
 ## Soutenir ArchasFileManager
 

@@ -119,7 +119,7 @@ Windows용 코드 서명이 없으므로 처음 실행할 때 SmartScreen이 확
 ArchasFileManager는 Linux에서도 실행됩니다. 지금은 릴리스 후보(RC)와 함께 나오는 미리 보기 버전이며 X11과 Wayland,
 x86_64와 ARM64를 지원합니다. 다음 명령은 root 없이 홈 폴더에 설치합니다.
 
-[패키지, 지원 배포판, 현재 사용할 수 있는 기능](https://github.com/nguyenmanhmhs-sketch/ArcCommander/issues/65)(영어)
+[패키지, 지원 배포판, 현재 사용할 수 있는 기능](https://github.com/nguyenmanhmhs-sketch/ArchasFileManager/issues/65)(영어)
 
 ## FAQ
 
@@ -159,7 +159,7 @@ SHA-256 체크섬과 VirusTotal 검사 결과가 함께 제공되고,
 <summary><b>Linux 버전이나 macOS 버전도 나오나요?</b></summary>
 
 Linux는 [미리 보기](#linux-미리-보기) 버전이 있습니다. macOS는 그다음입니다. 첫 조사에서 Mac에서도 실행할 수
-있음을 확인했지만 아직 일정은 없습니다([현재 상황](https://github.com/nguyenmanhmhs-sketch/ArcCommander/discussions/1314)).
+있음을 확인했지만 아직 일정은 없습니다([현재 상황](https://github.com/nguyenmanhmhs-sketch/ArchasFileManager/discussions/1314)).
 
 </details>
 
@@ -171,7 +171,7 @@ Linux는 [미리 보기](#linux-미리-보기) 버전이 있습니다. macOS는 
 - **ArchasFileManager 안에서 실행되는 플러그인.** 다른 프로그램은 [연동 API](docs/integration.md)를 통해
   ArchasFileManager와 함께 작동합니다.
 - **기본적으로 다른 프로그램에 코드를 넣는 것.** 열기 및 저장 대화 상자를 대체하려면 그래야 합니다
-  ([현재 상황](https://github.com/nguyenmanhmhs-sketch/ArcCommander/discussions/1288)).
+  ([현재 상황](https://github.com/nguyenmanhmhs-sketch/ArchasFileManager/discussions/1288)).
 - **스스로 관리자 권한으로 실행하는 것.** 필요한 작업에서만 권한을 요청합니다.
 - **특정 프로그램만을 위한 특별 대응.**
 - **요청하지 않은 네트워크 연결**, 그리고 원격 분석.
@@ -187,7 +187,7 @@ Linux는 [미리 보기](#linux-미리-보기) 버전이 있습니다. macOS는 
 드라이브마다 종류, 파일 시스템, Dev Drive 여부, BitLocker 잠금, 남은 공간(레이블은 가림)도
 포함됩니다. 보내기 전에 정확한 내용을 볼 수 있습니다. ArchasFileManager가 시작되지 않으면 로그는
 `%LOCALAPPDATA%\Arke\arke.log`에 있습니다. 아이디어와 표현 수정도
-[issue](https://github.com/nguyenmanhmhs-sketch/ArcCommander/issues)로 환영합니다.
+[issue](https://github.com/nguyenmanhmhs-sketch/ArchasFileManager/issues)로 환영합니다.
 
 ## ArchasFileManager 후원하기
 

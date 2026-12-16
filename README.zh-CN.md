@@ -102,7 +102,7 @@ ArchasFileManager 大约每小时向 GitHub 检查一次新版本，而且只安
 
 ArchasFileManager 也能在 Linux 上运行，目前是随候选版（RC）发布的预览版，支持 X11 和 Wayland、x86_64 和 ARM64。下面的命令会装到你的主目录，不需要 root：
 
-[安装包、支持的发行版和目前可用的功能](https://github.com/nguyenmanhmhs-sketch/ArcCommander/issues/65)（英文）
+[安装包、支持的发行版和目前可用的功能](https://github.com/nguyenmanhmhs-sketch/ArchasFileManager/issues/65)（英文）
 
 ## 常见问题
 
@@ -123,7 +123,7 @@ ArchasFileManager 也能在 Linux 上运行，目前是随候选版（RC）发�
 <details>
 <summary><b>为什么 SmartScreen 或杀毒软件会警告？</b></summary>
 
-exe 没有代码签名，新的未签名 exe 在 SmartScreen 那里没有信誉。每个版本都附 SHA-256 校验值和 VirusTotal 扫描结果；`gh attestation verify arke-<版本>.exe -R nguyenmanhmhs-sketch/ArcCommander` 可以确认 exe 是由这个仓库的发布流程构建的，你也可以从源代码自己编译。
+exe 没有代码签名，新的未签名 exe 在 SmartScreen 那里没有信誉。每个版本都附 SHA-256 校验值和 VirusTotal 扫描结果；`gh attestation verify arke-<版本>.exe -R nguyenmanhmhs-sketch/ArchasFileManager` 可以确认 exe 是由这个仓库的发布流程构建的，你也可以从源代码自己编译。
 
 有些杀毒软件会拦截每个新版本，直到你允许为止。如果更新后新版本被拦截，ArchasFileManager 会换回你原来的版本并告诉你；允许 `arke.exe` 后再更新一次即可。
 
@@ -132,7 +132,7 @@ exe 没有代码签名，新的未签名 exe 在 SmartScreen 那里没有信誉�
 <details>
 <summary><b>会有 Linux 或 macOS 版吗？</b></summary>
 
-Linux 已经有[预览版](#linux-预览版)。macOS 版会晚一些：第一轮研究确认 ArchasFileManager 能在 Mac 上运行，但还没有时间表（[目前进展](https://github.com/nguyenmanhmhs-sketch/ArcCommander/discussions/1314)）。
+Linux 已经有[预览版](#linux-预览版)。macOS 版会晚一些：第一轮研究确认 ArchasFileManager 能在 Mac 上运行，但还没有时间表（[目前进展](https://github.com/nguyenmanhmhs-sketch/ArchasFileManager/discussions/1314)）。
 
 </details>
 
@@ -141,7 +141,7 @@ Linux 已经有[预览版](#linux-预览版)。macOS 版会晚一些：第一轮
 这些需求经常被提出，答案也已经确定；[原因和替代做法](docs/what-arke-wont-do.md)（英文）。
 
 - **在 ArchasFileManager 里运行的插件。** 其他程序通过[集成 API](docs/integration.md)（英文）与它配合。
-- **默认把代码放进其他程序。** 替换它们的“打开”和“保存”对话框就得这么做，[目前的情况看这里](https://github.com/nguyenmanhmhs-sketch/ArcCommander/discussions/1288)。
+- **默认把代码放进其他程序。** 替换它们的“打开”和“保存”对话框就得这么做，[目前的情况看这里](https://github.com/nguyenmanhmhs-sketch/ArchasFileManager/discussions/1288)。
 - **自己以管理员身份运行。** 只有需要权限的那项操作才会询问。
 - **为单个程序做专门支持。**
 - **你没要求的网络连接**，或遥测。
@@ -151,7 +151,7 @@ Linux 已经有[预览版](#linux-预览版)。macOS 版会晚一些：第一轮
 
 ## 反馈
 
-**设置 › 关于与更新 › 反馈问题** 会填好版本信息、主要设置和最近的日志，账户、计算机、服务器和文件名都会先去掉。另外也会附上 ArchasFileManager 的安装方式（文件夹名称去掉）和内存用量、Windows 安全中心列出的杀毒软件及是否开启、杀毒的文件系统筛选器，以及每个磁盘的类型、文件系统、是否为 Dev Drive、BitLocker 是否锁定和剩余空间（卷标去掉）。发送前会先看到完整内容。如果 ArchasFileManager 打不开，日志文件在 `%LOCALAPPDATA%\Arke\arke.log`。想法和翻译用词的指正也欢迎提交 [issue](https://github.com/nguyenmanhmhs-sketch/ArcCommander/issues)。
+**设置 › 关于与更新 › 反馈问题** 会填好版本信息、主要设置和最近的日志，账户、计算机、服务器和文件名都会先去掉。另外也会附上 ArchasFileManager 的安装方式（文件夹名称去掉）和内存用量、Windows 安全中心列出的杀毒软件及是否开启、杀毒的文件系统筛选器，以及每个磁盘的类型、文件系统、是否为 Dev Drive、BitLocker 是否锁定和剩余空间（卷标去掉）。发送前会先看到完整内容。如果 ArchasFileManager 打不开，日志文件在 `%LOCALAPPDATA%\Arke\arke.log`。想法和翻译用词的指正也欢迎提交 [issue](https://github.com/nguyenmanhmhs-sketch/ArchasFileManager/issues)。
 
 ## 支持 ArchasFileManager
 

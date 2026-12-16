@@ -1,7 +1,7 @@
 # Contributing
 
 Bug reports, ideas and feedback are very welcome as
-[issues](https://github.com/nguyenmanhmhs-sketch/ArcCommander/issues). The notes below are for building ArchasFileManager yourself
+[issues](https://github.com/nguyenmanhmhs-sketch/ArchasFileManager/issues). The notes below are for building ArchasFileManager yourself
 or working on a fork.
 
 ## Pull requests

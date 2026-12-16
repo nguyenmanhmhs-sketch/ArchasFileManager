@@ -28,7 +28,7 @@ has no supported way to swap them for another program. Every tool that does it r
 in place of the system one, and security software treats that as hijacking.
 
 If that ever changes for the dialogs, it will be an option that is off until you turn it on.
-[Where it stands](https://github.com/nguyenmanhmhs-sketch/ArcCommander/discussions/1288) has the details and what you can
+[Where it stands](https://github.com/nguyenmanhmhs-sketch/ArchasFileManager/discussions/1288) has the details and what you can
 do today.
 
 ## Running as administrator on its own
@@ -61,7 +61,7 @@ browser engine would add a lot of size, memory and attack surface to every Archa
 
 Settings are added when people's habits clearly split and there's no other way, not to turn every
 detail into an option. How I weigh interface and design suggestions is in
-[About UI and design suggestions](https://github.com/nguyenmanhmhs-sketch/ArcCommander/discussions/620).
+[About UI and design suggestions](https://github.com/nguyenmanhmhs-sketch/ArchasFileManager/discussions/620).
 
 ## Anything that makes ArchasFileManager slower
 

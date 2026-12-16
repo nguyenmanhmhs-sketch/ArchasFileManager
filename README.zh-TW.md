@@ -106,7 +106,7 @@ SmartScreen 可能會要你確認。
 ArchasFileManager 也能在 Linux 上執行，目前是隨候選版（RC）推出的預覽版，支援 X11 和 Wayland、x86_64 和 ARM64。下面的指令會裝到你的家目錄，
 不需要 root：
 
-[安裝套件、支援的發行版和目前可用的功能](https://github.com/nguyenmanhmhs-sketch/ArcCommander/issues/65)（英文）
+[安裝套件、支援的發行版和目前可用的功能](https://github.com/nguyenmanhmhs-sketch/ArchasFileManager/issues/65)（英文）
 
 ## 常見問題
 
@@ -130,7 +130,7 @@ ArchasFileManager 也能在 Linux 上執行，目前是隨候選版（RC）推�
 <summary><b>為什麼 SmartScreen 或防毒軟體會警告？</b></summary>
 
 執行檔沒有程式碼簽章，新的未簽章執行檔在 SmartScreen 那裡沒有信譽。每個版本都附 SHA-256 校驗碼和 VirusTotal 掃描結果；
-`gh attestation verify arke-<版本>.exe -R nguyenmanhmhs-sketch/ArcCommander` 可以確認執行檔是由這個 repo 的發行流程建置的，你也可以從原始碼自己建置。
+`gh attestation verify arke-<版本>.exe -R nguyenmanhmhs-sketch/ArchasFileManager` 可以確認執行檔是由這個 repo 的發行流程建置的，你也可以從原始碼自己建置。
 
 有些防毒軟體會擋下每個新版本，直到你允許為止。如果更新後新版本被擋下，ArchasFileManager 會換回原本的版本並告訴你；允許 `arke.exe`
 後再更新一次即可。
@@ -141,7 +141,7 @@ ArchasFileManager 也能在 Linux 上執行，目前是隨候選版（RC）推�
 <summary><b>會有 Linux 或 macOS 版嗎？</b></summary>
 
 Linux 已經有[預覽版](#linux-預覽版)。macOS 版會晚一點：第一輪研究確認 ArchasFileManager 能在 Mac 上執行，但還沒有時程
-（[目前進度](https://github.com/nguyenmanhmhs-sketch/ArcCommander/discussions/1314)）。
+（[目前進度](https://github.com/nguyenmanhmhs-sketch/ArchasFileManager/discussions/1314)）。
 
 </details>
 
@@ -150,7 +150,7 @@ Linux 已經有[預覽版](#linux-預覽版)。macOS 版會晚一點：第一輪
 這些常有人提，答案已經確定；[原因和替代做法](docs/what-arke-wont-do.md)（英文）。
 
 - **在 ArchasFileManager 裡執行的外掛。** 其他程式透過[整合 API](docs/integration.md) 跟它搭配。
-- **預設就把程式碼放進其他程式。** 取代它們的「開啟」和「儲存」對話方塊就得這麼做，[目前的情況看這裡](https://github.com/nguyenmanhmhs-sketch/ArcCommander/discussions/1288)。
+- **預設就把程式碼放進其他程式。** 取代它們的「開啟」和「儲存」對話方塊就得這麼做，[目前的情況看這裡](https://github.com/nguyenmanhmhs-sketch/ArchasFileManager/discussions/1288)。
 - **自己以系統管理員身分執行。** 只有需要權限的那項操作會詢問。
 - **為單一程式特別支援。**
 - **你沒要求的網路連線**，或遙測。
@@ -161,7 +161,7 @@ Linux 已經有[預覽版](#linux-預覽版)。macOS 版會晚一點：第一輪
 ## 意見回饋
 
 **設定 › 關於與更新 › 回報問題** 會填好版本、主要設定和最近的記錄，帳戶、電腦、伺服器和檔案名稱都會先遮掉。另外也會附上 ArchasFileManager 的安裝方式（資料夾名稱遮掉）和記憶體用量、Windows 安全性列出的防毒軟體與是否開啟、防毒的檔案系統篩選器，以及每個磁碟的類型、檔案系統、是否為 Dev Drive、BitLocker 是否鎖定和剩餘空間（標籤遮掉）。送出前會先看到完整內容。如果 ArchasFileManager 打不開，記錄檔在 `%LOCALAPPDATA%\Arke\arke.log`。想法和翻譯用詞的指正也歡迎開
-[issue](https://github.com/nguyenmanhmhs-sketch/ArcCommander/issues)。
+[issue](https://github.com/nguyenmanhmhs-sketch/ArchasFileManager/issues)。
 
 ## 支持 ArchasFileManager
 

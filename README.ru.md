@@ -121,7 +121,7 @@ SmartScreen может запросить подтверждение.
 ArchasFileManager работает и в Linux, пока как предварительная версия, которая выходит вместе с кандидатами в релизы
 (RC): X11 и Wayland, x86_64 и ARM64. Эта команда устанавливает его в домашнюю папку, без root:
 
-[Пакеты, дистрибутивы и что уже работает](https://github.com/nguyenmanhmhs-sketch/ArcCommander/issues/65) (на английском)
+[Пакеты, дистрибутивы и что уже работает](https://github.com/nguyenmanhmhs-sketch/ArchasFileManager/issues/65) (на английском)
 
 ## Вопросы и ответы
 
@@ -164,7 +164,7 @@ ArchasFileManager работает и в Linux, пока как предвари
 
 Для Linux есть [предварительная версия](#предварительная-версия-для-linux). Версия для macOS будет
 позже: первое исследование показало, что ArchasFileManager может там работать, но сроков пока нет
-([текущее состояние](https://github.com/nguyenmanhmhs-sketch/ArcCommander/discussions/1314)).
+([текущее состояние](https://github.com/nguyenmanhmhs-sketch/ArchasFileManager/discussions/1314)).
 
 </details>
 
@@ -176,7 +176,7 @@ ArchasFileManager работает и в Linux, пока как предвари
 - **Плагины, работающие внутри Arke.** Другие программы работают с ним через
   [API интеграции](docs/integration.md).
 - **Внедрение кода в другие программы по умолчанию.** Без него не заменить их диалоги «Открыть» и
-  «Сохранить»; [текущее состояние](https://github.com/nguyenmanhmhs-sketch/ArcCommander/discussions/1288).
+  «Сохранить»; [текущее состояние](https://github.com/nguyenmanhmhs-sketch/ArchasFileManager/discussions/1288).
 - **Самостоятельный запуск от имени администратора.** Разрешение запрашивает только та операция,
   которой оно нужно.
 - **Особая поддержка отдельной программы.**
@@ -195,7 +195,7 @@ ArchasFileManager работает и в Linux, пока как предвари
 блокировка BitLocker и свободное место (метки скрыты). Перед отправкой вы видите точный текст.
 Если ArchasFileManager не запускается, журнал находится в
 `%LOCALAPPDATA%\Arke\arke.log`. Идеи и правки формулировок тоже приветствуются в виде
-[задач](https://github.com/nguyenmanhmhs-sketch/ArcCommander/issues).
+[задач](https://github.com/nguyenmanhmhs-sketch/ArchasFileManager/issues).
 
 ## Поддержать ArchasFileManager
 

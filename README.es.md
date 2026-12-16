@@ -121,7 +121,7 @@ SmartScreen puede pedir confirmación la primera vez.
 ArchasFileManager también funciona en Linux, por ahora como versión preliminar que sale con las versiones candidatas
 (RC): X11 y Wayland, x86_64 y ARM64. Este comando lo instala en su carpeta personal, sin root:
 
-[Paquetes, distribuciones y lo que ya funciona](https://github.com/nguyenmanhmhs-sketch/ArcCommander/issues/65) (en inglés)
+[Paquetes, distribuciones y lo que ya funciona](https://github.com/nguyenmanhmhs-sketch/ArchasFileManager/issues/65) (en inglés)
 
 ## Preguntas frecuentes
 
@@ -163,7 +163,7 @@ de nuevo.
 
 Para Linux hay una [versión preliminar](#versión-preliminar-para-linux). La de macOS vendrá después: una
 primera investigación muestra que ArchasFileManager puede funcionar allí, pero todavía no hay fecha
-([estado actual](https://github.com/nguyenmanhmhs-sketch/ArcCommander/discussions/1314)).
+([estado actual](https://github.com/nguyenmanhmhs-sketch/ArchasFileManager/discussions/1314)).
 
 </details>
 
@@ -175,7 +175,7 @@ lugar](docs/what-arke-wont-do.md) (en inglés).
 - **Complementos que se ejecuten dentro de Arke.** Otros programas trabajan con él mediante la
   [API de integración](docs/integration.md) (en inglés).
 - **Meter código en otros programas de forma predeterminada.** Reemplazar sus cuadros de diálogo Abrir y
-  Guardar lo exigiría; [estado actual](https://github.com/nguyenmanhmhs-sketch/ArcCommander/discussions/1288).
+  Guardar lo exigiría; [estado actual](https://github.com/nguyenmanhmhs-sketch/ArchasFileManager/discussions/1288).
 - **Ejecutarse como administrador por su cuenta.** Solo la operación que lo necesita lo pide.
 - **Soporte especial para un solo programa.**
 - **Acceso a la red que usted no pidió**, ni telemetría.
@@ -193,7 +193,7 @@ activos, los filtros antivirus del sistema de archivos y, de cada unidad, el tip
 archivos, si es Dev Drive, el bloqueo de BitLocker y el espacio libre (etiquetas ocultas). Verá el
 texto exacto antes de enviar nada. Si ArchasFileManager no inicia, el registro está en
 `%LOCALAPPDATA%\Arke\arke.log`. Las ideas y las correcciones de redacción también son bienvenidas
-como [incidencias](https://github.com/nguyenmanhmhs-sketch/ArcCommander/issues).
+como [incidencias](https://github.com/nguyenmanhmhs-sketch/ArchasFileManager/issues).
 
 ## Apoyar a ArchasFileManager
 

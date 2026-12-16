@@ -118,7 +118,7 @@ key. The exes aren't code-signed for Windows, so SmartScreen may ask for confirm
 ArchasFileManager runs on Linux too, as a preview that comes with the release candidates for now: X11 and Wayland,
 x86_64 and ARM64. This installs it in your home folder, without root:
 
-[Packages, distributions and what works so far](https://github.com/nguyenmanhmhs-sketch/ArcCommander/issues/65)
+[Packages, distributions and what works so far](https://github.com/nguyenmanhmhs-sketch/ArchasFileManager/issues/65)
 
 ## FAQ
 
@@ -156,7 +156,7 @@ an update, ArchasFileManager puts the version you had back and says so; allow `a
 <summary><b>Will there be a Linux or macOS version?</b></summary>
 
 Linux is in [preview](#linux-preview). macOS comes later: a first round of research shows ArchasFileManager can run
-there, but there is no date yet ([where it stands](https://github.com/nguyenmanhmhs-sketch/ArcCommander/discussions/1314)).
+there, but there is no date yet ([where it stands](https://github.com/nguyenmanhmhs-sketch/ArchasFileManager/discussions/1314)).
 
 </details>
 
@@ -167,7 +167,7 @@ These come up often and are settled; [the reasons and what to use instead](docs/
 - **Plugins that run inside Arke.** Other programs work with it through the
   [integration API](docs/integration.md).
 - **Put code into other programs by default.** Replacing their Open and Save dialogs would need it;
-  [where that stands](https://github.com/nguyenmanhmhs-sketch/ArcCommander/discussions/1288).
+  [where that stands](https://github.com/nguyenmanhmhs-sketch/ArchasFileManager/discussions/1288).
 - **Run as administrator on its own.** Only the operation that needs it asks.
 - **Special support for a single program.**
 - **Network access you didn't ask for**, or telemetry.
@@ -184,7 +184,7 @@ products Windows Security lists and whether they are on, the antivirus file syst
 drive's type, file system, Dev Drive, BitLocker lock and free space (labels hidden). You see the exact
 text before anything is sent. If ArchasFileManager won't start, the log is `%LOCALAPPDATA%\Arke\arke.log` (on
 Linux, `~/.local/state/arke/arke.log`). Ideas and wording corrections are welcome as
-[issues](https://github.com/nguyenmanhmhs-sketch/ArcCommander/issues) too.
+[issues](https://github.com/nguyenmanhmhs-sketch/ArchasFileManager/issues) too.
 
 ## Supporting ArchasFileManager
 

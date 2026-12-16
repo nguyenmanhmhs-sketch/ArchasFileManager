@@ -123,7 +123,7 @@ codesigniert, daher fragt SmartScreen beim ersten Mal möglicherweise nach einer
 ArchasFileManager läuft auch unter Linux, vorerst als Vorschau, die mit den Release Candidates erscheint: X11 und
 Wayland, x86_64 und ARM64. Dieser Befehl installiert es ohne root in Ihrem Home-Verzeichnis:
 
-[Pakete, Distributionen und was schon funktioniert](https://github.com/nguyenmanhmhs-sketch/ArcCommander/issues/65) (auf
+[Pakete, Distributionen und was schon funktioniert](https://github.com/nguyenmanhmhs-sketch/ArchasFileManager/issues/65) (auf
 Englisch)
 
 ## FAQ
@@ -152,7 +152,7 @@ jede Datei auf. Einstellungen › Info und Updates › **ArchasFileManager von d
 
 Die exe-Dateien sind nicht codesigniert, und eine neue unsignierte exe hat bei SmartScreen keinen Ruf.
 Jede Version bringt SHA-256-Prüfsummen und einen VirusTotal-Scan mit, `gh attestation verify
-arke-<version>.exe -R nguyenmanhmhs-sketch/ArcCommander` bestätigt, dass eine exe vom Release-Workflow dieses
+arke-<version>.exe -R nguyenmanhmhs-sketch/ArchasFileManager` bestätigt, dass eine exe vom Release-Workflow dieses
 Repositorys gebaut wurde, und Sie können sie auch selbst aus dem Quellcode bauen.
 
 Manche Virenscanner blockieren jede neue Version, bis Sie sie erlauben. Wenn einer die neue Version
@@ -166,7 +166,7 @@ erlauben Sie `arke.exe` und aktualisieren Sie erneut.
 
 Für Linux gibt es eine [Vorschau](#linux-vorschau). macOS kommt später: Eine erste Untersuchung zeigt,
 dass ArchasFileManager dort laufen kann, einen Termin gibt es aber noch nicht
-([aktueller Stand](https://github.com/nguyenmanhmhs-sketch/ArcCommander/discussions/1314)).
+([aktueller Stand](https://github.com/nguyenmanhmhs-sketch/ArchasFileManager/discussions/1314)).
 
 </details>
 
@@ -178,7 +178,7 @@ können](docs/what-arke-wont-do.md) (auf Englisch).
 - **Plugins, die in ArchasFileManager laufen.** Andere Programme arbeiten über die
   [Integrations-API](docs/integration.md) mit ihm zusammen.
 - **Standardmäßig Code in andere Programme einschleusen.** Ihre Öffnen- und Speichern-Dialoge zu
-  ersetzen würde das erfordern; [aktueller Stand](https://github.com/nguyenmanhmhs-sketch/ArcCommander/discussions/1288).
+  ersetzen würde das erfordern; [aktueller Stand](https://github.com/nguyenmanhmhs-sketch/ArchasFileManager/discussions/1288).
 - **Sich selbst als Administrator ausführen.** Nur der Vorgang, der es braucht, fragt danach.
 - **Sonderunterstützung für ein einzelnes Programm.**
 - **Netzwerkzugriffe, um die Sie nicht gebeten haben**, oder Telemetrie.
@@ -196,7 +196,7 @@ aktiv sind, die Virenschutz-Dateisystemfilter sowie für jedes Laufwerk Typ, Dat
 BitLocker-Sperre und freien Speicher (Bezeichnungen verborgen). Sie sehen den genauen Text, bevor
 etwas gesendet wird. Wenn ArchasFileManager nicht startet, liegt das Protokoll unter
 `%LOCALAPPDATA%\Arke\arke.log`. Ideen und Korrekturen am Wortlaut sind ebenfalls als
-[Issues](https://github.com/nguyenmanhmhs-sketch/ArcCommander/issues) willkommen.
+[Issues](https://github.com/nguyenmanhmhs-sketch/ArchasFileManager/issues) willkommen.
 
 ## ArchasFileManager unterstützen
 
