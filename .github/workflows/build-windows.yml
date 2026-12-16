@@ -91,7 +91,13 @@ jobs:
           SHA_SHORT: ${{ github.sha }}
         run: |
           tag="win-${PROFILE}-${ARCH}-${SHA_SHORT:0:8}"
-          gh release create "$tag" "${OUT_DIR}"/*.exe \
+          rm -rf release-assets
+          mkdir -p release-assets
+          for f in "${OUT_DIR}"/arke-*.exe; do
+            base=$(basename "$f")
+            cp "$f" "release-assets/${base/#arke-/ArchasFileManager-}"
+          done
+          gh release create "$tag" release-assets/*.exe \
             --draft \
             --title "ArchasFileManager Windows (${ARCH}, ${PROFILE}, ${SHA_SHORT:0:8})" \
             --notes "Automated Windows build from workflow_dispatch (commit ${SHA_SHORT})."
