@@ -1148,6 +1148,36 @@ fn cmd_sign_check() -> Result<()> {
     Ok(())
 }
 
+/// Signs a single release file to an explicit output `.minisig` path (used by fork workflows).
+fn cmd_sign_file(args: &[String]) -> Result<()> {
+    let [file, asset, version, out] = args else {
+        bail!("usage: cargo xtask sign-file <file> <asset-name> <version> <out.minisig>");
+    };
+    let key = signing_key()?;
+    let file_path = Path::new(file);
+    let data =
+        std::fs::File::open(file_path).with_context(|| format!("reading {}", file_path.display()))?;
+    let signature = minisign::sign(
+        None,
+        &key,
+        data,
+        Some(&trusted_comment(asset, version)),
+        Some("ArchasFileManager update signature"),
+    )
+    .map_err(|e| anyhow!("signing {}: {e}", file_path.display()))?;
+    let keys = arke_keys()?;
+    let checks = keys.iter().any(|pk| {
+        std::fs::File::open(file_path)
+            .is_ok_and(|data| minisign::verify(pk, &signature, data, true, false, false).is_ok())
+    });
+    ensure!(
+        checks,
+        "the signing key doesn't match the update keys in {UPDATE_KEYS_FILE}"
+    );
+    std::fs::write(out, signature.to_string()).with_context(|| format!("writing {out}"))?;
+    Ok(())
+}
+
 /// Where Arke's update public keys are (`KEYS`).
 const UPDATE_KEYS_FILE: &str = "crates/app/src/update_sig.rs";
 
@@ -1607,9 +1637,10 @@ fn main() -> ExitCode {
         Some("build") => cmd_build(rest).map(|_| ()),
         Some("publish") => cmd_publish(rest),
         Some("sign-check") => cmd_sign_check(),
+        Some("sign-file") => cmd_sign_file(rest),
         Some("gpui-patches") => gpui_patches::run(&root(), rest),
         _ => Err(anyhow!(
-            "usage: cargo xtask <change|status|version|release-version|i18n|licenses|build|publish|sign-check|gpui-patches> ..."
+            "usage: cargo xtask <change|status|version|release-version|i18n|licenses|build|publish|sign-check|sign-file|gpui-patches> ..."
         )),
     };
     match result {

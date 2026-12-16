@@ -13,9 +13,9 @@
 
 use minisign_verify::{PublicKey, Signature};
 
-/// Arke's update keys (minisign public keys). While a key is being replaced, the old and the new
-/// one are both here for a few releases.
-const KEYS: [&str; 1] = ["RWTaWSr3SFSSunIocrKdQcaM3w3q2qEHs+gw6rfwWnfmm41uuixOzGNm"];
+/// ArchasFileManager's update keys (minisign public keys). While a key is being replaced, the old
+/// and the new one are both here for a few releases.
+const KEYS: [&str; 1] = ["RWR7QLwLITojQof4WA0gZ1jyk4VojipQIe25HFfJw0E00ztCR/1Uo0mn"];
 
 /// Why a download wasn't accepted.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, thiserror::Error)]

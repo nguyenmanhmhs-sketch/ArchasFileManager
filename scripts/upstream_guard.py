@@ -244,7 +244,9 @@ def verify_fork(repo_root: pathlib.Path, cfg: dict) -> list[str]:
     fork_cfg = cfg.get("fork", {})
     errors: list[str] = []
 
-    if fork_cfg.get("require_empty_release_repo", True):
+    expected_repo = fork_cfg.get("expected_release_repo")
+    require_empty = fork_cfg.get("require_empty_release_repo", False)
+    if expected_repo is not None or require_empty:
         release_toml = repo_root / "release.toml"
         if not release_toml.is_file():
             errors.append("Missing release.toml")
@@ -252,7 +254,12 @@ def verify_fork(repo_root: pathlib.Path, cfg: dict) -> list[str]:
             with release_toml.open("rb") as f:
                 data = tomllib.load(f)
             repo_val = str(data.get("repo", "")).strip()
-            if repo_val:
+            if expected_repo is not None:
+                if repo_val != str(expected_repo).strip():
+                    errors.append(
+                        f'release.toml must have repo = "{expected_repo}" (found repo = "{repo_val}")'
+                    )
+            elif repo_val:
                 errors.append(f'release.toml must have repo = "" (found repo = "{repo_val}")')
 
     for rel_path in fork_cfg.get("required_files", []):

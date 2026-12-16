@@ -2,7 +2,7 @@
 remote_ref = "upstream/main"
 
 [fork]
-require_empty_release_repo = true
+expected_release_repo = "nguyenmanhmhs-sketch/ArchasFileManager"
 required_files = [
   "crates/app/src/workspace/sidebar/bookmarks.rs",
   "crates/app/src/tests/sidebar_bookmarks.rs",
@@ -55,6 +55,8 @@ watched_symbols = [
 always_blocked_paths = [
   "release.toml",
   "crates/app/src/build_info.rs",
+  "crates/app/src/update_sig.rs",
+  "crates/app/src/update.rs",
   "crates/app/arke.rc",
   "installer/arke.iss",
 ]

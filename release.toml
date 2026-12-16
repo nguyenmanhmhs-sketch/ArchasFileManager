@@ -1,4 +1,3 @@
 # Release settings read by `cargo xtask`.
-# Fork ArchasFileManager: để trống để tắt auto-update check từ upstream,
-# tránh ghi đè các tùy chỉnh riêng trên bản cài đặt Windows.
-repo = ""
+# Fork ArchasFileManager: trỏ kênh auto-update về repo riêng của bạn (ký bằng minisign key riêng).
+repo = "nguyenmanhmhs-sketch/ArchasFileManager"

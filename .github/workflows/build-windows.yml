@@ -86,11 +86,13 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MINISIGN_SECRET_KEY: ${{ secrets.MINISIGN_SECRET_KEY }}
           ARCH: ${{ inputs.arch }}
           PROFILE: ${{ inputs.profile }}
           SHA_SHORT: ${{ github.sha }}
         run: |
-          tag="win-${PROFILE}-${ARCH}-${SHA_SHORT:0:8}"
+          version=$(cargo xtask release-version stable)
+          tag="v${version}"
           rm -rf release-assets
           mkdir -p release-assets
           for f in "${OUT_DIR}"/arke-*.exe; do
@@ -100,8 +102,15 @@ jobs:
               renamed="${renamed%.exe}-portable.exe"
             fi
             cp "$f" "release-assets/$renamed"
+            if [ -n "${MINISIGN_SECRET_KEY:-}" ]; then
+              cargo xtask sign-file "release-assets/$renamed" "$renamed" "$version" "release-assets/$renamed.minisig"
+            fi
           done
-          gh release create "$tag" release-assets/*.exe \
-            --draft \
-            --title "ArchasFileManager Windows (${ARCH}, ${PROFILE}, ${SHA_SHORT:0:8})" \
-            --notes "Automated Windows build from workflow_dispatch (commit ${SHA_SHORT})."
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" release-assets/* --clobber
+          else
+            gh release create "$tag" release-assets/* \
+              --draft \
+              --title "ArchasFileManager ${version} (${ARCH}, ${PROFILE})" \
+              --notes "Automated Windows build from workflow_dispatch (commit ${SHA_SHORT})."
+          fi
