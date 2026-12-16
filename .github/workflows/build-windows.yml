@@ -91,7 +91,7 @@ jobs:
           SHA_SHORT: ${{ github.sha }}
         run: |
           tag="win-${PROFILE}-${ARCH}-${SHA_SHORT:0:8}"
-          gh release create "$tag" "${OUT_DIR}"/* \
+          gh release create "$tag" "${OUT_DIR}"/*.exe \
             --draft \
             --title "ArchasFileManager Windows (${ARCH}, ${PROFILE}, ${SHA_SHORT:0:8})" \
             --notes "Automated Windows build from workflow_dispatch (commit ${SHA_SHORT})."
