@@ -281,6 +281,8 @@ pub(crate) enum MenuCommand {
     FreeUpSpace,
     /// Put the targets on the shelf.
     AddToShelf,
+    /// Open the Share dialog for the targets.
+    Share,
     /// Split view, from the pane row's "⋯": synchronized browsing on or off.
     ToggleSync,
     /// Split view, from the pane row's "⋯": compare the two folders, or stop.
@@ -326,7 +328,7 @@ const fn glyph_for(command: MenuCommand) -> Option<Icon> {
         C::Open => Icon::Open,
         C::OpenInNewTab | C::OpenHitLocationInNewTab => Icon::TabOpen,
         C::OpenInSplit => Icon::Split,
-        C::OpenInNewWindow | C::DropShortcut | C::NewShortcut => Icon::External,
+        C::OpenInNewWindow | C::DropShortcut | C::NewShortcut | C::Share => Icon::External,
         C::Cut | C::DropMove | C::MoveToPeer => Icon::Cut,
         C::Copy | C::CopyAddress | C::DropCopy | C::CopyToPeer | C::CopyText => Icon::Copy,
         C::Paste => Icon::Paste,

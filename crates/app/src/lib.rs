@@ -66,6 +66,7 @@ mod bench;
 mod bench_index;
 mod bench_list;
 mod brand;
+mod browse_dialog;
 mod build_info;
 mod caption;
 mod child_hosts;
@@ -125,6 +126,7 @@ mod saved_workspaces;
 mod search_history;
 mod session;
 mod settings;
+mod share_dialog;
 mod shelf;
 mod shell;
 #[cfg(windows)]
@@ -180,7 +182,8 @@ use crate::follow_settings::{
 };
 use crate::instance::{OpenRequest, Page, Request};
 use crate::open_request::{
-    bring_forward_to_search, note_launch, open_target, search_computer, shell_window, unix_ms_now,
+    bring_forward_to_search, note_launch, open_target, quick_switch_to_dialog, search_computer,
+    shell_window, unix_ms_now,
 };
 use crate::platform::SystemShell;
 use crate::resident_service::{HandOff, hand_off, quit_with_last_window, start_resident_service};
@@ -473,6 +476,7 @@ fn app_main(mut args: Args) {
     let start_page = args.page;
     let start_new_window = args.new_window;
     let start_search = args.search;
+    let browse_dialog = args.browse_dialog;
     let resident = listener.is_some();
     // The folder verbs may call the resident Arke over COM (#340).
     if resident && bench.is_none() && platform::takeover::registration_allowed() {
@@ -584,11 +588,19 @@ fn app_main(mut args: Args) {
         }
         // The key that brings Arke forward from any program (#293); none is set by default.
         if bench.is_none() {
+            let services_for_qs = services.clone();
             let services = services.clone();
             global_hotkey::follow(
                 &store,
                 std::rc::Rc::new(global_hotkey::SystemBackend),
                 move |cx| bring_forward_to_search(cx, &services),
+                cx,
+            );
+            let qs_services = services_for_qs;
+            global_hotkey::follow_quick_switch(
+                &store,
+                std::rc::Rc::new(global_hotkey::SystemBackend),
+                move |cx| quick_switch_to_dialog(cx, &qs_services),
                 cx,
             );
         }
@@ -653,7 +665,19 @@ fn app_main(mut args: Args) {
         if !background && bench.is_none() {
             note_launch(start_path.as_deref(), start_page, start_new_window);
         }
-        let first_window_opened = if background {
+        let first_window_opened = if browse_dialog {
+            let req = crate::browse_dialog::read_stdin_request();
+            let opened = app_windows::open_browse_dialog_window(
+                cx,
+                &services,
+                req,
+                std::rc::Rc::new(|reply, cx| {
+                    crate::browse_dialog::write_stdout_reply(&reply);
+                    cx.quit();
+                }),
+            );
+            opened.is_some()
+        } else if background {
             true
         } else if let Some(page) = start_page {
             open_target(cx, &services, page.target(), &[], None)

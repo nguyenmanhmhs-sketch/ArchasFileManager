@@ -3116,3 +3116,173 @@ sidebar.manage_drives:
   fr: "Afficher ou masquer les lecteurs"
   ko: "드라이브 표시 또는 숨기기"
   th: "แสดงหรือซ่อนไดรฟ์"
+
+share_dialog.title:
+  en: Share
+  zh-TW: 分享
+  zh-CN: 分享
+  de: Teilen
+  es: Compartir
+  pt-BR: Compartilhar
+  ja: 共有
+  ru: Поделиться
+  fr: Partager
+  ko: 공유
+  th: แชร์
+share_dialog.summary_one:
+  en: "Share “%{name}”"
+  zh-TW: "分享「%{name}」"
+  zh-CN: "分享“%{name}”"
+  de: "„%{name}“ teilen"
+  es: "Compartir «%{name}»"
+  pt-BR: "Compartilhar “%{name}”"
+  ja: "「%{name}」を共有"
+  ru: "Поделиться «%{name}»"
+  fr: "Partager « %{name} »"
+  ko: "“%{name}” 공유"
+  th: "แชร์ “%{name}”"
+share_dialog.summary_many:
+  en: "Share %{count} selected items"
+  zh-TW: "分享 %{count} 個已選取項目"
+  zh-CN: "分享 %{count} 个已选项目"
+  de: "%{count} ausgewählte Elemente teilen"
+  es: "Compartir %{count} elementos seleccionados"
+  pt-BR: "Compartilhar %{count} itens selecionados"
+  ja: "%{count} 個の選択項目を共有"
+  ru: "Поделиться %{count} выбранными элементами"
+  fr: "Partager %{count} éléments sélectionnés"
+  ko: "선택한 항목 %{count}개 공유"
+  th: "แชร์ %{count} รายการที่เลือก"
+share_dialog.windows_share:
+  en: Windows Share…
+  zh-TW: Windows 分享…
+  zh-CN: Windows 分享…
+  de: Windows-Freigabe…
+  es: Compartir de Windows…
+  pt-BR: Compartilhamento do Windows…
+  ja: Windows 共有…
+  ru: Поделиться в Windows…
+  fr: Partage Windows…
+  ko: Windows 공유…
+  th: แชร์ผ่าน Windows…
+share_dialog.copy_files:
+  en: Copy files to clipboard
+  zh-TW: 複製檔案到剪貼簿
+  zh-CN: 复制文件到剪贴板
+  de: Dateien in Zwischenablage kopieren
+  es: Copiar archivos al portapapeles
+  pt-BR: Copiar arquivos para a área de transferência
+  ja: ファイルをクリップボードにコピー
+  ru: Копировать файлы в буфер обмена
+  fr: Copier les fichiers dans le presse-papiers
+  ko: 클립보드에 파일 복사
+  th: คัดลอกไฟล์ไปยังคลิปบอร์ด
+share_dialog.copy_paths:
+  en: Copy paths (Ctrl+Shift+C)
+  zh-TW: 複製路徑 (Ctrl+Shift+C)
+  zh-CN: 复制路径 (Ctrl+Shift+C)
+  de: Pfade kopieren (Ctrl+Shift+C)
+  es: Copiar rutas (Ctrl+Shift+C)
+  pt-BR: Copiar caminhos (Ctrl+Shift+C)
+  ja: パスをコピー (Ctrl+Shift+C)
+  ru: Копировать пути (Ctrl+Shift+C)
+  fr: Copier les chemins (Ctrl+Shift+C)
+  ko: 경로 복사 (Ctrl+Shift+C)
+  th: คัดลอกเส้นทาง (Ctrl+Shift+C)
+share_dialog.zip_and_share:
+  en: Compress to .zip and share
+  zh-TW: 壓縮為 .zip 並分享
+  zh-CN: 压缩为 .zip 并分享
+  de: Als .zip komprimieren und teilen
+  es: Comprimir a .zip y compartir
+  pt-BR: Compactar para .zip e compartilhar
+  ja: .zip に圧縮して共有
+  ru: Сжать в .zip и поделиться
+  fr: Compresser en .zip et partager
+  ko: .zip으로 압축 후 공유
+  th: บีบอัดเป็น .zip แล้วแชร์
+
+browse_dialog.file_name:
+  en: "File name:"
+  zh-TW: "檔案名稱："
+  zh-CN: "文件名："
+  de: "Dateiname:"
+  es: "Nombre de archivo:"
+  pt-BR: "Nome do arquivo:"
+  ja: "ファイル名:"
+  ru: "Имя файла:"
+  fr: "Nom du fichier :"
+  ko: "파일 이름:"
+  th: "ชื่อไฟล์:"
+browse_dialog.save_as_type:
+  en: "Save as type:"
+  zh-TW: "存檔類型："
+  zh-CN: "保存类型："
+  de: "Dateityp:"
+  es: "Tipo:"
+  pt-BR: "Salvar como tipo:"
+  ja: "ファイルの種類:"
+  ru: "Тип файла:"
+  fr: "Type :"
+  ko: "파일 형식:"
+  th: "บันทึกเป็นชนิด:"
+browse_dialog.files_of_type:
+  en: "Files of type:"
+  zh-TW: "檔案類型："
+  zh-CN: "文件类型："
+  de: "Dateityp:"
+  es: "Archivos de tipo:"
+  pt-BR: "Arquivos do tipo:"
+  ja: "ファイルの種類:"
+  ru: "Тип файлов:"
+  fr: "Type de fichiers :"
+  ko: "파일 형식:"
+  th: "ชนิดของไฟล์:"
+browse_dialog.open:
+  en: Open
+  zh-TW: 開啟
+  zh-CN: 打开
+  de: Öffnen
+  es: Abrir
+  pt-BR: Abrir
+  ja: 開く
+  ru: Открыть
+  fr: Ouvrir
+  ko: 열기
+  th: เปิด
+browse_dialog.save:
+  en: Save
+  zh-TW: 儲存
+  zh-CN: 保存
+  de: Speichern
+  es: Guardar
+  pt-BR: Salvar
+  ja: 保存
+  ru: Сохранить
+  fr: Enregistrer
+  ko: 저장
+  th: บันทึก
+browse_dialog.select_folder:
+  en: Select Folder
+  zh-TW: 選擇資料夾
+  zh-CN: 选择文件夹
+  de: Ordner auswählen
+  es: Seleccionar carpeta
+  pt-BR: Selecionar pasta
+  ja: フォルダーの選択
+  ru: Выбрать папку
+  fr: Sélectionner un dossier
+  ko: 폴더 선택
+  th: เลือกโฟลเดอร์
+browse_dialog.confirm_replace:
+  en: "“%{name}” already exists. Click Save again to replace it."
+  zh-TW: "「%{name}」已存在。再按一次「儲存」即可取代。"
+  zh-CN: "“%{name}”已存在。再次点击“保存”以替换。"
+  de: "„%{name}“ ist bereits vorhanden. Erneut auf Speichern klicken, um zu ersetzen."
+  es: "«%{name}» ya existe. Haga clic en Guardar de nuevo para reemplazarlo."
+  pt-BR: "“%{name}” já existe. Clique em Salvar novamente para substituí-lo."
+  ja: "「%{name}」は既に存在します。もう一度「保存」をクリックすると置き換えます。"
+  ru: "«%{name}» уже существует. Нажмите «Сохранить» ещё раз для замены."
+  fr: "« %{name} » existe déjà. Cliquez à nouveau sur Enregistrer pour le remplacer."
+  ko: "“%{name}” 파일이 이미 있습니다. 바꾸려면 저장을 다시 클릭하세요."
+  th: "มี “%{name}” อยู่แล้ว คลิกบันทึกอีกครั้งเพื่อแทนที่"

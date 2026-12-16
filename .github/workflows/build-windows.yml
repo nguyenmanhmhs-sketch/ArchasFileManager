@@ -61,7 +61,9 @@ jobs:
         env:
           ARCH: ${{ inputs.arch }}
           PROFILE: ${{ inputs.profile }}
+          MINISIGN_SECRET_KEY: ${{ secrets.MINISIGN_SECRET_KEY }}
         run: |
+          version=$(cargo xtask release-version stable)
           args=(stable --arch "$ARCH")
           if [ "$PROFILE" = "fast" ]; then
             args+=(--fast)
@@ -70,14 +72,36 @@ jobs:
             out_dir="dist"
           fi
           cargo xtask build "${args[@]}"
-          ls -lh "$out_dir"
-          echo "OUT_DIR=$out_dir" >> "$GITHUB_ENV"
+
+          rm -rf package-out release-assets
+          mkdir -p package-out/extras release-assets
+          for f in "${out_dir}"/arke-*.exe; do
+            base=$(basename "$f")
+            renamed="${base/#arke-/ArchasFileManager-}"
+            if [[ "$renamed" != *-setup.exe ]]; then
+              renamed="${renamed%.exe}-portable.exe"
+            fi
+            cp "$f" "package-out/$renamed"
+            cp "$f" "release-assets/$renamed"
+            if [ -n "${MINISIGN_SECRET_KEY:-}" ]; then
+              cargo xtask sign-file "release-assets/$renamed" "$renamed" "$version" "release-assets/$renamed.minisig"
+              cp "release-assets/$renamed.minisig" "package-out/extras/$renamed.minisig"
+            fi
+          done
+          for f in "${out_dir}"/*; do
+            case "$f" in
+              *.exe) ;;
+              *) cp "$f" package-out/extras/ ;;
+            esac
+          done
+          ls -lh package-out package-out/extras
+          echo "VERSION=$version" >> "$GITHUB_ENV"
 
       - name: Upload Windows package artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: archasfilemanager-windows-${{ inputs.arch }}-${{ inputs.profile }}
-          path: ${{ env.OUT_DIR }}/
+          name: ArchasFileManager-v${{ env.VERSION }}-windows-${{ inputs.arch }}-${{ inputs.profile }}
+          path: package-out/
           if-no-files-found: error
           retention-days: 14
 
@@ -86,31 +110,16 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          MINISIGN_SECRET_KEY: ${{ secrets.MINISIGN_SECRET_KEY }}
           ARCH: ${{ inputs.arch }}
           PROFILE: ${{ inputs.profile }}
           SHA_SHORT: ${{ github.sha }}
         run: |
-          version=$(cargo xtask release-version stable)
-          tag="v${version}"
-          rm -rf release-assets
-          mkdir -p release-assets
-          for f in "${OUT_DIR}"/arke-*.exe; do
-            base=$(basename "$f")
-            renamed="${base/#arke-/ArchasFileManager-}"
-            if [[ "$renamed" != *-setup.exe ]]; then
-              renamed="${renamed%.exe}-portable.exe"
-            fi
-            cp "$f" "release-assets/$renamed"
-            if [ -n "${MINISIGN_SECRET_KEY:-}" ]; then
-              cargo xtask sign-file "release-assets/$renamed" "$renamed" "$version" "release-assets/$renamed.minisig"
-            fi
-          done
+          tag="v${VERSION}"
           if gh release view "$tag" >/dev/null 2>&1; then
             gh release upload "$tag" release-assets/* --clobber
           else
             gh release create "$tag" release-assets/* \
               --draft \
-              --title "ArchasFileManager ${version} (${ARCH}, ${PROFILE})" \
+              --title "ArchasFileManager v${VERSION} (${ARCH}, ${PROFILE})" \
               --notes "Automated Windows build from workflow_dispatch (commit ${SHA_SHORT})."
           fi

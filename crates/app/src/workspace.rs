@@ -135,6 +135,7 @@ pub(crate) fn bind_keys(cx: &mut App) {
     uninstall_page::bind_keys(cx);
     crate::net_dialog::bind_keys(cx);
     crate::archive_password::bind_keys(cx);
+    crate::share_dialog::bind_keys(cx);
     crate::recycle_bin::bind_keys(cx);
     crate::home::bind_keys(cx);
     crate::page_filter::bind_keys(cx);
@@ -500,6 +501,8 @@ pub(crate) struct Workspace {
     look_seen: u32,
     /// How this window's start is timed; handed to the pane its first frame shows.
     start_clock: StartClock,
+    /// When opened as a File Browser / Save Dialog (`--browse-dialog` or QuickSwitch).
+    browse_dialog: Option<Entity<crate::browse_dialog::BrowseDialogFooter>>,
 }
 
 impl Workspace {
@@ -713,6 +716,7 @@ impl Workspace {
             session: session_save::SessionSave::new(bounds),
             look_seen: theme::look(),
             start_clock: StartClock::for_window(started_at),
+            browse_dialog: None,
         };
         let pane = this.make_pane(start_path, bench, started_at, window, cx);
         this.tabs.push(Tab::new(pane));
@@ -762,6 +766,38 @@ impl Workspace {
 
     pub(crate) fn active_view(&self) -> &Entity<Explorer> {
         self.tabs[self.active].view()
+    }
+
+    /// Attaches the File Browser / Save Dialog footer bar to this window.
+    pub(crate) fn attach_browse_dialog(
+        &mut self,
+        request: crate::browse_dialog::BrowseDialogRequest,
+        on_done: crate::browse_dialog::BrowseDone,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let initial_dir = self.active_view().read(cx).current_path().map_or_else(
+            || std::env::current_dir().unwrap_or_default(),
+            Path::to_path_buf,
+        );
+        let footer = cx.new(|cx| {
+            crate::browse_dialog::BrowseDialogFooter::new(request, initial_dir, on_done, window, cx)
+        });
+        self.browse_dialog = Some(footer);
+        cx.notify();
+    }
+
+    pub(super) fn render_browse_footer(
+        &self,
+        cx: &mut Context<Self>,
+    ) -> Option<Entity<crate::browse_dialog::BrowseDialogFooter>> {
+        let footer = self.browse_dialog.as_ref()?.clone();
+        let view = self.active_view().read(cx);
+        if let Some(dir) = view.current_path().map(Path::to_path_buf) {
+            let selected = view.menu_targets().into_iter().map(|(p, _)| p).collect();
+            footer.update(cx, |f, cx| f.sync_location(dir, selected, cx));
+        }
+        Some(footer)
     }
 
     /// Tab and pane index of this `Explorer`.

@@ -515,6 +515,50 @@ pub(crate) fn search_computer(cx: &mut App, text: String) {
     }
 }
 
+/// QuickSwitch (`Ctrl+G`): when a Windows Common File Dialog (`#32770`) is in the foreground,
+/// opens ArchasFileManager's Browser dialog on the last active folder and jumps the Windows
+/// dialog to the chosen file/folder on confirm.
+pub(crate) fn quick_switch_to_dialog(cx: &mut App, services: &Services) {
+    let Some(dlg) = platform::sys::active_common_dialog() else {
+        return;
+    };
+    let initial_dir = last_window(cx).and_then(|host| {
+        host.read_with(cx, |ws, cx| {
+            ws.active_view().read(cx).current_path().map(PathBuf::from)
+        })
+        .ok()
+        .flatten()
+    });
+    let request = crate::browse_dialog::BrowseDialogRequest {
+        mode: if dlg.is_save {
+            crate::browse_dialog::BrowseMode::Save
+        } else {
+            crate::browse_dialog::BrowseMode::Open
+        },
+        title: (!dlg.title.is_empty()).then_some(dlg.title),
+        initial_dir,
+        default_name: None,
+        filters: Vec::new(),
+    };
+    let hwnd = dlg.hwnd;
+    let _ = crate::app_windows::open_browse_dialog_window(
+        cx,
+        services,
+        request,
+        std::rc::Rc::new(move |reply, _| {
+            if let Some(target) = reply
+                .paths
+                .and_then(|mut p| (!p.is_empty()).then(|| p.remove(0)))
+            {
+                crate::explorer::spawn_thread("dialog-jump", move || {
+                    let _ = platform::sys::jump_dialog_to(hwnd, &target);
+                });
+            }
+        }),
+    );
+    cx.activate(true);
+}
+
 /// "Show in folder" while Arke is the folder handler: a stand-in shell window for the folder that
 /// collects what the caller selects (`platform/src/windows/openinfolder.rs`) and forwards it to the running Arke.
 pub(crate) fn shell_window(args: &Args) -> Option<platform::takeover::ShowInFolder> {

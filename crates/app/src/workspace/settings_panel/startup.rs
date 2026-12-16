@@ -31,6 +31,17 @@ fn unless_portable(row: AnyElement) -> AnyElement {
     needs(!crate::paths::is_portable(), row)
 }
 
+pub(super) fn quick_jump(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElement {
+    card(
+        Icon::External,
+        t!("settings.quick_switch"),
+        Some(t!("settings.quick_switch_desc")),
+        switch("quick-switch", p.s.dialog_quick_switch, |st| {
+            st.dialog_quick_switch = !st.dialog_quick_switch;
+        }),
+    )
+}
+
 pub(super) fn autostart(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElement {
     unless_portable(card(
         Icon::Bolt,

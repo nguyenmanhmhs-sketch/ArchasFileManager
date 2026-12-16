@@ -1333,6 +1333,10 @@ fn shared_state_is_listed() {
 /// refreshed anyway. Keys are `path Type`.
 const NOT_DRAWN: &[(&str, &str)] = &[
     (
+        "global_hotkey.rs QuickSwitchState",
+        "global QuickSwitch hotkey registration state; nothing draws from it",
+    ),
+    (
         "file_icons.rs Drawn",
         "type icons already drawn, filled in as a view draws; the same look always gives the \
          same picture",

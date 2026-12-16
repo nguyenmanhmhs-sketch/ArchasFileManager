@@ -352,6 +352,35 @@ pub(crate) fn open_moved_tab_window(
     Some(handle)
 }
 
+/// Opens an ArchasFileManager window in File Browser / Save Dialog mode (`--browse-dialog` or
+/// QuickSwitch).
+pub(crate) fn open_browse_dialog_window(
+    cx: &mut App,
+    services: &Services,
+    request: crate::browse_dialog::BrowseDialogRequest,
+    on_done: crate::browse_dialog::BrowseDone,
+) -> Option<gpui::WindowHandle<Workspace>> {
+    let initial_dir = request
+        .initial_dir
+        .clone()
+        .filter(|p| p.is_dir())
+        .unwrap_or_else(|| std::env::current_dir().unwrap_or_default());
+    let start = WindowStart {
+        path: initial_dir,
+        default: false,
+        session: None,
+        bounds: None,
+        display: None,
+        focus: true,
+        on_folder: true,
+    };
+    let handle = open_workspace_window(cx, services, start, None, Instant::now(), None)?;
+    let _ = handle.update(cx, |ws, window, cx| {
+        ws.attach_browse_dialog(request, on_done, window, cx);
+    });
+    Some(handle)
+}
+
 /// What a new window starts on, and where.
 struct WindowStart {
     path: PathBuf,

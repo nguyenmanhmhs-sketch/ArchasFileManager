@@ -540,6 +540,15 @@ pub(super) static ROWS: &[Row] = &[
     .windows()
     .holds(on_off!(keep_running)),
     Row::new(
+        (P::General, G::Startup, 40),
+        "quick-switch",
+        "settings.quick_switch",
+        startup::quick_jump,
+    )
+    .words(&["dialog", "save", "open", "ctrl+g"])
+    .windows()
+    .holds(on_off!(dialog_quick_switch)),
+    Row::new(
         (P::General, G::Data, 10),
         "backup",
         "backup.title",
@@ -1629,6 +1638,7 @@ mod tests {
             win_e_opens_arke: !defaults.win_e_opens_arke,
             start_menu: !defaults.start_menu,
             autostart: !defaults.autostart,
+            dialog_quick_switch: !defaults.dialog_quick_switch,
             keep_running: !defaults.keep_running,
             show_hidden: !defaults.show_hidden,
             ..Settings::default()

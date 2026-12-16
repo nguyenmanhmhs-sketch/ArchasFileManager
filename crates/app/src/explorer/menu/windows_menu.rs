@@ -613,7 +613,7 @@ impl Explorer {
     /// `sessions` released, as its command isn't run there ([`SHARE_VERB`]).
     ///
     /// [`SHARE_VERB`]: crate::shell::SHARE_VERB
-    pub(super) fn share_files(
+    pub(crate) fn share_files(
         &mut self,
         targets: &[(PathBuf, bool)],
         sessions: impl Iterator<Item = u64>,

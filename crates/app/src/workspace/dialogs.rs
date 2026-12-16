@@ -14,6 +14,7 @@ use crate::explorer::Explorer;
 use crate::motion::Leaving;
 use crate::net_dialog::{NetDialog, NetDialogEvent, NetDialogKind};
 use crate::settings::SettingsStore;
+use crate::share_dialog::{ShareDialog, ShareEvent};
 
 /// The window's dialogs: the network dialog and the archive password dialog while they are open,
 /// and the archives waiting for theirs. Only this module opens and closes them; the window draws
@@ -24,6 +25,8 @@ pub(super) struct Dialogs {
     net: Option<NetDialogSlot>,
     /// An archive's password, asked when extracting it (#346).
     archive_password: Option<ArchivePasswordSlot>,
+    /// Share dialog for selected items.
+    share: Option<ShareDialogSlot>,
     /// Further archives asking for their password while that dialog is open (several extracted
     /// at once, #407): asked one after another.
     password_waiting: Vec<(Entity<Explorer>, PasswordAsk)>,
@@ -31,6 +34,8 @@ pub(super) struct Dialogs {
     net_closing: Option<Leaving<Entity<NetDialog>>>,
     /// A cancelled archive password dialog fading out.
     password_closing: Option<Leaving<Entity<ArchivePasswordDialog>>>,
+    /// A closed share dialog fading out.
+    share_closing: Option<Leaving<Entity<ShareDialog>>>,
 }
 
 impl Dialogs {
@@ -53,6 +58,22 @@ impl Dialogs {
             |slot| Some(slot.dialog.clone()),
         )
     }
+
+    /// The Share dialog to draw: the open one, or a closed one fading out.
+    pub(super) fn share(&self) -> Option<Entity<ShareDialog>> {
+        self.share.as_ref().map_or_else(
+            || self.share_closing.as_ref().map(|ghost| ghost.value.clone()),
+            |slot| Some(slot.dialog.clone()),
+        )
+    }
+}
+
+/// Open Share dialog, plus the pane and selected targets.
+struct ShareDialogSlot {
+    dialog: Entity<ShareDialog>,
+    view: Entity<Explorer>,
+    targets: Vec<(PathBuf, bool)>,
+    _events: Subscription,
 }
 
 /// Open archive password dialog, and the pane and archive it extracts.
@@ -248,5 +269,96 @@ impl Workspace {
     #[cfg(test)]
     pub(crate) fn net_dialog_for_test(&self) -> Option<Entity<NetDialog>> {
         self.dialogs.net.as_ref().map(|slot| slot.dialog.clone())
+    }
+
+    /// Opens the Share dialog for `targets`.
+    pub(crate) fn open_share_dialog(
+        &mut self,
+        view: &Entity<Explorer>,
+        targets: Vec<(PathBuf, bool)>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if targets.is_empty() {
+            return;
+        }
+        let dialog = cx.new(|cx| ShareDialog::new(targets.clone(), window, cx));
+        let events = cx.subscribe_in(&dialog, window, Self::on_share_dialog);
+        self.dialogs.share = Some(ShareDialogSlot {
+            dialog,
+            view: view.clone(),
+            targets,
+            _events: events,
+        });
+        cx.notify();
+    }
+
+    fn on_share_dialog(
+        &mut self,
+        _: &Entity<ShareDialog>,
+        event: &ShareEvent,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(slot) = self.dialogs.share.take() else {
+            return;
+        };
+        self.focus_active(window, cx);
+        Leaving::start(
+            self,
+            slot.dialog.clone(),
+            |this| &mut this.dialogs.share_closing,
+            cx,
+        );
+        match event {
+            ShareEvent::WindowsShare => {
+                slot.view.update(cx, |v, cx| {
+                    v.share_files(&slot.targets, std::iter::empty(), cx);
+                });
+            }
+            ShareEvent::CopyFiles => {
+                let paths: Vec<PathBuf> = slot.targets.iter().map(|(p, _)| p.clone()).collect();
+                slot.view
+                    .update(cx, |v, cx| v.put_paths_on_clipboard(paths, cx));
+            }
+            ShareEvent::CopyPaths => {
+                slot.view.read(cx).copy_paths(&slot.targets, cx);
+            }
+            ShareEvent::ZipAndShare => {
+                let sources: Vec<PathBuf> = slot.targets.iter().map(|(p, _)| p.clone()).collect();
+                let shell = Arc::clone(&self.services.shell);
+                let owner = Explorer::owner_from(window);
+                let stem = sources.first().and_then(|p| p.file_stem()).map_or_else(
+                    || "Archive".to_owned(),
+                    |s| s.to_string_lossy().into_owned(),
+                );
+                let dest = std::env::temp_dir().join(format!("{stem}.zip"));
+                crate::explorer::spawn_thread("share-zip", move || {
+                    let cancel = std::sync::atomic::AtomicBool::new(false);
+                    let local_time = |t: std::time::SystemTime| shell.local_parts(t);
+                    let progress = |_: arke_core::archive::ExtractProgress| {};
+                    if let Err(err) = arke_core::archive::compress(
+                        &sources,
+                        &dest,
+                        &arke_core::archive::CompressOptions {
+                            cancel: &cancel,
+                            progress: &progress,
+                            local_time: &local_time,
+                        },
+                    ) {
+                        log::warn!("share-zip failed: {err}");
+                        return;
+                    }
+                    let title = dest
+                        .file_name()
+                        .map_or_default(|n| n.to_string_lossy().into_owned());
+                    if let Err(err) = shell.share(vec![dest], &title, owner) {
+                        log::warn!("share-zip Windows share failed: {err}");
+                    }
+                });
+            }
+            ShareEvent::Closed => {}
+        }
+        cx.notify();
     }
 }

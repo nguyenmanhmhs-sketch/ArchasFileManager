@@ -1269,6 +1269,8 @@ pub(crate) struct Settings {
     pub(crate) open_with_extra: Vec<PathBuf>,
     /// Start in the background at Windows sign-in, via a shortcut in the Startup folder (no registry).
     pub(crate) autostart: bool,
+    /// QuickSwitch (`Ctrl+G`): attach ArchasFileManager's browser to Windows Open/Save dialogs.
+    pub(crate) dialog_quick_switch: bool,
     /// A shortcut in the Start menu (`%APPDATA%\Microsoft\Windows\Start Menu\Programs\Arke.lnk`),
     /// rewritten at every start so it follows a moved exe. No registry.
     pub(crate) start_menu: bool,
@@ -1386,7 +1388,7 @@ impl Default for Settings {
             queue_same_drive: true,
             verify_copies: false,
             external_copy: String::new(),
-            double_click_up: false,
+            double_click_up: true,
             folder_sizes: true,
             // As every Linux file manager does: the home folder is full of them.
             hide_dotfiles: cfg!(unix),
@@ -1444,6 +1446,7 @@ impl Default for Settings {
             group_rows: false,
             details_tree: false,
             autostart: true,
+            dialog_quick_switch: true,
             start_menu: false,
             start_menu_offered: false,
             onboarding_done: false,

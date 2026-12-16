@@ -104,6 +104,62 @@ pub(crate) fn follow(
         .detach();
 }
 
+/// Registers `Ctrl+G` globally while `Settings::dialog_quick_switch` is enabled.
+#[derive(Default)]
+struct QuickSwitchState {
+    registration: Option<Box<dyn Any>>,
+    enabled: bool,
+}
+
+impl Global for QuickSwitchState {}
+
+pub(crate) fn follow_quick_switch(
+    store: &Entity<SettingsStore>,
+    backend: Rc<dyn Backend>,
+    on_press: impl Fn(&mut App) + 'static,
+    cx: &mut App,
+) {
+    let (tx, rx) = flume::bounded::<()>(4);
+    cx.spawn(async move |cx| {
+        while rx.recv_async().await.is_ok() {
+            cx.update(&on_press);
+        }
+    })
+    .detach();
+    cx.set_global(QuickSwitchState::default());
+    cx.on_app_quit(|cx| {
+        if cx.has_global::<QuickSwitchState>() {
+            cx.global_mut::<QuickSwitchState>().registration = None;
+        }
+        async {}
+    })
+    .detach();
+    let apply = move |store: &Entity<SettingsStore>, cx: &mut App| {
+        let wanted = store.read(cx).settings.dialog_quick_switch;
+        let state = cx.global_mut::<QuickSwitchState>();
+        if state.enabled == wanted {
+            return;
+        }
+        state.enabled = wanted;
+        state.registration = None;
+        if wanted && let Some(chord) = crate::platform::hotkey::Chord::parse("ctrl-g") {
+            match backend.register(&chord, tx.clone()) {
+                Ok(reg) => {
+                    cx.global_mut::<QuickSwitchState>().registration = Some(reg);
+                }
+                Err(err) => {
+                    log::info!("QuickSwitch hotkey Ctrl+G not registered: {err}");
+                }
+            }
+        }
+    };
+    apply(store, cx);
+    cx.observe(store, move |store, cx| {
+        apply(&store, cx);
+    })
+    .detach();
+}
+
 /// Registers, replaces or gives back the key to match the setting.
 fn sync(
     store: &Entity<SettingsStore>,

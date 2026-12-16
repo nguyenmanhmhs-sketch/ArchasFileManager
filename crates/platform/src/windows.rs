@@ -9,6 +9,7 @@ pub mod bitlocker;
 pub mod cloud;
 pub mod devnotify;
 pub mod diagnostics;
+pub mod dialog_jump;
 pub mod dll;
 pub mod dragimage;
 pub mod e_hook;

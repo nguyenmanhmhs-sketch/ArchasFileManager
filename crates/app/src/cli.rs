@@ -44,6 +44,8 @@ pub(crate) struct Args {
     /// Started by the installer (`--from-setup`, or an update's `--after-update 0`): starts again
     /// through the desktop shell (#414)
     pub(crate) from_setup: bool,
+    /// Open ArchasFileManager as a standalone file/save dialog (`--browse-dialog`).
+    pub(crate) browse_dialog: bool,
 }
 
 /// `arke --version`: prints the version (and commit) and exits, starting nothing else. What the
@@ -99,6 +101,7 @@ fn parse_args_from(mut it: impl Iterator<Item = std::ffi::OsString>) -> Args {
         search: None,
         embedding: false,
         from_setup: false,
+        browse_dialog: false,
     };
     while let Some(arg) = it.next() {
         match arg.to_str() {
@@ -140,6 +143,10 @@ fn parse_args_from(mut it: impl Iterator<Item = std::ffi::OsString>) -> Args {
                     args.from_setup = true;
                 }
                 update::mark_just_updated();
+            }
+            Some(flag) if flag == crate::browse_dialog::BROWSE_DIALOG_ARG => {
+                args.browse_dialog = true;
+                args.resident = false;
             }
             Some(flag) if platform::takeover::is_server_start_arg(flag) => args.embedding = true,
             // An empty argument (`arke.exe ""`, a shortcut with an empty %1) names no folder.

@@ -352,6 +352,13 @@ pub(crate) const MENU_PREFS: &[MenuPref] = &[
         note: None,
     },
     MenuPref {
+        key: "share",
+        switch_id: Some("menu-pref-share"),
+        icon: Icon::External,
+        label: &["menu.share"],
+        note: None,
+    },
+    MenuPref {
         key: "cloud",
         switch_id: Some("menu-pref-cloud"),
         icon: Icon::Cloud,
@@ -1034,6 +1041,7 @@ fn preview_rows(s: &Settings) -> Vec<Option<PreviewRow>> {
         row("new_window", Icon::External, "menu.open_new_window"),
         Some(preview_row(Some("open_with"), Icon::OpenWith, open_with)),
         row("shelf", Icon::Shelf, "menu.add_to_shelf"),
+        row("share", Icon::External, "menu.share"),
         row("copy_path", Icon::CopyPath, "menu.copy_path"),
         row("relative_path", Icon::CopyPath, "menu.copy_relative_path"),
         row("reveal", Icon::Explorer, REVEAL),

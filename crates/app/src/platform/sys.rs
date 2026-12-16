@@ -4,6 +4,32 @@
 //! `linux/sys.rs`, which replaces those it has ported); what only Windows'
 //! helper processes use (the menu and thumbnail hosts) has none.
 
+#[cfg(windows)]
+pub(crate) use arke_platform::windows::dialog_jump::{
+    CommonDialog, active_common_dialog, jump_dialog_to,
+};
+
+#[cfg(not(windows))]
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct CommonDialog {
+    pub(crate) hwnd: crate::platform::types::WindowRef,
+    pub(crate) is_save: bool,
+    pub(crate) title: String,
+}
+
+#[cfg(not(windows))]
+pub(crate) const fn active_common_dialog() -> Option<CommonDialog> {
+    None
+}
+
+#[cfg(not(windows))]
+pub(crate) fn jump_dialog_to(
+    _dialog_hwnd: crate::platform::types::WindowRef,
+    _target_path: &std::path::Path,
+) -> bool {
+    false
+}
+
 // The current user's SID as text (`None` when it can't be read)
 #[cfg(not(windows))]
 pub(crate) use super::port::sys::current_user_sid;

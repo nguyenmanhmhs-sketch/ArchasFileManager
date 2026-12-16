@@ -136,7 +136,7 @@ impl Explorer {
         )
     }
 
-    pub(in crate::explorer) fn menu_targets(&self) -> Vec<(PathBuf, bool)> {
+    pub(crate) fn menu_targets(&self) -> Vec<(PathBuf, bool)> {
         if self.search.mode {
             return self.selected_hit_items();
         }
@@ -974,6 +974,7 @@ impl Explorer {
             Some("Ctrl+Shift+A"),
             C::AddToShelf,
         ));
+        entries.push(item(t!("menu.share"), None, C::Share));
         entries.push(item(
             lab("copy_path", t!("menu.copy_path")),
             Some("Ctrl+Shift+C"),
@@ -1316,6 +1317,7 @@ fn pref_key(entry: &MenuEntry) -> Option<&'static str> {
             | C::Refresh => Some("view"),
             C::KeepOnDevice | C::FreeUpSpace => Some("cloud"),
             C::AddToShelf => Some("shelf"),
+            C::Share => Some("share"),
             C::MoveToNewFolder => Some("move_new_folder"),
             _ => None,
         },
