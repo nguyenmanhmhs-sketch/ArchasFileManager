@@ -229,6 +229,21 @@ impl Workspace {
                     .items_center()
                     .h_full()
                     .child(tabstrip::measure_width(&cells.tail))
+                    .child(
+                        crate::components::IconButton::new(
+                            "github-repo",
+                            crate::assets::Icon::Github,
+                            rust_i18n::t!("settings.star_on_github").into_owned(),
+                        )
+                        .size(crate::components::IconButtonSize::Compact)
+                        .quiet()
+                        .tooltip(super::tooltip(
+                            rust_i18n::t!("settings.star_hint").into_owned(),
+                        ))
+                        .on_click(|_, _, cx| {
+                            super::update_page::open_url(crate::build_info::SOURCE_URL, cx);
+                        }),
+                    )
                     // Back to the sidebar, as at the end of the strip's own row.
                     .child(super::sidebar::tab_layout_button(true))
                     .children(ops)

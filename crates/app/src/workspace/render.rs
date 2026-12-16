@@ -719,6 +719,22 @@ impl Workspace {
                 .into_any_element()
         }));
         end.push(Self::workspaces_button(cx.entity().downgrade()).into_any_element());
+        end.push(
+            crate::components::IconButton::new(
+                "github-repo",
+                crate::assets::Icon::Github,
+                rust_i18n::t!("settings.star_on_github").into_owned(),
+            )
+            .size(crate::components::IconButtonSize::Compact)
+            .quiet()
+            .tooltip(super::tooltip(
+                rust_i18n::t!("settings.star_hint").into_owned(),
+            ))
+            .on_click(|_, _, cx| {
+                super::update_page::open_url(crate::build_info::SOURCE_URL, cx);
+            })
+            .into_any_element(),
+        );
         end.push(sidebar::tab_layout_button(true).into_any_element());
         // After the tabs, so it reads their layout of this frame.
         end.push(self.strip_watch(edges));

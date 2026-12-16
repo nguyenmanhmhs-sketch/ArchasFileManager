@@ -159,6 +159,7 @@ icons![
     Image => "image",
     Sort => "sort",
     Globe => "globe",
+    Github => "github",
     Power => "power",
     Info => "info",
     // What only administrators may change (#586)

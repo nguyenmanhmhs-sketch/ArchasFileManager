@@ -3355,6 +3355,18 @@ settings.star_on_github:
   fr: "Mettre une étoile à ArchasFileManager sur GitHub"
   ko: "GitHub에서 ArchasFileManager에 별 달기"
   th: "ติดดาว ArchasFileManager บน GitHub"
+settings.star_hint:
+  en: "If you find it useful, sign in to GitHub and give it a Star!"
+  zh-TW: "如果覺得好用，歡迎登入 GitHub 幫我們點一顆 Star！"
+  zh-CN: "如果觉得好用，欢迎登录 GitHub 点亮一颗 Star！"
+  de: "Wenn es dir gefällt, melde dich bei GitHub an und gib einen Star!"
+  es: "Si te resulta útil, inicia sesión en GitHub y dale una estrella."
+  pt-BR: "Se achar útil, faça login no GitHub e dê uma estrela!"
+  ja: "役に立ったら GitHub にサインインして Star を付けてください！"
+  ru: "Если приложение полезно, войдите в GitHub и поставьте звезду!"
+  fr: "Si cela vous est utile, connectez-vous à GitHub et ajoutez une étoile !"
+  ko: "유용하다면 GitHub에 로그인해 Star를 눌러 주세요!"
+  th: "หากมีประโยชน์ เข้าสู่ระบบ GitHub แล้วกด Star ให้ด้วยนะครับ!"
 settings.settings_file:
   en: Settings file
   zh-TW: 設定檔

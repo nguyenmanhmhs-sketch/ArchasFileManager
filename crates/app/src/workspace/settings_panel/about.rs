@@ -197,15 +197,29 @@ fn about_header() -> AnyElement {
 /// "Star Arke on GitHub": only opens the repository in the browser. Nothing is recorded and
 /// nothing depends on it.
 fn about_star() -> AnyElement {
-    // A row of its own so the button keeps its width instead of filling the column.
     div()
         .pt(theme::s_8())
         .flex()
-        .child(text_button(
-            "about-star",
-            t!("settings.star_on_github"),
-            |_, _, cx| super::super::update_page::open_url(crate::build_info::SOURCE_URL, cx),
-        ))
+        .flex_wrap()
+        .items_center()
+        .gap(theme::s_12())
+        .child(
+            crate::components::Button::new(
+                "about-star",
+                t!("settings.star_on_github").into_owned(),
+            )
+            .icon(Icon::Github)
+            .key_stop()
+            .on_click(|_, _, cx| {
+                super::super::update_page::open_url(crate::build_info::SOURCE_URL, cx);
+            }),
+        )
+        .child(
+            div()
+                .text_size(theme::fs_12())
+                .text_color(theme::text_muted())
+                .child(t!("settings.star_hint").into_owned()),
+        )
         .into_any_element()
 }
 
