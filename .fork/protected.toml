@@ -55,6 +55,7 @@ watched_symbols = [
 always_blocked_paths = [
   "release.toml",
   "crates/app/src/build_info.rs",
+  "crates/app/arke.rc",
   "installer/arke.iss",
 ]
 
