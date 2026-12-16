@@ -3308,17 +3308,17 @@ settings.version_line:
   ko: "버전 %{version}"
   th: "เวอร์ชัน %{version}"
 settings.about_legal:
-  en: "Arke is free software under the AGPL-3.0 and comes with no warranty."
-  zh-TW: "Arke 是採用 AGPL-3.0 授權的自由軟體，不提供任何擔保。"
-  zh-CN: "Arke 是采用 AGPL-3.0 许可证的自由软件，不提供任何担保。"
-  de: Arke ist freie Software unter der AGPL-3.0 und wird ohne Gewährleistung bereitgestellt.
-  es: Arke es software libre bajo la AGPL-3.0 y se ofrece sin garantía.
-  pt-BR: O Arke é software livre sob a AGPL-3.0 e não oferece nenhuma garantia.
-  ja: Arke は AGPL-3.0 に基づくフリーソフトウェアで、無保証です。
-  ru: "Arke — свободное программное обеспечение по лицензии AGPL-3.0, поставляется без гарантий."
-  fr: "Arke est un logiciel libre sous licence AGPL-3.0 et est fourni sans aucune garantie."
-  ko: "Arke는 AGPL-3.0에 따른 자유 소프트웨어이며 어떠한 보증도 제공하지 않습니다."
-  th: "Arke เป็นซอฟต์แวร์เสรีภายใต้ AGPL-3.0 และไม่มีการรับประกันใด ๆ"
+  en: "ArchasFileManager is free software under the AGPL-3.0 and comes with no warranty."
+  zh-TW: "ArchasFileManager 是採用 AGPL-3.0 授權的自由軟體，不提供任何擔保。"
+  zh-CN: "ArchasFileManager 是采用 AGPL-3.0 许可证的自由软件，不提供任何担保。"
+  de: ArchasFileManager ist freie Software unter der AGPL-3.0 und wird ohne Gewährleistung bereitgestellt.
+  es: ArchasFileManager es software libre bajo la AGPL-3.0 y se ofrece sin garantía.
+  pt-BR: O ArchasFileManager é software livre sob a AGPL-3.0 e não oferece nenhuma garantia.
+  ja: ArchasFileManager は AGPL-3.0 に基づくフリーソフトウェアで、無保証です。
+  ru: "ArchasFileManager — свободное программное обеспечение по лицензии AGPL-3.0, поставляется без гарантий."
+  fr: "ArchasFileManager est un logiciel libre sous licence AGPL-3.0 et est fourni sans aucune garantie."
+  ko: "ArchasFileManager는 AGPL-3.0에 따른 자유 소프트웨어이며 어떠한 보증도 제공하지 않습니다."
+  th: "ArchasFileManager เป็นซอฟต์แวร์เสรีภายใต้ AGPL-3.0 และไม่มีการรับประกันใด ๆ"
 settings.source_code:
   en: "Source code"
   zh-TW: "原始碼"
@@ -3344,17 +3344,17 @@ settings.licenses:
   ko: "라이선스"
   th: "สัญญาอนุญาต"
 settings.star_on_github:
-  en: "Star Arke on GitHub"
-  zh-TW: "到 GitHub 幫 Arke 點星"
-  zh-CN: "到 GitHub 给 Arke 点星"
-  de: Arke auf GitHub einen Stern geben
-  es: Dar una estrella a Arke en GitHub
-  pt-BR: Dar uma estrela ao Arke no GitHub
-  ja: GitHub で Arke にスターを付ける
-  ru: "Поставить звезду Arke на GitHub"
-  fr: "Mettre une étoile à Arke sur GitHub"
-  ko: "GitHub에서 Arke에 별 달기"
-  th: "ติดดาว Arke บน GitHub"
+  en: "Star ArchasFileManager on GitHub"
+  zh-TW: "到 GitHub 幫 ArchasFileManager 點星"
+  zh-CN: "到 GitHub 给 ArchasFileManager 点星"
+  de: ArchasFileManager auf GitHub einen Stern geben
+  es: Dar una estrella a ArchasFileManager en GitHub
+  pt-BR: Dar uma estrela ao ArchasFileManager no GitHub
+  ja: GitHub で ArchasFileManager にスターを付ける
+  ru: "Поставить звезду ArchasFileManager на GitHub"
+  fr: "Mettre une étoile à ArchasFileManager sur GitHub"
+  ko: "GitHub에서 ArchasFileManager에 별 달기"
+  th: "ติดดาว ArchasFileManager บน GitHub"
 settings.settings_file:
   en: Settings file
   zh-TW: 設定檔
@@ -3368,17 +3368,17 @@ settings.settings_file:
   ko: "설정 파일"
   th: "ไฟล์การตั้งค่า"
 settings.version:
-  en: "Arke %{version}"
-  zh-TW: "Arke %{version}"
-  zh-CN: "Arke %{version}"
-  de: Arke %{version}
-  es: Arke %{version}
-  pt-BR: Arke %{version}
-  ja: Arke %{version}
-  ru: "Arke %{version}"
-  fr: "Arke %{version}"
-  ko: "Arke %{version}"
-  th: "Arke %{version}"
+  en: "ArchasFileManager %{version}"
+  zh-TW: "ArchasFileManager %{version}"
+  zh-CN: "ArchasFileManager %{version}"
+  de: ArchasFileManager %{version}
+  es: ArchasFileManager %{version}
+  pt-BR: ArchasFileManager %{version}
+  ja: ArchasFileManager %{version}
+  ru: "ArchasFileManager %{version}"
+  fr: "ArchasFileManager %{version}"
+  ko: "ArchasFileManager %{version}"
+  th: "ArchasFileManager %{version}"
 settings.open_folder:
   en: Show settings file
   zh-TW: 開啟設定檔位置

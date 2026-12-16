@@ -45,6 +45,7 @@ pub(super) fn update(p: &Page<'_>, cx: &mut Context<SettingsPanel>) -> AnyElemen
     super::super::update_page::update_card(
         p.s,
         p.panel.expanded.contains("update"),
+        p.panel.update_revealed,
         p.panel.shell.as_ref(),
         p.ui,
         cx,
@@ -168,7 +169,7 @@ fn about_header() -> AnyElement {
                     div()
                         .text_size(theme::fs_20())
                         .font_weight(theme::FW_STRONG)
-                        .child("Arke"),
+                        .child("ArchasFileManager"),
                 )
                 .child(
                     div()

@@ -909,6 +909,7 @@ fn switching_the_channel_drops_the_old_answer(cx: &mut TestAppContext) {
     settings_category(cx, &t!("settings.about"));
     cx.run_until_parked();
     click(cx, "update");
+    click(cx, "update-refresh");
     cx.update(|_, cx| UpdateState::set_for_test(cx, UpdateState::UpToDate));
     cx.run_until_parked();
 
@@ -956,6 +957,7 @@ fn a_screen_reader_hears_the_update_state(cx: &mut TestAppContext) {
     settings_category(cx, &t!("settings.about"));
     cx.run_until_parked();
     click(cx, "update");
+    click(cx, "update-refresh");
     cx.update(|_, cx| UpdateState::set_for_test(cx, UpdateState::UpToDate));
     cx.run_until_parked();
 

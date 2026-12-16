@@ -37,31 +37,67 @@ fn summary(state: &UpdateState) -> String {
 pub(super) fn update_card(
     s: &Settings,
     open: bool,
+    revealed: bool,
     shell: &dyn crate::shell::Shell,
     ui: &Ui,
     cx: &mut Context<SettingsPanel>,
 ) -> AnyElement {
     let state = UpdateState::get(cx);
-    let spoken = summary(&state);
-    let summary = div()
-        .text_size(theme::fs_12())
-        .text_color(if UpdateState::has_news(cx) {
-            theme::signal()
-        } else {
-            theme::text_muted()
+    let show_status = revealed
+        || matches!(
+            state,
+            UpdateState::Checking | UpdateState::Downloading(..) | UpdateState::Ready(..)
+        );
+    let spoken = show_status.then(|| summary(&state));
+    let channel = s.update_channel();
+    let busy = matches!(state, UpdateState::Checking | UpdateState::Downloading(..));
+    let refresh_btn =
+        crate::components::IconButton::new("update-refresh", Icon::Refresh, t!("update.check"))
+            .size(crate::components::IconButtonSize::Compact)
+            .quiet()
+            .key_stop()
+            .tooltip(crate::workspace::tooltip(t!("update.check").into_owned()))
+            .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                cx.stop_propagation();
+                this.update_revealed = true;
+                if !busy {
+                    update::start_check(channel, cx);
+                }
+                cx.notify();
+            }));
+    let summary_el = div()
+        .flex()
+        .items_center()
+        .gap(theme::s_8())
+        .when(show_status, |d| {
+            d.child(
+                div()
+                    .text_size(theme::fs_12())
+                    .text_color(if UpdateState::has_news(cx) {
+                        theme::signal()
+                    } else {
+                        theme::text_muted()
+                    })
+                    .child(summary(&state)),
+            )
         })
-        .child(summary(&state))
+        .child(refresh_btn)
         .into_any_element();
+    let body_state = if show_status {
+        &state
+    } else {
+        &UpdateState::Idle
+    };
     expander_spoken(
         "update",
         Icon::Update,
         t!("update.title"),
-        (t!("update.desc_short"), Some(spoken)),
-        summary,
+        (t!("update.desc_short"), spoken),
+        summary_el,
         open,
         body(
             s,
-            &state,
+            body_state,
             crate::update_quiet::hidden(cx),
             crate::update_quiet::host(cx).has_source(),
             shell,
@@ -216,6 +252,10 @@ fn body(
                     t!("update.check"),
                     true,
                     move |_, _, cx| {
+                        let _ = panel.update(cx, |p, cx| {
+                            p.update_revealed = true;
+                            cx.notify();
+                        });
                         update::start_check(channel, cx);
                     },
                 )),
