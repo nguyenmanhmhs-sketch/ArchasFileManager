@@ -95,7 +95,11 @@ jobs:
           mkdir -p release-assets
           for f in "${OUT_DIR}"/arke-*.exe; do
             base=$(basename "$f")
-            cp "$f" "release-assets/${base/#arke-/ArchasFileManager-}"
+            renamed="${base/#arke-/ArchasFileManager-}"
+            if [[ "$renamed" != *-setup.exe ]]; then
+              renamed="${renamed%.exe}-portable.exe"
+            fi
+            cp "$f" "release-assets/$renamed"
           done
           gh release create "$tag" release-assets/*.exe \
             --draft \
