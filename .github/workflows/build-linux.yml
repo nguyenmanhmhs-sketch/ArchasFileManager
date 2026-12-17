@@ -33,8 +33,8 @@ jobs:
       ARKE_UNPORTED: "1"
       ARKE_REQUIRE_PACKAGES: "1"
     steps:
-      - name: Install git and python3
-        run: dnf -y install git python3
+      - name: Install git and python3.11
+        run: dnf -y install git python3.11
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -42,7 +42,7 @@ jobs:
           persist-credentials: false
 
       - name: Verify fork invariants
-        run: python3 scripts/upstream_guard.py verify-fork
+        run: python3.11 scripts/upstream_guard.py verify-fork
 
       - name: Setup Linux build environment
         uses: ./.github/actions/linux-build-env
