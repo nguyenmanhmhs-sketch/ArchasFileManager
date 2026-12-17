@@ -1,0 +1,126 @@
+name: build-linux
+
+on:
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: Build profile (release = full LTO, fast = quick test build)
+        type: choice
+        default: release
+        options:
+          - release
+          - fast
+      arch:
+        description: Target Linux architecture
+        type: choice
+        default: x86_64
+        options:
+          - x86_64
+          - aarch64
+      publish_release:
+        description: Upload the .deb package to the GitHub Release for this version
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  build-linux:
+    runs-on: ${{ inputs.arch == 'aarch64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    container: almalinux:9
+    env:
+      ARKE_UNPORTED: "1"
+      ARKE_REQUIRE_PACKAGES: "1"
+    steps:
+      - name: Install git and python3
+        run: dnf -y install git python3
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify fork invariants
+        run: python3 scripts/upstream_guard.py verify-fork
+
+      - name: Setup Linux build environment
+        uses: ./.github/actions/linux-build-env
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          shared-key: linux-dist-${{ inputs.arch }}-${{ inputs.profile }}
+          workspaces: ". -> target/dist"
+
+      - uses: taiki-e/install-action@cfdb7ed4ccc7c7dce37759eae89dc5674b469b39 # v2.90.3
+        with:
+          tool: cargo-about
+
+      - name: Build Linux .deb package
+        env:
+          ARCH: ${{ inputs.arch }}
+          PROFILE: ${{ inputs.profile }}
+          MINISIGN_SECRET_KEY: ${{ secrets.MINISIGN_SECRET_KEY }}
+        run: |
+          version=$(cargo xtask release-version stable)
+          args=(stable --arch "$ARCH")
+          if [ "$PROFILE" = "fast" ]; then
+            args+=(--fast)
+            out_dir="dist-fast"
+          else
+            out_dir="dist"
+          fi
+          cargo xtask build "${args[@]}"
+
+          rm -rf package-out release-assets
+          mkdir -p package-out/extras release-assets
+          for f in "${out_dir}"/arke-*.deb; do
+            [ -f "$f" ] || continue
+            base=$(basename "$f")
+            renamed="${base/#arke-/ArchasFileManager-}"
+            cp "$f" "package-out/$renamed"
+            cp "$f" "release-assets/$renamed"
+            if [ -n "${MINISIGN_SECRET_KEY:-}" ]; then
+              cargo xtask sign-file "release-assets/$renamed" "$renamed" "$version" "release-assets/$renamed.minisig"
+              cp "release-assets/$renamed.minisig" "package-out/extras/$renamed.minisig"
+            fi
+          done
+          for f in "${out_dir}"/*; do
+            case "$f" in
+              *.deb) ;;
+              *) cp "$f" package-out/extras/ ;;
+            esac
+          done
+          ls -lh package-out package-out/extras
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Upload Linux .deb artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ArchasFileManager-v${{ env.VERSION }}-linux-${{ inputs.arch }}-${{ inputs.profile }}
+          path: package-out/
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload .deb to GitHub Release
+        if: inputs.publish_release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ARCH: ${{ inputs.arch }}
+          PROFILE: ${{ inputs.profile }}
+          SHA_SHORT: ${{ github.sha }}
+        run: |
+          if ! command -v gh >/dev/null 2>&1; then
+            dnf -y install 'dnf-command(config-manager)'
+            dnf config-manager --add-repo https://cli.github.com/packages/rpm/gh-cli.repo
+            dnf -y install gh
+          fi
+          tag="v${VERSION}"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" release-assets/* --clobber
+          else
+            gh release create "$tag" release-assets/* \
+              --draft \
+              --title "ArchasFileManager v${VERSION} (${ARCH}, ${PROFILE})" \
+              --notes "Automated Linux build from workflow_dispatch (commit ${SHA_SHORT})."
+          fi
