@@ -121,6 +121,33 @@ impl Workspace {
             SidebarAction::BookmarkGroupMove { id, to } => self.move_bookmark_group(id, to, cx),
             SidebarAction::BookmarkGroupDelete(id) => self.delete_bookmark_group(id, cx),
             SidebarAction::BookmarkAddCurrent(id) => self.add_current_to_bookmark_group(id, cx),
+            SidebarAction::FavoritesAddCurrent => {
+                let Some(here) = self.sidebar_here(cx) else {
+                    return;
+                };
+                let places = Arc::clone(&self.active_view().read(cx).places);
+                if crate::quick_access::is_favorite(
+                    &SettingsStore::global(cx).read(cx).settings,
+                    &here,
+                    &places,
+                ) {
+                    crate::workspace::flash_pin(here);
+                    return;
+                }
+                let mut went = crate::settings::PinPlace::Already;
+                SettingsStore::global(cx).update(cx, |s, cx| {
+                    s.update(|st| went = st.pin(&here, &places), cx);
+                });
+                if went == crate::settings::PinPlace::AsList {
+                    crate::workspace::flash_pin(here);
+                } else if went == crate::settings::PinPlace::List {
+                    crate::workspace::flash_pin(here);
+                    self.active_view().update(cx, |e, cx| {
+                        e.notice.text = Some(t!("sidebar.pinned_to_list").into_owned());
+                        cx.notify();
+                    });
+                }
+            }
             SidebarAction::BookmarkRename { group_id, path } => {
                 self.start_bookmark_rename(group_id, &path, window, cx);
             }

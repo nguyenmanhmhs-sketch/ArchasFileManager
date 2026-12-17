@@ -211,6 +211,8 @@ pub(super) enum SidebarAction {
     },
     BookmarkGroupDelete(u64),
     BookmarkAddCurrent(u64),
+    /// Pins the active pane's current folder into Favorites (`+` on the Favorites header).
+    FavoritesAddCurrent,
     BookmarkRename {
         group_id: u64,
         path: PathBuf,

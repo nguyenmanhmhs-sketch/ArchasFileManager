@@ -15,15 +15,19 @@ use super::pin_drag::start_pin_drag;
 use super::sections::{section_id, section_rule};
 use super::tiles::tile_icon_size;
 use super::tree::TreeIcon;
-use super::{DraggedPin, FileDropTarget as _, Sidebar, SidebarAction, display_name, place_icon};
+use super::{
+    DraggedPin, FileDropTarget as _, Sidebar, SidebarAction, SidebarEvent, display_name, place_icon,
+};
 use crate::a11y::A11yExt as _;
 use crate::assets::Icon;
+use crate::components::{IconButton, IconButtonSize};
 use crate::explorer::drop_policy::{Role, Target as DropTarget};
 use crate::explorer::{Added, DropPlace, Edges, Look, TakesDrops as _};
 use crate::settings::{PinSlot, SettingsStore, SidebarSection};
 use crate::shell::Place;
 use crate::text_input::{InputEvent, TextInput};
 use crate::theme;
+use crate::workspace::TooltipBelowExt as _;
 use crate::workspace::pindrop::{self, PinArea, PinDrops as _};
 use crate::workspace::tabdrag::PlaceRow;
 use crate::workspace::{DraggedTab, Workspace};
@@ -336,8 +340,26 @@ impl Sidebar {
             if rule {
                 out.push(section_rule(section_id(SidebarSection::Favorites).0));
             }
+            let can_add_current = current.is_some();
+            let add_btn = IconButton::new(
+                "fav-add-current",
+                Icon::Plus,
+                t!("sidebar.group_add_current").into_owned(),
+            )
+            .size(IconButtonSize::Compact)
+            .icon_color(theme::text_subtle())
+            .disabled(!can_add_current)
+            .into_div()
+            .debug_selector(|| "fav-add-current".to_owned())
+            .when(can_add_current, |d| {
+                d.on_click(cx.listener(|_, _: &ClickEvent, _, cx| {
+                    cx.emit(SidebarEvent::Action(SidebarAction::FavoritesAddCurrent));
+                }))
+            })
+            .tooltip_below(t!("sidebar.group_add_current"))
+            .into_any_element();
             out.push(
-                self.section_header(SidebarSection::Favorites, collapsed, Vec::new(), cx)
+                self.section_header(SidebarSection::Favorites, collapsed, vec![add_btn], cx)
                     // A folder or tab goes first in the list; with the list collapsed, or no
                     // folder pinned to show the spot above, the heading itself shows it (one
                     // mark, where it lands).

@@ -83,7 +83,9 @@ pub(super) const fn menu_glyph(action: &SidebarAction) -> Option<Icon> {
         | A::CloseSide(_)
         | A::BookmarkRemove { .. } => Icon::Close,
         A::DuplicateTab(_) => Icon::TabNew,
-        A::NewTab | A::BookmarkGroupNew | A::BookmarkAddCurrent(_) => Icon::Plus,
+        A::NewTab | A::BookmarkGroupNew | A::BookmarkAddCurrent(_) | A::FavoritesAddCurrent => {
+            Icon::Plus
+        }
         A::OpenWorkspaces | A::SaveWorkspace => Icon::Workspaces,
         A::OpenCommandPalette => Icon::Bolt,
         A::TabsToSide => Icon::TabsSide,
@@ -189,6 +191,7 @@ fn access_name(label: &str, action: &SidebarAction) -> Option<&'static str> {
         | A::BookmarkGroupMove { .. }
         | A::BookmarkGroupDelete(_)
         | A::BookmarkAddCurrent(_)
+        | A::FavoritesAddCurrent
         | A::BookmarkRemove { .. }
         | A::BookmarkMoveToGroupMenu { .. }
         | A::BookmarkMoveToGroup { .. }
@@ -279,7 +282,7 @@ const fn menu_group(action: &SidebarAction) -> u8 {
         A::Layout(action) => 20 + action.group(),
         A::BookmarkGroupRename(_) => 30,
         A::BookmarkGroupMove { .. } => 31,
-        A::BookmarkGroupNew | A::BookmarkAddCurrent(_) => 32,
+        A::BookmarkGroupNew | A::BookmarkAddCurrent(_) | A::FavoritesAddCurrent => 32,
         A::BookmarkGroupDelete(_) => 33,
         A::BookmarkMoveToGroup { .. } | A::AddToBookmarkGroup { .. } => 34,
     }
