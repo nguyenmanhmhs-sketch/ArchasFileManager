@@ -2421,12 +2421,15 @@ fn parse_settings(bytes: &[u8], path: &Path) -> Option<Settings> {
 /// Schema version of the settings file, written in it as `version`. A file without one is version
 /// 0: written by 0.11.0 or earlier, or by any version that doesn't know the key and so drops it.
 /// Raising it means adding the step to [`MIGRATIONS`].
-const SETTINGS_VERSION: u32 = 2;
+const SETTINGS_VERSION: u32 = 3;
 
 /// The migrations, in order: `MIGRATIONS[n]` brings a version-n file to version n + 1. Each gets
 /// the file's bytes (without a BOM) for keys that are no longer fields.
-const MIGRATIONS: [fn(&mut Settings, &[u8]); SETTINGS_VERSION as usize] =
-    [Settings::migrate_to_1, Settings::migrate_to_2];
+const MIGRATIONS: [fn(&mut Settings, &[u8]); SETTINGS_VERSION as usize] = [
+    Settings::migrate_to_1,
+    Settings::migrate_to_2,
+    Settings::migrate_to_3,
+];
 
 /// Reads a settings file's contents (without a BOM): the fields, leniently, then the migrations
 /// from the file's version up to this one. Shared by the settings file and imported backups.
@@ -2533,6 +2536,22 @@ impl Settings {
                 *path = root;
             }
         }
+    }
+
+    /// Version 2 to 3: enable ArchasFileManager's new feature defaults on upgrade without
+    /// touching user lists (`bookmark_groups`, `favorites`, `pinned`, `recent`, etc.).
+    fn migrate_to_3(&mut self, _bytes: &[u8]) {
+        self.autostart = true;
+        self.tray_icon = true;
+        self.keep_running = true;
+        self.global_search = true;
+        self.double_click_up = true;
+        self.dialog_quick_switch = true;
+        self.tab_layout = TabLayout::Horizontal;
+        self.tab_strip_place = TabStripPlace::OwnRow;
+        self.new_tab = NewTabAction::CurrentFolder;
+        self.sort_by = SortBy::Modified;
+        self.open_folders_in_arke = true;
     }
 
     /// Settings from before 0.7 kept one window's tabs (`session`) and the last placement: they
@@ -4464,8 +4483,16 @@ mod tests {
         assert!(!old.single_window);
         assert_eq!(old.menu_pin_owners["x"], "");
         assert_eq!(old.version, SETTINGS_VERSION, "migrated to this version");
+        let v2 = read(br#"{"version": 2, "new_tab": "go_to_folder", "sort_by": "name", "open_folders_in_arke": false, "bookmark_groups": [{"id": 1, "name": "Work", "items": []}]}"#);
+        assert_eq!(v2.version, SETTINGS_VERSION);
+        assert_eq!(v2.new_tab, NewTabAction::CurrentFolder);
+        assert_eq!(v2.sort_by, SortBy::Modified);
+        assert!(v2.open_folders_in_arke && v2.double_click_up && v2.global_search);
+        assert_eq!(v2.tab_layout, TabLayout::Horizontal);
+        assert_eq!(v2.bookmark_groups.len(), 1, "user bookmark groups are kept");
+
         let current = read(
-            br#"{"version": 2, "open_external_in_tab": false, "menu_pin_owners": {"x": "-"}}"#,
+            br#"{"version": 3, "open_external_in_tab": false, "menu_pin_owners": {"x": "-"}}"#,
         );
         assert!(current.single_window);
         assert_eq!(current.menu_pin_owners["x"], "-");
