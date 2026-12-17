@@ -42,7 +42,9 @@ jobs:
           persist-credentials: false
 
       - name: Verify fork invariants
-        run: python3.11 scripts/upstream_guard.py verify-fork
+        run: |
+          git config --global --add safe.directory "$PWD"
+          python3.11 scripts/upstream_guard.py verify-fork
 
       - name: Setup Linux build environment
         uses: ./.github/actions/linux-build-env
