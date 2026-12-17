@@ -1311,7 +1311,7 @@ impl Default for Settings {
             tab_layout: TabLayout::Horizontal,
             tab_strip_place: TabStripPlace::default(),
             one_tab_per_folder: true,
-            new_tab: NewTabAction::default(),
+            new_tab: NewTabAction::CurrentFolder,
             last_tab: LastTabAction::default(),
             density: Density::default(),
             preview_pane: false,

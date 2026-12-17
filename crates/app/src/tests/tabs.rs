@@ -3056,16 +3056,7 @@ fn ctrl_t_does_what_settings_say(cx: &mut TestAppContext) {
     let first = ws.update(cx, |ws, _| ws.active_view().clone());
     wait_until(cx, &first, "load", loaded(r"C:\a"));
 
-    // Default: the Go to folder box.
-    cx.simulate_keystrokes("ctrl-t");
-    cx.run_until_parked();
-    assert!(ws.update(cx, |ws, _| ws.palette.open.is_some()));
-    cx.simulate_keystrokes("escape");
-    cx.run_until_parked();
-    assert_eq!(tab_count(&ws, cx), 1);
-
-    // A new tab on the current folder, straight away.
-    change(cx, |s| s.new_tab = NewTabAction::CurrentFolder);
+    // Default: a new tab on the current folder, straight away.
     cx.simulate_keystrokes("ctrl-t");
     cx.run_until_parked();
     ws.update(cx, |ws, cx| {
@@ -3073,6 +3064,15 @@ fn ctrl_t_does_what_settings_say(cx: &mut TestAppContext) {
         assert_eq!(tab_paths(ws, cx), [Some(p(r"C:\a")), Some(p(r"C:\a"))]);
         assert_eq!(ws.active, 1);
     });
+
+    // The Go to folder box when configured.
+    change(cx, |s| s.new_tab = NewTabAction::GoToFolder);
+    cx.simulate_keystrokes("ctrl-t");
+    cx.run_until_parked();
+    assert!(ws.update(cx, |ws, _| ws.palette.open.is_some()));
+    cx.simulate_keystrokes("escape");
+    cx.run_until_parked();
+    assert_eq!(tab_count(&ws, cx), 2);
 
     // A new tab with Home.
     change(cx, |s| s.new_tab = NewTabAction::Home);
