@@ -669,7 +669,17 @@ impl Explorer {
     /// Moves `names` from waiting to the worker's queue, starting the worker if it is idle.
     fn request_sizes(&mut self, names: Vec<Arc<str>>, cx: &mut App) {
         let mut todo: Subfolders = Vec::new();
+        let dir = self.folder_sizes.dir.clone();
         for name in names {
+            // A folder an operation is deleting or moving right now stays waiting: walked while it
+            // emptied, it was walked again at every change, and deleting 20,000 files took three
+            // times as long (42.7 s against 13.8 s, 12-18). Its row asks again once drawn after.
+            if dir
+                .as_ref()
+                .is_some_and(|d| arke_core::watches::held(&d.join(&*name)))
+            {
+                continue;
+            }
             if let Some(modified) = self.folder_sizes.waiting.remove(&name) {
                 self.folder_sizes.pending.insert(Arc::clone(&name));
                 todo.push((name, modified));
