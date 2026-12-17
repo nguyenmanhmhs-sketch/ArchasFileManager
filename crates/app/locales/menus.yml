@@ -188,29 +188,29 @@ ctx.split_off:
   ko: "창 1개로 되돌리기"
   th: "กลับเป็นบานหน้าต่างเดียว"
 menu.set_background:
-  en: Set as Arke background
-  zh-TW: "設為 Arke 背景"
-  zh-CN: 设为 Arke 背景
-  de: Als Arke-Hintergrund festlegen
-  es: Establecer como fondo de Arke
-  pt-BR: Definir como plano de fundo do Arke
-  ja: Arke の背景に設定
-  ru: "Сделать фоном Arke"
-  fr: "Définir comme arrière-plan d'Arke"
-  ko: "Arke 배경으로 설정"
-  th: "ตั้งเป็นพื้นหลังของ Arke"
+  en: Set as ArchasFileManager background
+  zh-TW: "設為 ArchasFileManager 背景"
+  zh-CN: 设为 ArchasFileManager 背景
+  de: Als ArchasFileManager-Hintergrund festlegen
+  es: Establecer como fondo de ArchasFileManager
+  pt-BR: Definir como plano de fundo do ArchasFileManager
+  ja: ArchasFileManager の背景に設定
+  ru: "Сделать фоном ArchasFileManager"
+  fr: "Définir comme arrière-plan d'ArchasFileManager"
+  ko: "ArchasFileManager 배경으로 설정"
+  th: "ตั้งเป็นพื้นหลังของ ArchasFileManager"
 menu.import_settings:
-  en: Import as Arke settings
-  zh-TW: 匯入 Arke 設定
-  zh-CN: 导入 Arke 设置
-  de: Als Arke-Einstellungen importieren
-  es: Importar como configuración de Arke
-  pt-BR: Importar como configurações do Arke
-  ja: Arke の設定としてインポート
-  ru: "Импортировать как параметры Arke"
-  fr: "Importer comme paramètres d'Arke"
-  ko: "Arke 설정으로 가져오기"
-  th: "นำเข้าเป็นการตั้งค่าของ Arke"
+  en: Import as ArchasFileManager settings
+  zh-TW: 匯入 ArchasFileManager 設定
+  zh-CN: 导入 ArchasFileManager 设置
+  de: Als ArchasFileManager-Einstellungen importieren
+  es: Importar como configuración de ArchasFileManager
+  pt-BR: Importar como configurações do ArchasFileManager
+  ja: ArchasFileManager の設定としてインポート
+  ru: "Импортировать как параметры ArchasFileManager"
+  fr: "Importer comme paramètres d'ArchasFileManager"
+  ko: "ArchasFileManager 설정으로 가져오기"
+  th: "นำเข้าเป็นการตั้งค่าของ ArchasFileManager"
 openwith.title:
   en: Open with
   zh-TW: 「以…開啟」的程式
@@ -1080,41 +1080,41 @@ tray.open:
   ko: "새 창"
   th: "หน้าต่างใหม่"
 tray.takeover:
-  en: Open folders in Arke
-  zh-TW: 用 Arke 開啟資料夾
-  zh-CN: 用 Arke 打开文件夹
-  de: Ordner in Arke öffnen
-  es: Abrir carpetas en Arke
-  pt-BR: Abrir pastas no Arke
-  ja: フォルダーを Arke で開く
-  ru: "Открывать папки в Arke"
-  fr: "Ouvrir les dossiers dans Arke"
+  en: Open folders in ArchasFileManager
+  zh-TW: 用 ArchasFileManager 開啟資料夾
+  zh-CN: 用 ArchasFileManager 打开文件夹
+  de: Ordner in ArchasFileManager öffnen
+  es: Abrir carpetas en ArchasFileManager
+  pt-BR: Abrir pastas no ArchasFileManager
+  ja: フォルダーを ArchasFileManager で開く
+  ru: "Открывать папки в ArchasFileManager"
+  fr: "Ouvrir les dossiers dans ArchasFileManager"
   ko: "Arke에서 폴더 열기"
-  th: "เปิดโฟลเดอร์ใน Arke"
+  th: "เปิดโฟลเดอร์ใน ArchasFileManager"
 tray.quit:
-  en: Quit Arke
-  zh-TW: 結束 Arke
-  zh-CN: 退出 Arke
-  de: Arke beenden
-  es: Salir de Arke
-  pt-BR: Sair do Arke
-  ja: Arke を終了
-  ru: "Выйти из Arke"
-  fr: "Quitter Arke"
-  ko: "Arke 종료"
-  th: "ออกจาก Arke"
+  en: Quit ArchasFileManager
+  zh-TW: 結束 ArchasFileManager
+  zh-CN: 退出 ArchasFileManager
+  de: ArchasFileManager beenden
+  es: Salir de ArchasFileManager
+  pt-BR: Sair do ArchasFileManager
+  ja: ArchasFileManager を終了
+  ru: "Выйти из ArchasFileManager"
+  fr: "Quitter ArchasFileManager"
+  ko: "ArchasFileManager 종료"
+  th: "ออกจาก ArchasFileManager"
 tray.update:
-  en: "Update to Arke %{version}"
-  zh-TW: "更新到 Arke %{version}"
-  zh-CN: "更新到 Arke %{version}"
-  de: Auf Arke %{version} aktualisieren
-  es: Actualizar a Arke %{version}
-  pt-BR: Atualizar para o Arke %{version}
-  ja: Arke %{version} に更新
-  ru: "Обновить до Arke %{version}"
-  fr: "Mettre à jour vers Arke %{version}"
-  ko: "Arke %{version}(으)로 업데이트"
-  th: "อัปเดตเป็น Arke %{version}"
+  en: "Update to ArchasFileManager %{version}"
+  zh-TW: "更新到 ArchasFileManager %{version}"
+  zh-CN: "更新到 ArchasFileManager %{version}"
+  de: Auf ArchasFileManager %{version} aktualisieren
+  es: Actualizar a ArchasFileManager %{version}
+  pt-BR: Atualizar para o ArchasFileManager %{version}
+  ja: ArchasFileManager %{version} に更新
+  ru: "Обновить до ArchasFileManager %{version}"
+  fr: "Mettre à jour vers ArchasFileManager %{version}"
+  ko: "ArchasFileManager %{version}(으)로 업데이트"
+  th: "อัปเดตเป็น ArchasFileManager %{version}"
 menu.host_blocked:
   en: "The Windows menu was blocked (usually by antivirus)"
   zh-TW: "Windows 選單遭到封鎖（通常是防毒軟體）"
@@ -1649,7 +1649,7 @@ menu.add_to_shelf:
   fr: "Ajouter à l'étagère"
   ko: "임시 보관함에 추가"
   th: "เพิ่มลงในชั้นวาง"
-# ─── Access keys of Arke's own context menus: the letter only, in every language. The key is the
+# ─── Access keys of ArchasFileManager's own context menus: the letter only, in every language. The key is the
 # first such letter in the matching menu.* label (the key names are in the access_tests of
 # explorer/menu/access.rs); Chinese and Japanese write it after the text, as "(C)". "-" is no key.
 # Within one menu level every letter must differ (a unit test checks it for each language).

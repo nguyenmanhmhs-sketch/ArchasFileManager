@@ -389,17 +389,17 @@ material.solid:
   ko: "단색"
   th: "ทึบ"
 accent.arke:
-  en: Arke orange
-  zh-TW: Arke 橘
-  zh-CN: Arke 橙
-  de: Arke-Orange
-  es: Naranja Arke
-  pt-BR: Laranja Arke
-  ja: Arke オレンジ
-  ru: "Оранжевый Arke"
-  fr: "Orange Arke"
-  ko: "Arke 주황"
-  th: "ส้ม Arke"
+  en: ArchasFileManager orange
+  zh-TW: ArchasFileManager 橘
+  zh-CN: ArchasFileManager 橙
+  de: ArchasFileManager-Orange
+  es: Naranja ArchasFileManager
+  pt-BR: Laranja ArchasFileManager
+  ja: ArchasFileManager オレンジ
+  ru: "Оранжевый ArchasFileManager"
+  fr: "Orange ArchasFileManager"
+  ko: "ArchasFileManager 주황"
+  th: "ส้ม ArchasFileManager"
 accent.blue:
   en: Blue
   zh-TW: "藍色"
@@ -521,17 +521,17 @@ settings.font:
   ko: "글꼴"
   th: "แบบอักษร"
 settings.font_sample:
-  en: "Arke File Explorer Aa 123"
-  zh-TW: "Arke 檔案總管 Aa 123"
-  zh-CN: "Arke 文件管理器 Aa 123"
-  de: Arke Datei-Explorer Aa 123
-  es: Arke Explorador de archivos Aa 123
-  pt-BR: Arke Explorador de Arquivos Aa 123
-  ja: Arke エクスプローラー Aa 123
-  ru: "Arke Проводник Aa 123"
-  fr: "Arke Explorateur de fichiers Aa 123"
-  ko: "Arke 파일 탐색기 Aa 123"
-  th: "Arke File Explorer Aa 123"
+  en: "ArchasFileManager File Explorer Aa 123"
+  zh-TW: "ArchasFileManager 檔案總管 Aa 123"
+  zh-CN: "ArchasFileManager 文件管理器 Aa 123"
+  de: ArchasFileManager Datei-Explorer Aa 123
+  es: ArchasFileManager Explorador de archivos Aa 123
+  pt-BR: ArchasFileManager Explorador de Arquivos Aa 123
+  ja: ArchasFileManager エクスプローラー Aa 123
+  ru: "ArchasFileManager Проводник Aa 123"
+  fr: "ArchasFileManager Explorateur de fichiers Aa 123"
+  ko: "ArchasFileManager 파일 탐색기 Aa 123"
+  th: "ArchasFileManager File Explorer Aa 123"
 settings.font_default:
   en: Default
   zh-TW: 預設
@@ -677,17 +677,17 @@ settings.background_preview:
   ko: "왼쪽 미리 보기: 이 불투명도로 이미지 위에 겹친 파일 목록"
   th: "ตัวอย่างทางซ้าย: รายการไฟล์บนรูปภาพที่ความทึบนี้"
 settings.background_hint:
-  en: "You can also right-click an image › Set as Arke background"
-  zh-TW: "也可以在圖片上按右鍵 →「設為 Arke 背景」"
-  zh-CN: "也可以右键单击图片 →“设为 Arke 背景”"
-  de: Sie können auch ein Bild mit der rechten Maustaste anklicken › Als Arke-Hintergrund festlegen
-  es: También puede hacer clic derecho en una imagen › Establecer como fondo de Arke
-  pt-BR: Você também pode clicar com o botão direito em uma imagem › Definir como plano de fundo do Arke
-  ja: 画像を右クリック › Arke の背景に設定 でも設定できます
-  ru: "Можно также щелкнуть изображение правой кнопкой › Сделать фоном Arke"
-  fr: "Vous pouvez aussi faire un clic droit sur une image › Définir comme arrière-plan d'Arke"
-  ko: "이미지를 마우스 오른쪽 단추로 클릭하고 'Arke 배경으로 설정'을 선택해도 됩니다"
-  th: "คุณยังสามารถคลิกขวาที่รูปภาพ › ตั้งเป็นพื้นหลัง Arke"
+  en: "You can also right-click an image › Set as ArchasFileManager background"
+  zh-TW: "也可以在圖片上按右鍵 →「設為 ArchasFileManager 背景」"
+  zh-CN: "也可以右键单击图片 →“设为 ArchasFileManager 背景”"
+  de: Sie können auch ein Bild mit der rechten Maustaste anklicken › Als ArchasFileManager-Hintergrund festlegen
+  es: También puede hacer clic derecho en una imagen › Establecer como fondo de ArchasFileManager
+  pt-BR: Você também pode clicar com o botão direito em uma imagem › Definir como plano de fundo do ArchasFileManager
+  ja: 画像を右クリック › ArchasFileManager の背景に設定 でも設定できます
+  ru: "Можно также щелкнуть изображение правой кнопкой › Сделать фоном ArchasFileManager"
+  fr: "Vous pouvez aussi faire un clic droit sur une image › Définir comme arrière-plan d'ArchasFileManager"
+  ko: "이미지를 마우스 오른쪽 단추로 클릭하고 'ArchasFileManager 배경으로 설정'을 선택해도 됩니다"
+  th: "คุณยังสามารถคลิกขวาที่รูปภาพ › ตั้งเป็นพื้นหลัง ArchasFileManager"
 settings.checkboxes:
   en: Item check boxes
   zh-TW: 顯示核取方塊
@@ -1073,17 +1073,17 @@ report.saved:
   ko: "저장했습니다: %{path}"
   th: "บันทึกแล้ว: %{path}"
 report.file_stem:
-  en: Arke problem report
-  zh-TW: Arke 問題回報
-  zh-CN: Arke 问题反馈
-  de: Arke-Problembericht
-  es: Informe de problema de Arke
-  pt-BR: Relatório de problema do Arke
-  ja: Arke 問題レポート
-  ru: "Отчет о проблеме Arke"
-  fr: "Rapport de problème Arke"
-  ko: "Arke 문제 보고서"
-  th: "รายงานปัญหา Arke"
+  en: ArchasFileManager problem report
+  zh-TW: ArchasFileManager 問題回報
+  zh-CN: ArchasFileManager 问题反馈
+  de: ArchasFileManager-Problembericht
+  es: Informe de problema de ArchasFileManager
+  pt-BR: Relatório de problema do ArchasFileManager
+  ja: ArchasFileManager 問題レポート
+  ru: "Отчет о проблеме ArchasFileManager"
+  fr: "Rapport de problème ArchasFileManager"
+  ko: "ArchasFileManager 문제 보고서"
+  th: "รายงานปัญหา ArchasFileManager"
 report.environment:
   en: Environment
   zh-TW: 環境
@@ -1109,17 +1109,17 @@ report.settings:
   ko: "설정"
   th: "การตั้งค่า"
 report.shell:
-  en: "Open folders in Arke and Win+E"
-  zh-TW: "用 Arke 開啟資料夾與 Win+E"
-  zh-CN: "用 Arke 打开文件夹与 Win+E"
-  de: Ordner in Arke öffnen und Win+E
-  es: Abrir carpetas en Arke y Win+E
-  pt-BR: Abrir pastas no Arke e Win+E
-  ja: Arke でフォルダーを開く / Win+E
-  ru: "Открывать папки в Arke и Win+E"
-  fr: "Ouvrir les dossiers dans Arke et Win+E"
+  en: "Open folders in ArchasFileManager and Win+E"
+  zh-TW: "用 ArchasFileManager 開啟資料夾與 Win+E"
+  zh-CN: "用 ArchasFileManager 打开文件夹与 Win+E"
+  de: Ordner in ArchasFileManager öffnen und Win+E
+  es: Abrir carpetas en ArchasFileManager y Win+E
+  pt-BR: Abrir pastas no ArchasFileManager e Win+E
+  ja: ArchasFileManager でフォルダーを開く / Win+E
+  ru: "Открывать папки в ArchasFileManager и Win+E"
+  fr: "Ouvrir les dossiers dans ArchasFileManager et Win+E"
   ko: "Arke로 폴더 열기 / Win+E"
-  th: "เปิดโฟลเดอร์ใน Arke และ Win+E"
+  th: "เปิดโฟลเดอร์ใน ArchasFileManager และ Win+E"
 report.security:
   en: Security software
   zh-TW: 安全性軟體
@@ -1301,41 +1301,41 @@ backup.import_title:
   ko: "가져오기"
   th: "นำเข้า"
 backup.import_desc:
-  en: "Browse for a .json file or paste its path and press Enter. You can also right-click the file › Import as Arke settings"
-  zh-TW: "瀏覽選擇 .json 檔，或貼上路徑後按 Enter；也可以在檔案上按右鍵 →「匯入 Arke 設定」"
-  zh-CN: "浏览选择 .json 文件，或粘贴路径后按 Enter；也可以右键单击该文件 →“导入 Arke 设置”"
-  de: Wählen Sie eine .json-Datei aus oder fügen Sie ihren Pfad ein und drücken Sie die Eingabetaste. Sie können auch mit der rechten Maustaste auf die Datei klicken › Als Arke-Einstellungen importieren
-  es: Busque un archivo .json o pegue su ruta y presione Intro. También puede hacer clic derecho en el archivo › Importar como configuración de Arke
-  pt-BR: Procure um arquivo .json ou cole o caminho e pressione Enter. Você também pode clicar com o botão direito no arquivo › Importar como configurações do Arke
-  ja: ".json ファイルを参照するか、パスを貼り付けて Enter を押してください。ファイルを右クリック › Arke の設定としてインポート でも可能です"
-  ru: "Выберите файл .json или вставьте путь к нему и нажмите Enter. Можно также щелкнуть файл правой кнопкой › Импортировать как параметры Arke"
-  fr: "Parcourez pour choisir un fichier .json ou collez son chemin et appuyez sur Entrée. Vous pouvez aussi faire un clic droit sur le fichier › Importer comme paramètres d'Arke"
-  ko: ".json 파일을 찾아보거나 경로를 붙여넣고 Enter 키를 누르세요. 파일을 마우스 오른쪽 단추로 클릭하고 'Arke 설정으로 가져오기'를 선택해도 됩니다"
-  th: "เรียกดูไฟล์ .json หรือวางพาธแล้วกด Enter คุณยังสามารถคลิกขวาที่ไฟล์ › นำเข้าเป็นการตั้งค่า Arke"
+  en: "Browse for a .json file or paste its path and press Enter. You can also right-click the file › Import as ArchasFileManager settings"
+  zh-TW: "瀏覽選擇 .json 檔，或貼上路徑後按 Enter；也可以在檔案上按右鍵 →「匯入 ArchasFileManager 設定」"
+  zh-CN: "浏览选择 .json 文件，或粘贴路径后按 Enter；也可以右键单击该文件 →“导入 ArchasFileManager 设置”"
+  de: Wählen Sie eine .json-Datei aus oder fügen Sie ihren Pfad ein und drücken Sie die Eingabetaste. Sie können auch mit der rechten Maustaste auf die Datei klicken › Als ArchasFileManager-Einstellungen importieren
+  es: Busque un archivo .json o pegue su ruta y presione Intro. También puede hacer clic derecho en el archivo › Importar como configuración de ArchasFileManager
+  pt-BR: Procure um arquivo .json ou cole o caminho e pressione Enter. Você também pode clicar com o botão direito no arquivo › Importar como configurações do ArchasFileManager
+  ja: ".json ファイルを参照するか、パスを貼り付けて Enter を押してください。ファイルを右クリック › ArchasFileManager の設定としてインポート でも可能です"
+  ru: "Выберите файл .json или вставьте путь к нему и нажмите Enter. Можно также щелкнуть файл правой кнопкой › Импортировать как параметры ArchasFileManager"
+  fr: "Parcourez pour choisir un fichier .json ou collez son chemin et appuyez sur Entrée. Vous pouvez aussi faire un clic droit sur le fichier › Importer comme paramètres d'ArchasFileManager"
+  ko: ".json 파일을 찾아보거나 경로를 붙여넣고 Enter 키를 누르세요. 파일을 마우스 오른쪽 단추로 클릭하고 'ArchasFileManager 설정으로 가져오기'를 선택해도 됩니다"
+  th: "เรียกดูไฟล์ .json หรือวางพาธแล้วกด Enter คุณยังสามารถคลิกขวาที่ไฟล์ › นำเข้าเป็นการตั้งค่า ArchasFileManager"
 backup.pick_title:
-  en: Choose an Arke settings file
-  zh-TW: 選擇 Arke 設定檔
-  zh-CN: 选择 Arke 设置文件
-  de: Arke-Einstellungsdatei auswählen
-  es: Elegir un archivo de configuración de Arke
-  pt-BR: Escolher um arquivo de configurações do Arke
-  ja: Arke の設定ファイルを選択
-  ru: "Выберите файл параметров Arke"
-  fr: "Choisir un fichier de paramètres Arke"
-  ko: "Arke 설정 파일 선택"
-  th: "เลือกไฟล์การตั้งค่า Arke"
+  en: Choose an ArchasFileManager settings file
+  zh-TW: 選擇 ArchasFileManager 設定檔
+  zh-CN: 选择 ArchasFileManager 设置文件
+  de: ArchasFileManager-Einstellungsdatei auswählen
+  es: Elegir un archivo de configuración de ArchasFileManager
+  pt-BR: Escolher um arquivo de configurações do ArchasFileManager
+  ja: ArchasFileManager の設定ファイルを選択
+  ru: "Выберите файл параметров ArchasFileManager"
+  fr: "Choisir un fichier de paramètres ArchasFileManager"
+  ko: "ArchasFileManager 설정 파일 선택"
+  th: "เลือกไฟล์การตั้งค่า ArchasFileManager"
 backup.filter:
-  en: Arke settings (JSON)
-  zh-TW: Arke 設定（JSON）
-  zh-CN: Arke 设置（JSON）
-  de: Arke-Einstellungen (JSON)
-  es: Configuración de Arke (JSON)
-  pt-BR: Configurações do Arke (JSON)
-  ja: Arke の設定 (JSON)
-  ru: "Параметры Arke (JSON)"
-  fr: "Paramètres Arke (JSON)"
-  ko: "Arke 설정 (JSON)"
-  th: "การตั้งค่า Arke (JSON)"
+  en: ArchasFileManager settings (JSON)
+  zh-TW: ArchasFileManager 設定（JSON）
+  zh-CN: ArchasFileManager 设置（JSON）
+  de: ArchasFileManager-Einstellungen (JSON)
+  es: Configuración de ArchasFileManager (JSON)
+  pt-BR: Configurações do ArchasFileManager (JSON)
+  ja: ArchasFileManager の設定 (JSON)
+  ru: "Параметры ArchasFileManager (JSON)"
+  fr: "Paramètres ArchasFileManager (JSON)"
+  ko: "ArchasFileManager 설정 (JSON)"
+  th: "การตั้งค่า ArchasFileManager (JSON)"
 backup.import_placeholder:
   en: Path to the .json file
   zh-TW: .json 檔的路徑
@@ -1349,29 +1349,29 @@ backup.import_placeholder:
   ko: ".json 파일의 경로"
   th: "พาธของไฟล์ .json"
 backup.file_stem:
-  en: Arke settings
-  zh-TW: Arke 設定
-  zh-CN: Arke 设置
-  de: Arke-Einstellungen
-  es: Configuración de Arke
-  pt-BR: Configurações do Arke
-  ja: Arke の設定
-  ru: "Параметры Arke"
-  fr: "Paramètres Arke"
-  ko: "Arke 설정"
-  th: "การตั้งค่า Arke"
+  en: ArchasFileManager settings
+  zh-TW: ArchasFileManager 設定
+  zh-CN: ArchasFileManager 设置
+  de: ArchasFileManager-Einstellungen
+  es: Configuración de ArchasFileManager
+  pt-BR: Configurações do ArchasFileManager
+  ja: ArchasFileManager の設定
+  ru: "Параметры ArchasFileManager"
+  fr: "Paramètres ArchasFileManager"
+  ko: "ArchasFileManager 설정"
+  th: "การตั้งค่า ArchasFileManager"
 backup.file_stem_dated:
-  en: Arke settings %{date}
-  zh-TW: Arke 設定 %{date}
-  zh-CN: Arke 设置 %{date}
-  de: Arke-Einstellungen %{date}
-  es: Configuración de Arke %{date}
-  pt-BR: Configurações do Arke %{date}
-  ja: Arke の設定 %{date}
-  ru: "Параметры Arke %{date}"
-  fr: "Paramètres Arke %{date}"
-  ko: "Arke 설정 %{date}"
-  th: "การตั้งค่า Arke %{date}"
+  en: ArchasFileManager settings %{date}
+  zh-TW: ArchasFileManager 設定 %{date}
+  zh-CN: ArchasFileManager 设置 %{date}
+  de: ArchasFileManager-Einstellungen %{date}
+  es: Configuración de ArchasFileManager %{date}
+  pt-BR: Configurações do ArchasFileManager %{date}
+  ja: ArchasFileManager の設定 %{date}
+  ru: "Параметры ArchasFileManager %{date}"
+  fr: "Paramètres ArchasFileManager %{date}"
+  ko: "ArchasFileManager 설정 %{date}"
+  th: "การตั้งค่า ArchasFileManager %{date}"
 backup.exported:
   en: "Exported: %{path}"
   zh-TW: 已匯出：%{path}
@@ -1385,17 +1385,17 @@ backup.exported:
   ko: "내보냈습니다: %{path}"
   th: "ส่งออกแล้ว: %{path}"
 backup.reveal:
-  en: Show in Arke
-  zh-TW: 在 Arke 裡顯示
-  zh-CN: 在 Arke 中显示
-  de: In Arke anzeigen
-  es: Mostrar en Arke
-  pt-BR: Mostrar no Arke
-  ja: Arke で表示
-  ru: "Показать в Arke"
-  fr: "Afficher dans Arke"
+  en: Show in ArchasFileManager
+  zh-TW: 在 ArchasFileManager 裡顯示
+  zh-CN: 在 ArchasFileManager 中显示
+  de: In ArchasFileManager anzeigen
+  es: Mostrar en ArchasFileManager
+  pt-BR: Mostrar no ArchasFileManager
+  ja: ArchasFileManager で表示
+  ru: "Показать в ArchasFileManager"
+  fr: "Afficher dans ArchasFileManager"
   ko: "Arke에서 표시"
-  th: "แสดงใน Arke"
+  th: "แสดงใน ArchasFileManager"
 backup.imported:
   en: Imported settings from “%{name}”
   zh-TW: 已從「%{name}」匯入設定
@@ -1493,17 +1493,17 @@ backup.not_json:
   ko: "JSON 파일이 아닙니다"
   th: "นี่ไม่ใช่ไฟล์ JSON"
 backup.not_arke:
-  en: this isn't an Arke settings backup
-  zh-TW: 這不是 Arke 的設定備份
-  zh-CN: 这不是 Arke 的设置备份
-  de: Dies ist keine Arke-Einstellungssicherung
-  es: no es una copia de seguridad de la configuración de Arke
-  pt-BR: isto não é um backup de configurações do Arke
-  ja: Arke の設定バックアップではありません
-  ru: "это не резервная копия параметров Arke"
-  fr: "ce n'est pas une sauvegarde de paramètres Arke"
-  ko: "Arke 설정 백업이 아닙니다"
-  th: "นี่ไม่ใช่ไฟล์สำรองการตั้งค่า Arke"
+  en: this isn't an ArchasFileManager settings backup
+  zh-TW: 這不是 ArchasFileManager 的設定備份
+  zh-CN: 这不是 ArchasFileManager 的设置备份
+  de: Dies ist keine ArchasFileManager-Einstellungssicherung
+  es: no es una copia de seguridad de la configuración de ArchasFileManager
+  pt-BR: isto não é um backup de configurações do ArchasFileManager
+  ja: ArchasFileManager の設定バックアップではありません
+  ru: "это не резервная копия параметров ArchasFileManager"
+  fr: "ce n'est pas une sauvegarde de paramètres ArchasFileManager"
+  ko: "ArchasFileManager 설정 백업이 아닙니다"
+  th: "นี่ไม่ใช่ไฟล์สำรองการตั้งค่า ArchasFileManager"
 backup.broken:
   en: "the backup is damaged (%{error})"
   zh-TW: 備份的內容有問題（%{error}）
@@ -1949,17 +1949,17 @@ settings.start:
   ko: "새 창에서 열 위치"
   th: "หน้าต่างใหม่เปิดไปที่"
 settings.keep_running_alone:
-  en: "Not while Arke runs as administrator or as another account: it then quits with its last window"
+  en: "Not while ArchasFileManager runs as administrator or as another account: it then quits with its last window"
   zh-TW: "以系統管理員或其他帳號執行時不適用：關掉最後一個視窗就會結束"
   zh-CN: "以管理员或其他账户运行时不适用：关闭最后一个窗口就会退出"
-  de: "Nicht, solange Arke als Administrator oder unter einem anderen Konto läuft: Es beendet sich dann mit dem letzten Fenster"
-  es: "No mientras Arke se ejecute como administrador o con otra cuenta: entonces se cierra con su última ventana"
-  pt-BR: "Não enquanto o Arke roda como administrador ou com outra conta: ele fecha junto com a última janela"
+  de: "Nicht, solange ArchasFileManager als Administrator oder unter einem anderen Konto läuft: Es beendet sich dann mit dem letzten Fenster"
+  es: "No mientras ArchasFileManager se ejecute como administrador o con otra cuenta: entonces se cierra con su última ventana"
+  pt-BR: "Não enquanto o ArchasFileManager roda como administrador ou com outra conta: ele fecha junto com a última janela"
   ja: "管理者または別のアカウントで実行中は使えません。最後のウィンドウを閉じると終了します"
-  ru: "Не работает, пока Arke запущен от имени администратора или другой учётной записи: он закрывается вместе с последним окном"
-  fr: "Pas tant qu'Arke s'exécute en tant qu'administrateur ou sous un autre compte : il se ferme alors avec sa dernière fenêtre"
+  ru: "Не работает, пока ArchasFileManager запущен от имени администратора или другой учётной записи: он закрывается вместе с последним окном"
+  fr: "Pas tant qu'ArchasFileManager s'exécute en tant qu'administrateur ou sous un autre compte : il se ferme alors avec sa dernière fenêtre"
   ko: "관리자나 다른 계정으로 실행 중일 때는 적용되지 않습니다. 마지막 창을 닫으면 종료됩니다"
-  th: "ไม่ใช้ขณะที่ Arke ทำงานในฐานะผู้ดูแลระบบหรือบัญชีอื่น: Arke จะออกพร้อมหน้าต่างสุดท้าย"
+  th: "ไม่ใช้ขณะที่ ArchasFileManager ทำงานในฐานะผู้ดูแลระบบหรือบัญชีอื่น: ArchasFileManager จะออกพร้อมหน้าต่างสุดท้าย"
 settings.start_words:
   en: "startup, session, restore, reopen, previous tabs, last tabs"
   zh-TW: "啟動, 開啟時, 工作階段, 還原, 恢復, 上次的分頁"
@@ -2669,18 +2669,18 @@ settings.autostart_linux:
   ko: "로그인할 때 시작"
   th: "เริ่มทำงานเมื่อฉันลงชื่อเข้าใช้"
 settings.start_menu_linux:
-  en: "Show Arke in the application menu"
-  zh-TW: "在應用程式選單顯示 Arke"
-  zh-CN: "在应用程序菜单中显示 Arke"
-  de: Arke im Anwendungsmenü anzeigen
-  es: Mostrar Arke en el menú de aplicaciones
-  pt-BR: Mostrar o Arke no menu de aplicativos
-  ja: アプリケーション メニューに Arke を表示
-  ru: "Показывать Arke в меню приложений"
-  fr: "Afficher Arke dans le menu des applications"
-  ko: "애플리케이션 메뉴에 Arke 표시"
-  th: "แสดง Arke ในเมนูแอปพลิเคชัน"
-# Arke's entry in the Linux application menu (its desktop file): what kind of program it is, what
+  en: "Show ArchasFileManager in the application menu"
+  zh-TW: "在應用程式選單顯示 ArchasFileManager"
+  zh-CN: "在应用程序菜单中显示 ArchasFileManager"
+  de: ArchasFileManager im Anwendungsmenü anzeigen
+  es: Mostrar ArchasFileManager en el menú de aplicaciones
+  pt-BR: Mostrar o ArchasFileManager no menu de aplicativos
+  ja: アプリケーション メニューに ArchasFileManager を表示
+  ru: "Показывать ArchasFileManager в меню приложений"
+  fr: "Afficher ArchasFileManager dans le menu des applications"
+  ko: "애플리케이션 메뉴에 ArchasFileManager 표시"
+  th: "แสดง ArchasFileManager ในเมนูแอปพลิเคชัน"
+# ArchasFileManager's entry in the Linux application menu (its desktop file): what kind of program it is, what
 # it does, and the action that opens a new window.
 settings.menu_entry_kind:
   en: "File Manager"
@@ -2755,17 +2755,17 @@ settings.keep_running:
   ko: "창을 닫아도 계속 실행"
   th: "ทำงานต่อหลังจากปิดหน้าต่าง"
 settings.keep_running_takeover:
-  en: "Turning this off also stops opening folders in Arke"
-  zh-TW: "關閉後，也會停止用 Arke 開啟資料夾"
-  zh-CN: "关闭后，也会停止用 Arke 打开文件夹"
-  de: "Ohne diese Option werden Ordner auch nicht mehr in Arke geöffnet"
-  es: "Si lo desactiva, las carpetas también dejarán de abrirse en Arke"
-  pt-BR: "Ao desativar, as pastas também deixam de abrir no Arke"
-  ja: "オフにすると、フォルダーを Arke で開く機能もオフになります"
-  ru: "Если выключить, папки также перестанут открываться в Arke"
-  fr: "Si vous désactivez cette option, les dossiers ne s'ouvriront plus dans Arke"
+  en: "Turning this off also stops opening folders in ArchasFileManager"
+  zh-TW: "關閉後，也會停止用 ArchasFileManager 開啟資料夾"
+  zh-CN: "关闭后，也会停止用 ArchasFileManager 打开文件夹"
+  de: "Ohne diese Option werden Ordner auch nicht mehr in ArchasFileManager geöffnet"
+  es: "Si lo desactiva, las carpetas también dejarán de abrirse en ArchasFileManager"
+  pt-BR: "Ao desativar, as pastas também deixam de abrir no ArchasFileManager"
+  ja: "オフにすると、フォルダーを ArchasFileManager で開く機能もオフになります"
+  ru: "Если выключить, папки также перестанут открываться в ArchasFileManager"
+  fr: "Si vous désactivez cette option, les dossiers ne s'ouvriront plus dans ArchasFileManager"
   ko: "끄면 폴더를 Arke에서 여는 기능도 꺼집니다"
-  th: "การปิดตัวเลือกนี้จะหยุดการเปิดโฟลเดอร์ใน Arke ด้วย"
+  th: "การปิดตัวเลือกนี้จะหยุดการเปิดโฟลเดอร์ใน ArchasFileManager ด้วย"
 settings.keep_running_desc:
   en: "Opens faster next time"
   zh-TW: "下次開啟更快"
@@ -2779,29 +2779,29 @@ settings.keep_running_desc:
   ko: "다음에 더 빠르게 열립니다"
   th: "เปิดครั้งถัดไปได้เร็วขึ้น"
 settings.takeover:
-  en: "Open folders in Arke"
-  zh-TW: "用 Arke 開啟資料夾"
-  zh-CN: "用 Arke 打开文件夹"
-  de: Ordner in Arke öffnen
-  es: Abrir carpetas en Arke
-  pt-BR: Abrir pastas no Arke
-  ja: フォルダーを Arke で開く
-  ru: "Открывать папки в Arke"
-  fr: "Ouvrir les dossiers dans Arke"
+  en: "Open folders in ArchasFileManager"
+  zh-TW: "用 ArchasFileManager 開啟資料夾"
+  zh-CN: "用 ArchasFileManager 打开文件夹"
+  de: Ordner in ArchasFileManager öffnen
+  es: Abrir carpetas en ArchasFileManager
+  pt-BR: Abrir pastas no ArchasFileManager
+  ja: フォルダーを ArchasFileManager で開く
+  ru: "Открывать папки в ArchasFileManager"
+  fr: "Ouvrir les dossiers dans ArchasFileManager"
   ko: "Arke에서 폴더 열기"
-  th: "เปิดโฟลเดอร์ใน Arke"
+  th: "เปิดโฟลเดอร์ใน ArchasFileManager"
 settings.takeover_desc:
-  en: "Folders other apps open, \"Show in folder\" included, open in Arke; turn it off to undo it"
-  zh-TW: "其他程式開的資料夾（含「在資料夾中顯示」）也用 Arke；關閉即還原"
-  zh-CN: "其他程序打开的文件夹（含“在文件夹中显示”）也用 Arke；关闭即还原"
-  de: "Ordner aus anderen Apps, auch „Im Ordner anzeigen“, öffnen in Arke; zum Rückgängigmachen ausschalten"
-  es: "Las carpetas que abren otras aplicaciones, también «Mostrar en carpeta», se abren en Arke; desactívelo para deshacerlo"
-  pt-BR: "Pastas abertas por outros aplicativos, incluindo \"Mostrar na pasta\", abrem no Arke; desative para desfazer"
-  ja: "他のアプリが開くフォルダー（「フォルダーを開く」を含む）も Arke で開きます。オフで元に戻ります"
-  ru: "Папки, которые открывают другие приложения, включая «Показать в папке», открываются в Arke; отключите, чтобы отменить"
-  fr: "Les dossiers ouverts par d'autres applications, « Afficher dans le dossier » compris, s'ouvrent dans Arke ; désactivez l'option pour annuler"
+  en: "Folders other apps open, \"Show in folder\" included, open in ArchasFileManager; turn it off to undo it"
+  zh-TW: "其他程式開的資料夾（含「在資料夾中顯示」）也用 ArchasFileManager；關閉即還原"
+  zh-CN: "其他程序打开的文件夹（含“在文件夹中显示”）也用 ArchasFileManager；关闭即还原"
+  de: "Ordner aus anderen Apps, auch „Im Ordner anzeigen“, öffnen in ArchasFileManager; zum Rückgängigmachen ausschalten"
+  es: "Las carpetas que abren otras aplicaciones, también «Mostrar en carpeta», se abren en ArchasFileManager; desactívelo para deshacerlo"
+  pt-BR: "Pastas abertas por outros aplicativos, incluindo \"Mostrar na pasta\", abrem no ArchasFileManager; desative para desfazer"
+  ja: "他のアプリが開くフォルダー（「フォルダーを開く」を含む）も ArchasFileManager で開きます。オフで元に戻ります"
+  ru: "Папки, которые открывают другие приложения, включая «Показать в папке», открываются в ArchasFileManager; отключите, чтобы отменить"
+  fr: "Les dossiers ouverts par d'autres applications, « Afficher dans le dossier » compris, s'ouvrent dans ArchasFileManager ; désactivez l'option pour annuler"
   ko: "다른 앱이 여는 폴더('폴더에서 보기' 포함)를 Arke에서 엽니다. 끄면 원래대로 돌아갑니다"
-  th: "โฟลเดอร์ที่แอปอื่นเปิด รวมถึง \"แสดงในโฟลเดอร์\" จะเปิดใน Arke ปิดตัวเลือกนี้เพื่อยกเลิก"
+  th: "โฟลเดอร์ที่แอปอื่นเปิด รวมถึง \"แสดงในโฟลเดอร์\" จะเปิดใน ArchasFileManager ปิดตัวเลือกนี้เพื่อยกเลิก"
 settings.takeover_admin:
   en: "Programs run as administrator, like Task Manager, still open File Explorer"
   zh-TW: "工作管理員等以系統管理員執行的程式還會用檔案總管開"
@@ -2827,17 +2827,17 @@ settings.takeover_admin_fix:
   ko: "해결"
   th: "แก้ไข"
 settings.takeover_icon:
-  en: "On this PC the taskbar's File Explorer icon still opens File Explorer; unpin it and pin Arke instead"
-  zh-TW: "這台電腦工作列上的檔案總管圖示仍會開啟檔案總管；可取消釘選它，改把 Arke 釘選到工作列"
-  zh-CN: "这台电脑任务栏上的文件资源管理器图标仍会打开文件资源管理器；可取消固定它，改把 Arke 固定到任务栏"
-  de: "Auf diesem PC öffnet das Datei-Explorer-Symbol der Taskleiste weiterhin den Datei-Explorer; lösen Sie es und heften Sie stattdessen Arke an"
-  es: "En este equipo el icono del Explorador de archivos de la barra de tareas sigue abriendo el Explorador de archivos; desancle ese icono y ancle Arke en su lugar"
-  pt-BR: "Neste PC, o ícone do Explorador de Arquivos na barra de tarefas ainda abre o Explorador de Arquivos; desafixe-o e fixe o Arke no lugar"
-  ja: "この PC では、タスク バーのエクスプローラーのアイコンは引き続きエクスプローラーを開きます。ピン留めを外し、代わりに Arke をピン留めしてください"
-  ru: "На этом ПК значок Проводника на панели задач по-прежнему открывает Проводник; открепите его и закрепите вместо него Arke"
-  fr: "Sur ce PC, l'icône de l'Explorateur de fichiers de la barre des tâches ouvre toujours l'Explorateur de fichiers ; détachez-la et épinglez Arke à la place"
+  en: "On this PC the taskbar's File Explorer icon still opens File Explorer; unpin it and pin ArchasFileManager instead"
+  zh-TW: "這台電腦工作列上的檔案總管圖示仍會開啟檔案總管；可取消釘選它，改把 ArchasFileManager 釘選到工作列"
+  zh-CN: "这台电脑任务栏上的文件资源管理器图标仍会打开文件资源管理器；可取消固定它，改把 ArchasFileManager 固定到任务栏"
+  de: "Auf diesem PC öffnet das Datei-Explorer-Symbol der Taskleiste weiterhin den Datei-Explorer; lösen Sie es und heften Sie stattdessen ArchasFileManager an"
+  es: "En este equipo el icono del Explorador de archivos de la barra de tareas sigue abriendo el Explorador de archivos; desancle ese icono y ancle ArchasFileManager en su lugar"
+  pt-BR: "Neste PC, o ícone do Explorador de Arquivos na barra de tarefas ainda abre o Explorador de Arquivos; desafixe-o e fixe o ArchasFileManager no lugar"
+  ja: "この PC では、タスク バーのエクスプローラーのアイコンは引き続きエクスプローラーを開きます。ピン留めを外し、代わりに ArchasFileManager をピン留めしてください"
+  ru: "На этом ПК значок Проводника на панели задач по-прежнему открывает Проводник; открепите его и закрепите вместо него ArchasFileManager"
+  fr: "Sur ce PC, l'icône de l'Explorateur de fichiers de la barre des tâches ouvre toujours l'Explorateur de fichiers ; détachez-la et épinglez ArchasFileManager à la place"
   ko: "이 PC에서는 작업 표시줄의 파일 탐색기 아이콘이 여전히 파일 탐색기를 엽니다. 고정을 해제하고 대신 Arke를 고정하세요"
-  th: "บนเครื่องนี้ ไอคอน File Explorer บนแถบงานยังเปิด File Explorer อยู่ ให้เลิกปักหมุดแล้วปักหมุด Arke แทน"
+  th: "บนเครื่องนี้ ไอคอน File Explorer บนแถบงานยังเปิด File Explorer อยู่ ให้เลิกปักหมุดแล้วปักหมุด ArchasFileManager แทน"
 settings.single_window:
   en: "Single window"
   zh-TW: "單一視窗"
@@ -2863,17 +2863,17 @@ settings.single_window_desc:
   ko: "다른 곳에서 연 폴더는 새 창이 아니라 탭으로 엽니다"
   th: "โฟลเดอร์ที่เปิดจากที่อื่นจะเปิดเป็นแท็บ ไม่ใช่หน้าต่างใหม่"
 settings.win_e:
-  en: "Win+E and the File Explorer icon open Arke too"
-  zh-TW: "Win+E 和檔案總管圖示也開 Arke"
-  zh-CN: "Win+E 和文件资源管理器图标也打开 Arke"
-  de: Win+E und das Datei-Explorer-Symbol öffnen ebenfalls Arke
-  es: Win+E y el icono del Explorador de archivos también abren Arke
-  pt-BR: Win+E e o ícone do Explorador de Arquivos também abrem o Arke
-  ja: Win+E とエクスプローラーのアイコンでも Arke を開く
-  ru: "Win+E и значок Проводника тоже открывают Arke"
-  fr: "Win+E et l'icône de l'Explorateur de fichiers ouvrent aussi Arke"
-  ko: "Win+E와 파일 탐색기 아이콘으로도 Arke 열기"
-  th: "Win+E และไอคอน File Explorer จะเปิด Arke ด้วย"
+  en: "Win+E and the File Explorer icon open ArchasFileManager too"
+  zh-TW: "Win+E 和檔案總管圖示也開 ArchasFileManager"
+  zh-CN: "Win+E 和文件资源管理器图标也打开 ArchasFileManager"
+  de: Win+E und das Datei-Explorer-Symbol öffnen ebenfalls ArchasFileManager
+  es: Win+E y el icono del Explorador de archivos también abren ArchasFileManager
+  pt-BR: Win+E e o ícone do Explorador de Arquivos também abrem o ArchasFileManager
+  ja: Win+E とエクスプローラーのアイコンでも ArchasFileManager を開く
+  ru: "Win+E и значок Проводника тоже открывают ArchasFileManager"
+  fr: "Win+E et l'icône de l'Explorateur de fichiers ouvrent aussi ArchasFileManager"
+  ko: "Win+E와 파일 탐색기 아이콘으로도 ArchasFileManager 열기"
+  th: "Win+E และไอคอน File Explorer จะเปิด ArchasFileManager ด้วย"
 settings.win_e_desc:
   en: "Off: File Explorer you start yourself stays File Explorer"
   zh-TW: "關閉時，自己開的檔案總管仍是檔案總管"
@@ -3416,41 +3416,41 @@ settings.service:
   ko: "실시간 업데이트(백그라운드 서비스)"
   th: "อัปเดตแบบสด (บริการเบื้องหลัง)"
 settings.service_desc:
-  en: "Changes made while Arke is closed are caught up too; needs administrator approval"
-  zh-TW: "Arke 關閉時的變更也會補上；需系統管理員同意"
-  zh-CN: "Arke 关闭时的更改也会补上；需要管理员批准"
-  de: "Auch Änderungen bei geschlossenem Arke werden nachgeholt; erfordert Administratorgenehmigung"
-  es: "También se ponen al día los cambios hechos con Arke cerrado; requiere aprobación de administrador"
-  pt-BR: "Alterações feitas com o Arke fechado também são recuperadas; requer aprovação de administrador"
-  ja: "Arke を閉じている間の変更も反映します。管理者の承認が必要です"
-  ru: "Изменения, сделанные при закрытом Arke, тоже учитываются; требуется разрешение администратора"
-  fr: "Les modifications effectuées pendant qu'Arke est fermé sont aussi rattrapées ; nécessite l'approbation d'un administrateur"
+  en: "Changes made while ArchasFileManager is closed are caught up too; needs administrator approval"
+  zh-TW: "ArchasFileManager 關閉時的變更也會補上；需系統管理員同意"
+  zh-CN: "ArchasFileManager 关闭时的更改也会补上；需要管理员批准"
+  de: "Auch Änderungen bei geschlossenem ArchasFileManager werden nachgeholt; erfordert Administratorgenehmigung"
+  es: "También se ponen al día los cambios hechos con ArchasFileManager cerrado; requiere aprobación de administrador"
+  pt-BR: "Alterações feitas com o ArchasFileManager fechado também são recuperadas; requer aprovação de administrador"
+  ja: "ArchasFileManager を閉じている間の変更も反映します。管理者の承認が必要です"
+  ru: "Изменения, сделанные при закрытом ArchasFileManager, тоже учитываются; требуется разрешение администратора"
+  fr: "Les modifications effectuées pendant qu'ArchasFileManager est fermé sont aussi rattrapées ; nécessite l'approbation d'un administrateur"
   ko: "Arke가 닫혀 있는 동안의 변경 사항도 반영합니다. 관리자 승인이 필요합니다"
-  th: "การเปลี่ยนแปลงที่เกิดขึ้นขณะปิด Arke จะถูกตามให้ทันด้วย ต้องได้รับอนุมัติจากผู้ดูแลระบบ"
+  th: "การเปลี่ยนแปลงที่เกิดขึ้นขณะปิด ArchasFileManager จะถูกตามให้ทันด้วย ต้องได้รับอนุมัติจากผู้ดูแลระบบ"
 settings.service_outdated:
-  en: "Installed with another version of Arke, so it misses this version's improvements. Update it to match; needs administrator approval."
-  zh-TW: "是用另一個版本的 Arke 安裝的，沒有這個版本的改進。請更新成相同版本；需要系統管理員同意。"
-  zh-CN: "是用另一个版本的 Arke 安装的，没有这个版本的改进。请更新成相同版本；需要管理员批准。"
-  de: Mit einer anderen Arke-Version installiert und deshalb ohne die Verbesserungen dieser Version. Aktualisieren Sie ihn; erfordert Administratorgenehmigung.
-  es: Instalado con otra versión de Arke, por lo que no tiene las mejoras de esta versión. Actualícelo para que coincida; requiere aprobación de administrador.
-  pt-BR: Instalado com outra versão do Arke, por isso não tem as melhorias desta versão. Atualize para corresponder; requer aprovação de administrador.
-  ja: 別のバージョンの Arke でインストールされているため、このバージョンの改善が反映されません。更新して合わせてください。管理者の承認が必要です。
-  ru: "Установлена с другой версией Arke, поэтому в ней нет улучшений этой версии. Обновите ее; требуется разрешение администратора."
-  fr: "Installé avec une autre version d'Arke, il ne bénéficie donc pas des améliorations de cette version. Mettez-le à jour pour qu'il corresponde ; nécessite l'approbation d'un administrateur."
+  en: "Installed with another version of ArchasFileManager, so it misses this version's improvements. Update it to match; needs administrator approval."
+  zh-TW: "是用另一個版本的 ArchasFileManager 安裝的，沒有這個版本的改進。請更新成相同版本；需要系統管理員同意。"
+  zh-CN: "是用另一个版本的 ArchasFileManager 安装的，没有这个版本的改进。请更新成相同版本；需要管理员批准。"
+  de: Mit einer anderen ArchasFileManager-Version installiert und deshalb ohne die Verbesserungen dieser Version. Aktualisieren Sie ihn; erfordert Administratorgenehmigung.
+  es: Instalado con otra versión de ArchasFileManager, por lo que no tiene las mejoras de esta versión. Actualícelo para que coincida; requiere aprobación de administrador.
+  pt-BR: Instalado com outra versão do ArchasFileManager, por isso não tem as melhorias desta versão. Atualize para corresponder; requer aprovação de administrador.
+  ja: 別のバージョンの ArchasFileManager でインストールされているため、このバージョンの改善が反映されません。更新して合わせてください。管理者の承認が必要です。
+  ru: "Установлена с другой версией ArchasFileManager, поэтому в ней нет улучшений этой версии. Обновите ее; требуется разрешение администратора."
+  fr: "Installé avec une autre version d'ArchasFileManager, il ne bénéficie donc pas des améliorations de cette version. Mettez-le à jour pour qu'il corresponde ; nécessite l'approbation d'un administrateur."
   ko: "다른 버전의 Arke로 설치되어 이 버전의 개선 사항이 반영되지 않습니다. 업데이트하여 맞추세요. 관리자 승인이 필요합니다."
-  th: "ติดตั้งไว้กับ Arke คนละเวอร์ชัน จึงไม่ได้รับการปรับปรุงของเวอร์ชันนี้ อัปเดตให้ตรงกัน ต้องได้รับอนุมัติจากผู้ดูแลระบบ"
+  th: "ติดตั้งไว้กับ ArchasFileManager คนละเวอร์ชัน จึงไม่ได้รับการปรับปรุงของเวอร์ชันนี้ อัปเดตให้ตรงกัน ต้องได้รับอนุมัติจากผู้ดูแลระบบ"
 settings.service_from_config:
-  en: "On NixOS, your system's configuration turns this on: import the NixOS module of Arke's flake (github:Koimsurai/arke-packages) and set programs.arke.searchService.enable = true."
-  zh-TW: "在 NixOS 上，這要在系統設定裡開啟：匯入 Arke 的 flake（github:Koimsurai/arke-packages）的 NixOS 模組，並設定 programs.arke.searchService.enable = true。"
-  zh-CN: "在 NixOS 上，这要在系统配置里开启：导入 Arke 的 flake（github:Koimsurai/arke-packages）的 NixOS 模块，并设置 programs.arke.searchService.enable = true。"
+  en: "On NixOS, your system's configuration turns this on: import the NixOS module of ArchasFileManager's flake (github:Koimsurai/arke-packages) and set programs.arke.searchService.enable = true."
+  zh-TW: "在 NixOS 上，這要在系統設定裡開啟：匯入 ArchasFileManager 的 flake（github:Koimsurai/arke-packages）的 NixOS 模組，並設定 programs.arke.searchService.enable = true。"
+  zh-CN: "在 NixOS 上，这要在系统配置里开启：导入 ArchasFileManager 的 flake（github:Koimsurai/arke-packages）的 NixOS 模块，并设置 programs.arke.searchService.enable = true。"
   de: "Unter NixOS schaltet die Systemkonfiguration dies ein: Importieren Sie das NixOS-Modul von Arkes Flake (github:Koimsurai/arke-packages) und setzen Sie programs.arke.searchService.enable = true."
-  es: "En NixOS, esto se activa en la configuración del sistema: importe el módulo de NixOS del flake de Arke (github:Koimsurai/arke-packages) y establezca programs.arke.searchService.enable = true."
-  pt-BR: "No NixOS, isto é ativado na configuração do sistema: importe o módulo NixOS do flake do Arke (github:Koimsurai/arke-packages) e defina programs.arke.searchService.enable = true."
-  ja: "NixOS では、システムの設定でオンにします。Arke の flake（github:Koimsurai/arke-packages）の NixOS モジュールをインポートし、programs.arke.searchService.enable = true を設定してください。"
-  ru: "В NixOS это включается в конфигурации системы: импортируйте модуль NixOS из flake Arke (github:Koimsurai/arke-packages) и задайте programs.arke.searchService.enable = true."
-  fr: "Sous NixOS, cela s'active dans la configuration du système : importez le module NixOS du flake d'Arke (github:Koimsurai/arke-packages) et définissez programs.arke.searchService.enable = true."
-  ko: "NixOS에서는 시스템 구성에서 켭니다. Arke flake(github:Koimsurai/arke-packages)의 NixOS 모듈을 가져오고 programs.arke.searchService.enable = true로 설정하세요."
-  th: "บน NixOS การตั้งค่าระบบของคุณเป็นตัวเปิดใช้สิ่งนี้: นำเข้าโมดูล NixOS จาก flake ของ Arke (github:Koimsurai/arke-packages) และตั้งค่า programs.arke.searchService.enable = true"
+  es: "En NixOS, esto se activa en la configuración del sistema: importe el módulo de NixOS del flake de ArchasFileManager (github:Koimsurai/arke-packages) y establezca programs.arke.searchService.enable = true."
+  pt-BR: "No NixOS, isto é ativado na configuração do sistema: importe o módulo NixOS do flake do ArchasFileManager (github:Koimsurai/arke-packages) e defina programs.arke.searchService.enable = true."
+  ja: "NixOS では、システムの設定でオンにします。ArchasFileManager の flake（github:Koimsurai/arke-packages）の NixOS モジュールをインポートし、programs.arke.searchService.enable = true を設定してください。"
+  ru: "В NixOS это включается в конфигурации системы: импортируйте модуль NixOS из flake ArchasFileManager (github:Koimsurai/arke-packages) и задайте programs.arke.searchService.enable = true."
+  fr: "Sous NixOS, cela s'active dans la configuration du système : importez le module NixOS du flake d'ArchasFileManager (github:Koimsurai/arke-packages) et définissez programs.arke.searchService.enable = true."
+  ko: "NixOS에서는 시스템 구성에서 켭니다. ArchasFileManager flake(github:Koimsurai/arke-packages)의 NixOS 모듈을 가져오고 programs.arke.searchService.enable = true로 설정하세요."
+  th: "บน NixOS การตั้งค่าระบบของคุณเป็นตัวเปิดใช้สิ่งนี้: นำเข้าโมดูล NixOS จาก flake ของ ArchasFileManager (github:Koimsurai/arke-packages) และตั้งค่า programs.arke.searchService.enable = true"
 settings.service_by_config:
   en: Set in your system's configuration
   zh-TW: 由系統設定決定
@@ -4030,30 +4030,30 @@ settings.copy_path_slash:
   th: "ใช้ / (C:/a/b)"
 # ─── Start menu (Settings > Startup, first-run card)
 settings.start_menu:
-  en: "Show Arke in the Start menu"
-  zh-TW: "在開始功能表顯示 Arke"
-  zh-CN: "在开始菜单中显示 Arke"
-  de: Arke im Startmenü anzeigen
-  es: Mostrar Arke en el menú Inicio
-  pt-BR: Mostrar o Arke no menu Iniciar
-  ja: スタート メニューに Arke を表示
-  ru: "Показывать Arke в меню «Пуск»"
-  fr: "Afficher Arke dans le menu Démarrer"
-  ko: "시작 메뉴에 Arke 표시"
-  th: "แสดง Arke ในเมนูเริ่ม"
+  en: "Show ArchasFileManager in the Start menu"
+  zh-TW: "在開始功能表顯示 ArchasFileManager"
+  zh-CN: "在开始菜单中显示 ArchasFileManager"
+  de: ArchasFileManager im Startmenü anzeigen
+  es: Mostrar ArchasFileManager en el menú Inicio
+  pt-BR: Mostrar o ArchasFileManager no menu Iniciar
+  ja: スタート メニューに ArchasFileManager を表示
+  ru: "Показывать ArchasFileManager в меню «Пуск»"
+  fr: "Afficher ArchasFileManager dans le menu Démarrer"
+  ko: "시작 메뉴에 ArchasFileManager 표시"
+  th: "แสดง ArchasFileManager ในเมนูเริ่ม"
 # ─── Uninstall (Settings > About, arke --uninstall)
 uninstall.title:
-  en: "Remove Arke from this PC"
-  zh-TW: "從這台電腦移除 Arke"
-  zh-CN: "从这台电脑卸载 Arke"
-  de: Arke von diesem PC entfernen
-  es: Quitar Arke de este equipo
-  pt-BR: Remover o Arke deste computador
-  ja: この PC から Arke を削除
-  ru: "Удалить Arke с этого компьютера"
-  fr: "Supprimer Arke de ce PC"
-  ko: "이 PC에서 Arke 제거"
-  th: "ถอด Arke ออกจากพีซีเครื่องนี้"
+  en: "Remove ArchasFileManager from this PC"
+  zh-TW: "從這台電腦移除 ArchasFileManager"
+  zh-CN: "从这台电脑卸载 ArchasFileManager"
+  de: ArchasFileManager von diesem PC entfernen
+  es: Quitar ArchasFileManager de este equipo
+  pt-BR: Remover o ArchasFileManager deste computador
+  ja: この PC から ArchasFileManager を削除
+  ru: "Удалить ArchasFileManager с этого компьютера"
+  fr: "Supprimer ArchasFileManager de ce PC"
+  ko: "이 PC에서 ArchasFileManager 제거"
+  th: "ถอด ArchasFileManager ออกจากพีซีเครื่องนี้"
 uninstall.desc:
   en: "Removes the program, its shortcuts and everything it saved"
   zh-TW: "移除程式、捷徑和它存下的所有資料"
@@ -4079,17 +4079,17 @@ uninstall.button:
   ko: "제거…"
   th: "ถอดออก…"
 uninstall.confirm_title:
-  en: "Remove Arke from this PC?"
-  zh-TW: "要從這台電腦移除 Arke 嗎？"
-  zh-CN: "要从这台电脑卸载 Arke 吗？"
-  de: Arke von diesem PC entfernen?
-  es: "¿Quitar Arke de este equipo?"
-  pt-BR: Remover o Arke deste computador?
-  ja: この PC から Arke を削除しますか?
-  ru: "Удалить Arke с этого компьютера?"
-  fr: "Supprimer Arke de ce PC ?"
+  en: "Remove ArchasFileManager from this PC?"
+  zh-TW: "要從這台電腦移除 ArchasFileManager 嗎？"
+  zh-CN: "要从这台电脑卸载 ArchasFileManager 吗？"
+  de: ArchasFileManager von diesem PC entfernen?
+  es: "¿Quitar ArchasFileManager de este equipo?"
+  pt-BR: Remover o ArchasFileManager deste computador?
+  ja: この PC から ArchasFileManager を削除しますか?
+  ru: "Удалить ArchasFileManager с этого компьютера?"
+  fr: "Supprimer ArchasFileManager de ce PC ?"
   ko: "이 PC에서 Arke를 제거하시겠습니까?"
-  th: "ถอด Arke ออกจากพีซีเครื่องนี้ไหม"
+  th: "ถอด ArchasFileManager ออกจากพีซีเครื่องนี้ไหม"
 uninstall.intro:
   en: "This removes:"
   zh-TW: "會移除："
@@ -4139,29 +4139,29 @@ uninstall.uac_note:
   ko: "검색 서비스를 제거하려면 Windows에서 관리자 승인을 요청합니다."
   th: "Windows จะขออนุมัติจากผู้ดูแลระบบเพื่อถอดบริการค้นหา"
 uninstall.closes_note:
-  en: "Arke closes now, finishes in the background and then shows what was removed."
-  zh-TW: "Arke 會先關閉，在背景完成後顯示移除了哪些項目。"
-  zh-CN: "Arke 会先关闭，在后台完成后显示删除了哪些内容。"
-  de: Arke wird jetzt geschlossen, beendet den Vorgang im Hintergrund und zeigt dann an, was entfernt wurde.
-  es: Arke se cierra ahora, termina en segundo plano y luego muestra lo que se quitó.
-  pt-BR: O Arke fecha agora, termina em segundo plano e depois mostra o que foi removido.
-  ja: Arke は今すぐ閉じ、バックグラウンドで処理を完了してから、削除した内容を表示します。
-  ru: "Arke закроется, завершит удаление в фоне и затем покажет, что было удалено."
-  fr: "Arke se ferme maintenant, termine en arrière-plan puis affiche ce qui a été supprimé."
+  en: "ArchasFileManager closes now, finishes in the background and then shows what was removed."
+  zh-TW: "ArchasFileManager 會先關閉，在背景完成後顯示移除了哪些項目。"
+  zh-CN: "ArchasFileManager 会先关闭，在后台完成后显示删除了哪些内容。"
+  de: ArchasFileManager wird jetzt geschlossen, beendet den Vorgang im Hintergrund und zeigt dann an, was entfernt wurde.
+  es: ArchasFileManager se cierra ahora, termina en segundo plano y luego muestra lo que se quitó.
+  pt-BR: O ArchasFileManager fecha agora, termina em segundo plano e depois mostra o que foi removido.
+  ja: ArchasFileManager は今すぐ閉じ、バックグラウンドで処理を完了してから、削除した内容を表示します。
+  ru: "ArchasFileManager закроется, завершит удаление в фоне и затем покажет, что было удалено."
+  fr: "ArchasFileManager se ferme maintenant, termine en arrière-plan puis affiche ce qui a été supprimé."
   ko: "Arke가 지금 닫히고 백그라운드에서 작업을 마친 다음 제거된 항목을 표시합니다."
-  th: "Arke จะปิดตอนนี้ ดำเนินการต่อให้เสร็จในเบื้องหลัง แล้วแสดงสิ่งที่ถูกลบ"
+  th: "ArchasFileManager จะปิดตอนนี้ ดำเนินการต่อให้เสร็จในเบื้องหลัง แล้วแสดงสิ่งที่ถูกลบ"
 uninstall.ok:
-  en: "Remove Arke"
-  zh-TW: "移除 Arke"
-  zh-CN: "卸载 Arke"
-  de: Arke entfernen
-  es: Quitar Arke
-  pt-BR: Remover o Arke
-  ja: Arke を削除
-  ru: "Удалить Arke"
-  fr: "Supprimer Arke"
-  ko: "Arke 제거"
-  th: "ถอด Arke ออก"
+  en: "Remove ArchasFileManager"
+  zh-TW: "移除 ArchasFileManager"
+  zh-CN: "卸载 ArchasFileManager"
+  de: ArchasFileManager entfernen
+  es: Quitar ArchasFileManager
+  pt-BR: Remover o ArchasFileManager
+  ja: ArchasFileManager を削除
+  ru: "Удалить ArchasFileManager"
+  fr: "Supprimer ArchasFileManager"
+  ko: "ArchasFileManager 제거"
+  th: "ถอด ArchasFileManager ออก"
 uninstall.start_failed:
   en: "Couldn't start the removal: %{error}"
   zh-TW: "無法開始移除：%{error}"
@@ -4175,17 +4175,17 @@ uninstall.start_failed:
   ko: "제거를 시작할 수 없습니다: %{error}"
   th: "เริ่มการถอดไม่สำเร็จ: %{error}"
 uninstall.step_quit:
-  en: "Close Arke"
-  zh-TW: "關閉 Arke"
-  zh-CN: "关闭 Arke"
-  de: Arke schließen
-  es: Cerrar Arke
-  pt-BR: Fechar o Arke
-  ja: Arke を閉じる
-  ru: "Закрытие Arke"
-  fr: "Fermer Arke"
-  ko: "Arke 닫기"
-  th: "ปิด Arke"
+  en: "Close ArchasFileManager"
+  zh-TW: "關閉 ArchasFileManager"
+  zh-CN: "关闭 ArchasFileManager"
+  de: ArchasFileManager schließen
+  es: Cerrar ArchasFileManager
+  pt-BR: Fechar o ArchasFileManager
+  ja: ArchasFileManager を閉じる
+  ru: "Закрытие ArchasFileManager"
+  fr: "Fermer ArchasFileManager"
+  ko: "ArchasFileManager 닫기"
+  th: "ปิด ArchasFileManager"
 uninstall.step_service:
   en: "The search service"
   zh-TW: "搜尋服務"
@@ -4199,17 +4199,17 @@ uninstall.step_service:
   ko: "검색 서비스"
   th: "บริการค้นหา"
 uninstall.step_takeover:
-  en: "\"Open folders in Arke\" (folders open in File Explorer again)"
-  zh-TW: "「在 Arke 開啟資料夾」（資料夾改回由檔案總管開啟）"
-  zh-CN: "“在 Arke 中打开文件夹”（文件夹改回由文件资源管理器打开）"
-  de: "„Ordner in Arke öffnen“ (Ordner öffnen sich wieder im Datei-Explorer)"
-  es: "«Abrir carpetas en Arke» (las carpetas vuelven a abrirse en el Explorador de archivos)"
-  pt-BR: "\"Abrir pastas no Arke\" (as pastas voltam a abrir no Explorador de Arquivos)"
-  ja: "「フォルダーを Arke で開く」（フォルダーは再びエクスプローラーで開きます）"
-  ru: "«Открывать папки в Arke» (папки снова будут открываться в Проводнике)"
-  fr: "« Ouvrir les dossiers dans Arke » (les dossiers s'ouvrent à nouveau dans l'Explorateur de fichiers)"
+  en: "\"Open folders in ArchasFileManager\" (folders open in File Explorer again)"
+  zh-TW: "「在 ArchasFileManager 開啟資料夾」（資料夾改回由檔案總管開啟）"
+  zh-CN: "“在 ArchasFileManager 中打开文件夹”（文件夹改回由文件资源管理器打开）"
+  de: "„Ordner in ArchasFileManager öffnen“ (Ordner öffnen sich wieder im Datei-Explorer)"
+  es: "«Abrir carpetas en ArchasFileManager» (las carpetas vuelven a abrirse en el Explorador de archivos)"
+  pt-BR: "\"Abrir pastas no ArchasFileManager\" (as pastas voltam a abrir no Explorador de Arquivos)"
+  ja: "「フォルダーを ArchasFileManager で開く」（フォルダーは再びエクスプローラーで開きます）"
+  ru: "«Открывать папки в ArchasFileManager» (папки снова будут открываться в Проводнике)"
+  fr: "« Ouvrir les dossiers dans ArchasFileManager » (les dossiers s'ouvrent à nouveau dans l'Explorateur de fichiers)"
   ko: "'Arke에서 폴더 열기'(폴더가 다시 파일 탐색기에서 열립니다)"
-  th: "\"เปิดโฟลเดอร์ใน Arke\" (โฟลเดอร์จะเปิดใน File Explorer เหมือนเดิม)"
+  th: "\"เปิดโฟลเดอร์ใน ArchasFileManager\" (โฟลเดอร์จะเปิดใน File Explorer เหมือนเดิม)"
 uninstall.step_start_menu:
   en: "The Start menu shortcut"
   zh-TW: "開始功能表的捷徑"
@@ -4223,17 +4223,17 @@ uninstall.step_start_menu:
   ko: "시작 메뉴 바로 가기"
   th: "ทางลัดในเมนูเริ่ม"
 uninstall.step_startup:
-  en: "The shortcut that starts Arke when you sign in"
-  zh-TW: "登入時啟動 Arke 的捷徑"
-  zh-CN: "登录时启动 Arke 的快捷方式"
-  de: Die Verknüpfung, die Arke bei der Anmeldung startet
-  es: El acceso directo que inicia Arke al iniciar sesión
-  pt-BR: O atalho que inicia o Arke ao entrar no Windows
-  ja: サインイン時に Arke を起動するショートカット
-  ru: "Ярлык, запускающий Arke при входе в систему"
-  fr: "Le raccourci qui lance Arke à l'ouverture de session"
+  en: "The shortcut that starts ArchasFileManager when you sign in"
+  zh-TW: "登入時啟動 ArchasFileManager 的捷徑"
+  zh-CN: "登录时启动 ArchasFileManager 的快捷方式"
+  de: Die Verknüpfung, die ArchasFileManager bei der Anmeldung startet
+  es: El acceso directo que inicia ArchasFileManager al iniciar sesión
+  pt-BR: O atalho que inicia o ArchasFileManager ao entrar no Windows
+  ja: サインイン時に ArchasFileManager を起動するショートカット
+  ru: "Ярлык, запускающий ArchasFileManager при входе в систему"
+  fr: "Le raccourci qui lance ArchasFileManager à l'ouverture de session"
   ko: "로그인할 때 Arke를 시작하는 바로 가기"
-  th: "ทางลัดที่เริ่ม Arke เมื่อคุณลงชื่อเข้าใช้"
+  th: "ทางลัดที่เริ่ม ArchasFileManager เมื่อคุณลงชื่อเข้าใช้"
 uninstall.step_passwords:
   en: "Saved SFTP and WebDAV passwords"
   zh-TW: "記住的 SFTP 與 WebDAV 密碼"
@@ -4343,41 +4343,41 @@ uninstall.step_keep_exe:
   ko: "%{manager}에서 설치했으므로 프로그램은 남겨 둡니다. %{command}(으)로 제거하세요"
   th: "โปรแกรมจะยังอยู่ เพราะ %{manager} เป็นผู้ติดตั้ง: ให้ถอดด้วย %{command}"
 uninstall.step_leave_to_setup:
-  en: "The program files, Start menu shortcut and entry in Settings › Apps go with Arke's uninstaller"
-  zh-TW: "程式檔案、開始功能表捷徑和「設定 › 應用程式」裡的項目，由 Arke 的解除安裝程式移除"
-  zh-CN: "程序文件、开始菜单快捷方式和“设置 › 应用”中的条目，由 Arke 的卸载程序移除"
-  de: Die Programmdateien, die Startmenü-Verknüpfung und der Eintrag unter Einstellungen › Apps werden vom Deinstallationsprogramm von Arke entfernt
-  es: Los archivos del programa, el acceso directo del menú Inicio y la entrada en Configuración › Aplicaciones se quitan con el desinstalador de Arke
-  pt-BR: Os arquivos do programa, o atalho do menu Iniciar e a entrada em Configurações › Aplicativos saem com o desinstalador do Arke
-  ja: プログラム ファイル、スタート メニューのショートカット、[設定] › [アプリ] の項目は、Arke のアンインストーラーで削除されます
-  ru: "Файлы программы, ярлык в меню «Пуск» и запись в Параметры › Приложения удаляются деинсталлятором Arke"
-  fr: "Les fichiers du programme, le raccourci du menu Démarrer et l'entrée dans Paramètres › Applications sont supprimés avec le désinstallateur d'Arke"
-  ko: "프로그램 파일, 시작 메뉴 바로 가기, 설정 › 앱의 항목은 Arke 제거 프로그램에서 제거됩니다"
-  th: "ไฟล์โปรแกรม ทางลัดในเมนูเริ่ม และรายการในการตั้งค่า › แอป จะถูกลบไปพร้อมกับตัวถอนการติดตั้งของ Arke"
+  en: "The program files, Start menu shortcut and entry in Settings › Apps go with ArchasFileManager's uninstaller"
+  zh-TW: "程式檔案、開始功能表捷徑和「設定 › 應用程式」裡的項目，由 ArchasFileManager 的解除安裝程式移除"
+  zh-CN: "程序文件、开始菜单快捷方式和“设置 › 应用”中的条目，由 ArchasFileManager 的卸载程序移除"
+  de: Die Programmdateien, die Startmenü-Verknüpfung und der Eintrag unter Einstellungen › Apps werden vom Deinstallationsprogramm von ArchasFileManager entfernt
+  es: Los archivos del programa, el acceso directo del menú Inicio y la entrada en Configuración › Aplicaciones se quitan con el desinstalador de ArchasFileManager
+  pt-BR: Os arquivos do programa, o atalho do menu Iniciar e a entrada em Configurações › Aplicativos saem com o desinstalador do ArchasFileManager
+  ja: プログラム ファイル、スタート メニューのショートカット、[設定] › [アプリ] の項目は、ArchasFileManager のアンインストーラーで削除されます
+  ru: "Файлы программы, ярлык в меню «Пуск» и запись в Параметры › Приложения удаляются деинсталлятором ArchasFileManager"
+  fr: "Les fichiers du programme, le raccourci du menu Démarrer et l'entrée dans Paramètres › Applications sont supprimés avec le désinstallateur d'ArchasFileManager"
+  ko: "프로그램 파일, 시작 메뉴 바로 가기, 설정 › 앱의 항목은 ArchasFileManager 제거 프로그램에서 제거됩니다"
+  th: "ไฟล์โปรแกรม ทางลัดในเมนูเริ่ม และรายการในการตั้งค่า › แอป จะถูกลบไปพร้อมกับตัวถอนการติดตั้งของ ArchasFileManager"
 uninstall.step_keep_shared:
-  en: "Another Arke stays at %{path}, so the search service, settings, saved passwords and index are kept for it"
-  zh-TW: "另一份 Arke 還在（%{path}），所以搜尋服務、設定、儲存的密碼和索引都留給它"
-  zh-CN: "另一份 Arke 还在（%{path}），所以搜索服务、设置、保存的密码和索引都留给它"
-  de: Ein anderes Arke bleibt unter %{path}, daher werden Suchdienst, Einstellungen, gespeicherte Kennwörter und Index dafür beibehalten
-  es: Otro Arke permanece en %{path}, por lo que se conservan para él el servicio de búsqueda, la configuración, las contraseñas guardadas y el índice
-  pt-BR: Outro Arke permanece em %{path}, então o serviço de pesquisa, as configurações, as senhas salvas e o índice são mantidos para ele
-  ja: 別の Arke が %{path} に残っているため、検索サービス、設定、保存したパスワード、インデックスはそちら用に残します
-  ru: "Другая копия Arke остается в %{path}, поэтому служба поиска, параметры, сохраненные пароли и индекс сохраняются для нее"
-  fr: "Un autre Arke reste dans %{path} ; le service de recherche, les paramètres, les mots de passe enregistrés et l'index sont donc conservés pour lui"
+  en: "Another ArchasFileManager stays at %{path}, so the search service, settings, saved passwords and index are kept for it"
+  zh-TW: "另一份 ArchasFileManager 還在（%{path}），所以搜尋服務、設定、儲存的密碼和索引都留給它"
+  zh-CN: "另一份 ArchasFileManager 还在（%{path}），所以搜索服务、设置、保存的密码和索引都留给它"
+  de: Ein anderes ArchasFileManager bleibt unter %{path}, daher werden Suchdienst, Einstellungen, gespeicherte Kennwörter und Index dafür beibehalten
+  es: Otro ArchasFileManager permanece en %{path}, por lo que se conservan para él el servicio de búsqueda, la configuración, las contraseñas guardadas y el índice
+  pt-BR: Outro ArchasFileManager permanece em %{path}, então o serviço de pesquisa, as configurações, as senhas salvas e o índice são mantidos para ele
+  ja: 別の ArchasFileManager が %{path} に残っているため、検索サービス、設定、保存したパスワード、インデックスはそちら用に残します
+  ru: "Другая копия ArchasFileManager остается в %{path}, поэтому служба поиска, параметры, сохраненные пароли и индекс сохраняются для нее"
+  fr: "Un autre ArchasFileManager reste dans %{path} ; le service de recherche, les paramètres, les mots de passe enregistrés et l'index sont donc conservés pour lui"
   ko: "다른 Arke가 %{path}에 남아 있으므로 검색 서비스, 설정, 저장된 암호, 인덱스는 그쪽을 위해 남겨 둡니다"
-  th: "มี Arke อีกชุดอยู่ที่ %{path} จึงเก็บบริการค้นหา การตั้งค่า รหัสผ่านที่บันทึกไว้ และดัชนีไว้ให้ชุดนั้น"
+  th: "มี ArchasFileManager อีกชุดอยู่ที่ %{path} จึงเก็บบริการค้นหา การตั้งค่า รหัสผ่านที่บันทึกไว้ และดัชนีไว้ให้ชุดนั้น"
 uninstall.other_running:
-  en: "the Arke running now is another copy (%{path}), left open"
-  zh-TW: "正在執行的是另一份 Arke（%{path}），保持開著"
-  zh-CN: "正在运行的是另一份 Arke（%{path}），保持打开"
-  de: Das jetzt laufende Arke ist eine andere Kopie (%{path}) und bleibt geöffnet
-  es: el Arke en ejecución es otra copia (%{path}), se deja abierto
-  pt-BR: o Arke em execução agora é outra cópia (%{path}), deixada aberta
-  ja: 現在実行中の Arke は別のコピー (%{path}) のため、開いたままにします
-  ru: "сейчас запущена другая копия Arke (%{path}), она оставлена открытой"
-  fr: "l'Arke en cours d'exécution est une autre copie (%{path}), laissée ouverte"
+  en: "the ArchasFileManager running now is another copy (%{path}), left open"
+  zh-TW: "正在執行的是另一份 ArchasFileManager（%{path}），保持開著"
+  zh-CN: "正在运行的是另一份 ArchasFileManager（%{path}），保持打开"
+  de: Das jetzt laufende ArchasFileManager ist eine andere Kopie (%{path}) und bleibt geöffnet
+  es: el ArchasFileManager en ejecución es otra copia (%{path}), se deja abierto
+  pt-BR: o ArchasFileManager em execução agora é outra cópia (%{path}), deixada aberta
+  ja: 現在実行中の ArchasFileManager は別のコピー (%{path}) のため、開いたままにします
+  ru: "сейчас запущена другая копия ArchasFileManager (%{path}), она оставлена открытой"
+  fr: "l'ArchasFileManager en cours d'exécution est une autre copie (%{path}), laissée ouverte"
   ko: "현재 실행 중인 Arke는 다른 복사본(%{path})이므로 열어 둡니다"
-  th: "Arke ที่กำลังทำงานอยู่ตอนนี้เป็นอีกสำเนาหนึ่ง (%{path}) จึงปล่อยให้เปิดอยู่"
+  th: "ArchasFileManager ที่กำลังทำงานอยู่ตอนนี้เป็นอีกสำเนาหนึ่ง (%{path}) จึงปล่อยให้เปิดอยู่"
 uninstall.none:
   en: "nothing to remove"
   zh-TW: "沒有需要移除的"
@@ -4415,29 +4415,29 @@ uninstall.passwords_removed_other:
   ko: "%{count}개 제거됨"
   th: "ลบแล้ว %{count} รายการ"
 uninstall.exe_later:
-  en: "deleted as soon as Arke has closed"
-  zh-TW: "Arke 關閉後就會刪除"
-  zh-CN: "Arke 关闭后即删除"
-  de: wird gelöscht, sobald Arke geschlossen ist
-  es: se elimina en cuanto Arke se cierre
-  pt-BR: excluído assim que o Arke fechar
-  ja: Arke を閉じた後すぐに削除されます
-  ru: "будет удалено сразу после закрытия Arke"
-  fr: "supprimé dès qu'Arke sera fermé"
+  en: "deleted as soon as ArchasFileManager has closed"
+  zh-TW: "ArchasFileManager 關閉後就會刪除"
+  zh-CN: "ArchasFileManager 关闭后即删除"
+  de: wird gelöscht, sobald ArchasFileManager geschlossen ist
+  es: se elimina en cuanto ArchasFileManager se cierre
+  pt-BR: excluído assim que o ArchasFileManager fechar
+  ja: ArchasFileManager を閉じた後すぐに削除されます
+  ru: "будет удалено сразу после закрытия ArchasFileManager"
+  fr: "supprimé dès qu'ArchasFileManager sera fermé"
   ko: "Arke를 닫는 즉시 삭제됩니다"
-  th: "จะลบทันทีที่ Arke ปิด"
+  th: "จะลบทันทีที่ ArchasFileManager ปิด"
 uninstall.still_running:
-  en: "Arke is still running; close it and try again"
-  zh-TW: "Arke 還在執行，請關閉後再試一次"
-  zh-CN: "Arke 仍在运行，请关闭后再试一次"
-  de: Arke läuft noch; schließen Sie es und versuchen Sie es erneut
-  es: Arke sigue en ejecución; ciérrelo y vuelva a intentarlo
-  pt-BR: O Arke ainda está em execução; feche-o e tente novamente
-  ja: Arke がまだ実行中です。閉じてからもう一度お試しください
-  ru: "Arke еще работает; закройте его и повторите попытку"
-  fr: "Arke est toujours en cours d'exécution ; fermez-le et réessayez"
+  en: "ArchasFileManager is still running; close it and try again"
+  zh-TW: "ArchasFileManager 還在執行，請關閉後再試一次"
+  zh-CN: "ArchasFileManager 仍在运行，请关闭后再试一次"
+  de: ArchasFileManager läuft noch; schließen Sie es und versuchen Sie es erneut
+  es: ArchasFileManager sigue en ejecución; ciérrelo y vuelva a intentarlo
+  pt-BR: O ArchasFileManager ainda está em execução; feche-o e tente novamente
+  ja: ArchasFileManager がまだ実行中です。閉じてからもう一度お試しください
+  ru: "ArchasFileManager еще работает; закройте его и повторите попытку"
+  fr: "ArchasFileManager est toujours en cours d'exécution ; fermez-le et réessayez"
   ko: "Arke가 아직 실행 중입니다. 닫은 다음 다시 시도하세요"
-  th: "Arke ยังทำงานอยู่ ปิดแล้วลองอีกครั้ง"
+  th: "ArchasFileManager ยังทำงานอยู่ ปิดแล้วลองอีกครั้ง"
 uninstall.exit_code:
   en: "not removed (exit code %{code})"
   zh-TW: "沒有移除（結束代碼 %{code}）"
@@ -4463,41 +4463,41 @@ uninstall.settings_unreadable:
   ko: "설정 파일을 읽을 수 없어 설정을 그대로 두었습니다"
   th: "อ่านไฟล์การตั้งค่าไม่ได้ จึงปล่อยการตั้งค่าไว้ตามเดิม"
 uninstall.refused:
-  en: "not deleted, %{path} is not Arke's own folder"
-  zh-TW: "沒有刪除，%{path} 不是 Arke 自己的資料夾"
-  zh-CN: "未删除，%{path} 不是 Arke 自己的文件夹"
-  de: nicht gelöscht, %{path} ist nicht der eigene Ordner von Arke
-  es: no se eliminó, %{path} no es la carpeta propia de Arke
-  pt-BR: não excluído, %{path} não é a pasta própria do Arke
-  ja: "%{path} は Arke 自身のフォルダーではないため、削除しませんでした"
-  ru: "не удалено, %{path} — не собственная папка Arke"
-  fr: "non supprimé, %{path} n'est pas le dossier d'Arke"
-  ko: "%{path}은(는) Arke 자체의 폴더가 아니므로 삭제하지 않았습니다"
-  th: "ไม่ได้ลบ เพราะ %{path} ไม่ใช่โฟลเดอร์ของ Arke"
+  en: "not deleted, %{path} is not ArchasFileManager's own folder"
+  zh-TW: "沒有刪除，%{path} 不是 ArchasFileManager 自己的資料夾"
+  zh-CN: "未删除，%{path} 不是 ArchasFileManager 自己的文件夹"
+  de: nicht gelöscht, %{path} ist nicht der eigene Ordner von ArchasFileManager
+  es: no se eliminó, %{path} no es la carpeta propia de ArchasFileManager
+  pt-BR: não excluído, %{path} não é a pasta própria do ArchasFileManager
+  ja: "%{path} は ArchasFileManager 自身のフォルダーではないため、削除しませんでした"
+  ru: "не удалено, %{path} — не собственная папка ArchasFileManager"
+  fr: "non supprimé, %{path} n'est pas le dossier d'ArchasFileManager"
+  ko: "%{path}은(는) ArchasFileManager 자체의 폴더가 아니므로 삭제하지 않았습니다"
+  th: "ไม่ได้ลบ เพราะ %{path} ไม่ใช่โฟลเดอร์ของ ArchasFileManager"
 uninstall.summary_ok:
-  en: "Arke was removed from this PC."
-  zh-TW: "已從這台電腦移除 Arke。"
-  zh-CN: "已从这台电脑卸载 Arke。"
-  de: Arke wurde von diesem PC entfernt.
-  es: Arke se quitó de este equipo.
-  pt-BR: O Arke foi removido deste computador.
-  ja: この PC から Arke を削除しました。
-  ru: "Arke удален с этого компьютера."
-  fr: "Arke a été supprimé de ce PC."
+  en: "ArchasFileManager was removed from this PC."
+  zh-TW: "已從這台電腦移除 ArchasFileManager。"
+  zh-CN: "已从这台电脑卸载 ArchasFileManager。"
+  de: ArchasFileManager wurde von diesem PC entfernt.
+  es: ArchasFileManager se quitó de este equipo.
+  pt-BR: O ArchasFileManager foi removido deste computador.
+  ja: この PC から ArchasFileManager を削除しました。
+  ru: "ArchasFileManager удален с этого компьютера."
+  fr: "ArchasFileManager a été supprimé de ce PC."
   ko: "이 PC에서 Arke를 제거했습니다."
-  th: "ถอด Arke ออกจากพีซีเครื่องนี้แล้ว"
+  th: "ถอด ArchasFileManager ออกจากพีซีเครื่องนี้แล้ว"
 uninstall.summary_failed:
-  en: "Arke was removed, but some steps didn't go through:"
-  zh-TW: "Arke 已移除，但有些步驟沒有完成："
-  zh-CN: "Arke 已卸载，但有些步骤没有完成："
-  de: "Arke wurde entfernt, aber einige Schritte sind fehlgeschlagen:"
-  es: "Arke se quitó, pero algunos pasos no se completaron:"
-  pt-BR: "O Arke foi removido, mas algumas etapas não foram concluídas:"
-  ja: "Arke を削除しましたが、完了しなかった手順があります:"
-  ru: "Arke удален, но некоторые шаги не выполнены:"
-  fr: "Arke a été supprimé, mais certaines étapes n'ont pas abouti :"
+  en: "ArchasFileManager was removed, but some steps didn't go through:"
+  zh-TW: "ArchasFileManager 已移除，但有些步驟沒有完成："
+  zh-CN: "ArchasFileManager 已卸载，但有些步骤没有完成："
+  de: "ArchasFileManager wurde entfernt, aber einige Schritte sind fehlgeschlagen:"
+  es: "ArchasFileManager se quitó, pero algunos pasos no se completaron:"
+  pt-BR: "O ArchasFileManager foi removido, mas algumas etapas não foram concluídas:"
+  ja: "ArchasFileManager を削除しましたが、完了しなかった手順があります:"
+  ru: "ArchasFileManager удален, но некоторые шаги не выполнены:"
+  fr: "ArchasFileManager a été supprimé, mais certaines étapes n'ont pas abouti :"
   ko: "Arke를 제거했지만 일부 단계는 완료되지 않았습니다:"
-  th: "ถอด Arke ออกแล้ว แต่บางขั้นตอนไม่สำเร็จ:"
+  th: "ถอด ArchasFileManager ออกแล้ว แต่บางขั้นตอนไม่สำเร็จ:"
 # ─── Report a problem: privacy
 report.mask_names:
   en: "Hide file and folder names"
@@ -4956,7 +4956,7 @@ settings.group_windows_shell:
   fr: "Windows"
   ko: "Windows"
   th: "Windows"
-# The same group on Linux: opening folders in Arke and its entry in the application menu.
+# The same group on Linux: opening folders in ArchasFileManager and its entry in the application menu.
 settings.group_desktop_linux:
   en: "Desktop"
   zh-TW: "桌面環境"
@@ -5114,17 +5114,17 @@ settings.reset_all_title_other:
   ko: "설정 %{count}개를 기본값으로 되돌리시겠습니까?"
   th: "รีเซ็ต %{count} การตั้งค่าเป็นค่าเริ่มต้นไหม"
 settings.reset_all_message:
-  en: "Appearance, browsing, tabs and the other settings go back to their defaults. Your favorites, context menu, keyboard shortcuts, the folders left out of search and how Arke works with Windows (opening folders, Win+E, the Start menu, starting at sign-in, running in the background) stay as they are."
+  en: "Appearance, browsing, tabs and the other settings go back to their defaults. Your favorites, context menu, keyboard shortcuts, the folders left out of search and how ArchasFileManager works with Windows (opening folders, Win+E, the Start menu, starting at sign-in, running in the background) stay as they are."
   zh-TW: "外觀、瀏覽、分頁等設定會回到預設。最愛、右鍵選單、快速鍵、搜尋排除的資料夾，以及與 Windows 的整合（開啟資料夾、Win+E、開始功能表、登入時啟動、背景執行）不會變。"
   zh-CN: "外观、浏览、标签页等设置会恢复默认。收藏夹、右键菜单、快捷键、搜索排除的文件夹，以及与 Windows 的集成（打开文件夹、Win+E、开始菜单、登录时启动、后台运行）不会变。"
   de: "Darstellung, Durchsuchen, Registerkarten und die übrigen Einstellungen werden zurückgesetzt. Favoriten, Kontextmenü, Tastenkombinationen, die von der Suche ausgeschlossenen Ordner und die Einbindung in Windows (Ordner öffnen, Win+E, Startmenü, Start bei der Anmeldung, Ausführung im Hintergrund) bleiben, wie sie sind."
   es: "La apariencia, la exploración, las pestañas y los demás ajustes vuelven a sus valores predeterminados. Sus favoritos, el menú contextual, los métodos abreviados, las carpetas excluidas de la búsqueda y la integración con Windows (abrir carpetas, Win+E, el menú Inicio, iniciar al iniciar sesión, ejecutarse en segundo plano) no cambian."
   pt-BR: "Aparência, navegação, guias e as demais configurações voltam ao padrão. Seus favoritos, o menu de contexto, os atalhos de teclado, as pastas excluídas da pesquisa e a integração com o Windows (abrir pastas, Win+E, menu Iniciar, iniciar ao entrar, executar em segundo plano) continuam como estão."
   ja: "外観、閲覧、タブなどの設定が既定に戻ります。お気に入り、コンテキスト メニュー、キーボード ショートカット、検索から除外したフォルダー、Windows との統合（フォルダーを開く、Win+E、スタート メニュー、サインイン時に起動、バックグラウンドで実行）は変わりません。"
-  ru: "Оформление, просмотр, вкладки и остальные параметры вернутся к значениям по умолчанию. Избранное, контекстное меню, сочетания клавиш, папки, исключенные из поиска, и способ работы Arke с Windows (открытие папок, Win+E, меню «Пуск», запуск при входе, работа в фоне) останутся как есть."
-  fr: "L'apparence, la navigation, les onglets et les autres paramètres reviennent à leurs valeurs par défaut. Vos favoris, le menu contextuel, les raccourcis clavier, les dossiers exclus de la recherche et la façon dont Arke fonctionne avec Windows (ouverture des dossiers, Win+E, menu Démarrer, démarrage à l'ouverture de session, exécution en arrière-plan) restent tels quels."
+  ru: "Оформление, просмотр, вкладки и остальные параметры вернутся к значениям по умолчанию. Избранное, контекстное меню, сочетания клавиш, папки, исключенные из поиска, и способ работы ArchasFileManager с Windows (открытие папок, Win+E, меню «Пуск», запуск при входе, работа в фоне) останутся как есть."
+  fr: "L'apparence, la navigation, les onglets et les autres paramètres reviennent à leurs valeurs par défaut. Vos favoris, le menu contextuel, les raccourcis clavier, les dossiers exclus de la recherche et la façon dont ArchasFileManager fonctionne avec Windows (ouverture des dossiers, Win+E, menu Démarrer, démarrage à l'ouverture de session, exécution en arrière-plan) restent tels quels."
   ko: "모양, 탐색, 탭 등의 설정이 기본값으로 돌아갑니다. 즐겨찾기, 바로 가기 메뉴, 키보드 바로 가기, 검색에서 제외한 폴더, Windows와의 연동 방식(폴더 열기, Win+E, 시작 메뉴, 로그인할 때 시작, 백그라운드 실행)은 그대로 유지됩니다."
-  th: "รูปลักษณ์ การเรียกดู แท็บ และการตั้งค่าอื่น ๆ จะกลับเป็นค่าเริ่มต้น รายการโปรด เมนูบริบท แป้นพิมพ์ลัด โฟลเดอร์ที่ยกเว้นจากการค้นหา และวิธีที่ Arke ทำงานร่วมกับ Windows (การเปิดโฟลเดอร์ Win+E เมนูเริ่ม การเริ่มทำงานเมื่อลงชื่อเข้าใช้ การทำงานเบื้องหลัง) จะคงไว้ตามเดิม"
+  th: "รูปลักษณ์ การเรียกดู แท็บ และการตั้งค่าอื่น ๆ จะกลับเป็นค่าเริ่มต้น รายการโปรด เมนูบริบท แป้นพิมพ์ลัด โฟลเดอร์ที่ยกเว้นจากการค้นหา และวิธีที่ ArchasFileManager ทำงานร่วมกับ Windows (การเปิดโฟลเดอร์ Win+E เมนูเริ่ม การเริ่มทำงานเมื่อลงชื่อเข้าใช้ การทำงานเบื้องหลัง) จะคงไว้ตามเดิม"
 settings.reset_page_one:
   en: "Reset this page (1 changed)"
   zh-TW: "重設這頁（%{count} 項已變更）"
