@@ -226,12 +226,12 @@ fn the_recommended_values_leave_windows_alone(cx: &mut TestAppContext) {
         .expect("the folder handling choices are read");
     assert_eq!(
         takeover.toggled(),
-        Some("True"),
-        "File Explorer keeps folders"
+        Some("False"),
+        "ArchasFileManager takes folders by default"
     );
     click(cx, "welcome-start");
     let s = settings(cx);
-    assert!(!s.open_folders_in_arke && !s.win_e_opens_arke);
+    assert!(s.open_folders_in_arke && !s.win_e_opens_arke);
     assert!(!s.start_menu && s.autostart);
     assert_eq!(
         s.favorites,
@@ -372,7 +372,7 @@ fn folder_handling_waits_for_get_started(cx: &mut TestAppContext) {
     click(cx, "welcome-autostart");
     click(cx, "welcome-start-menu");
     assert_eq!(chosen(cx), before, "nothing until Get started");
-    assert!(!before.open_folders_in_arke && !before.win_e_opens_arke);
+    assert!(before.open_folders_in_arke && !before.win_e_opens_arke);
     assert!(
         cx.debug_bounds("welcome-will").is_some(),
         "what it will change is listed"

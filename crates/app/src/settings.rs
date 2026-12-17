@@ -1374,7 +1374,7 @@ impl Default for Settings {
             default_icon_size: IconSize::default(),
             remember_folder_views: true,
             keep_running: true,
-            open_folders_in_arke: false,
+            open_folders_in_arke: true,
             win_e_opens_arke: false,
             single_window: true,
             nav_scope: NavScope::AcrossTabs,
@@ -3613,8 +3613,8 @@ mod tests {
             "new switches default to on"
         );
         assert!(
-            !old.open_folders_in_arke,
-            "taking over Explorer is opt-in, never on by default"
+            old.open_folders_in_arke,
+            "opening folders in ArchasFileManager defaults to on"
         );
         // `--restore-explorer` flips only that switch in the file.
         std::fs::write(

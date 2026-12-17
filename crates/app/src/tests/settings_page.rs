@@ -479,12 +479,6 @@ fn admin_programs_line_offers_a_fix_while_the_setting_is_on(cx: &mut TestAppCont
     cx.run_until_parked();
     settings_category(cx, &t!("settings.page_integration"));
     cx.run_until_parked();
-    assert!(!settings(cx).open_folders_in_arke, "off by default");
-    assert!(
-        cx.debug_bounds("takeover-admin-fix").is_none(),
-        "setting off"
-    );
-
     let turn = |cx: &mut VisualTestContext, on: bool| {
         cx.update(|_, cx| {
             SettingsStore::global(cx)
@@ -492,6 +486,12 @@ fn admin_programs_line_offers_a_fix_while_the_setting_is_on(cx: &mut TestAppCont
         });
         cx.run_until_parked();
     };
+    assert!(settings(cx).open_folders_in_arke, "on by default");
+    turn(cx, false);
+    assert!(
+        cx.debug_bounds("takeover-admin-fix").is_none(),
+        "setting off"
+    );
     turn(cx, true);
     let fix = cx
         .debug_bounds("takeover-admin-fix")
@@ -540,6 +540,12 @@ fn icon_note_shown(cx: &mut TestAppContext, forced: bool) -> (bool, bool) {
     cx.dispatch_action(crate::workspace::OpenSettings);
     cx.run_until_parked();
     settings_category(cx, &t!("settings.page_integration"));
+    cx.run_until_parked();
+    cx.update(|_, cx| {
+        SettingsStore::global(cx).update(cx, |s, cx| {
+            s.update(|st| st.open_folders_in_arke = false, cx);
+        });
+    });
     cx.run_until_parked();
     let off = cx.debug_bounds("takeover-icon-note").is_some();
     cx.update(|_, cx| {
