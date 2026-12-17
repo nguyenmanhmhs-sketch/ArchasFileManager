@@ -207,7 +207,7 @@ fn the_background_menu_sorts_the_list(cx: &mut TestAppContext) {
     assert_eq!(
         submenu_checks(&view, cx),
         [
-            t!("col.name").into_owned(),
+            t!("col.modified").into_owned(),
             t!("settings.ascending").into_owned(),
             t!("settings.folders_first").into_owned()
         ]
@@ -280,7 +280,7 @@ fn the_sort_flyout_groups_by_another_column(cx: &mut TestAppContext) {
     assert!(grouping.on && grouping.by == Some(SortColumn::Type));
     assert_eq!(
         view.update(cx, |v, _| (v.sort.column, v.sort.ascending)),
-        (SortColumn::Name, true),
+        (SortColumn::Modified, true),
         "the sort stays"
     );
     let headers = view.update(cx, |v, _| {

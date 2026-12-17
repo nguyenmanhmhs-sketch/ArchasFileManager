@@ -1367,7 +1367,7 @@ impl Default for Settings {
             show_extensions: true,
             show_thumbnails: true,
             network_thumbnails: false,
-            sort_by: SortBy::default(),
+            sort_by: SortBy::Modified,
             sort_descending: false,
             folders: FolderOrder::default(),
             default_view: ViewMode::default(),

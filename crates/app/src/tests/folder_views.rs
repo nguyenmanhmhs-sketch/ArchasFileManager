@@ -71,7 +71,7 @@ fn view_and_sort_are_remembered_per_folder(cx: &mut TestAppContext) {
 
     go(&view, cx, r"C:\b");
     assert_eq!(view_mode(&view, cx), ViewMode::Details, "B has no view yet");
-    assert_eq!(sort_of(&view, cx), (SortColumn::Name, true));
+    assert_eq!(sort_of(&view, cx), (SortColumn::Modified, true));
     assert_eq!(remembered(cx, r"C:\b"), None, "leaving A records nothing");
 
     cx.simulate_keystrokes("alt-left");
@@ -191,7 +191,7 @@ fn defaults_reach_folders_without_a_remembered_view(cx: &mut TestAppContext) {
     // Not a columns move (C:\a is neither parent, child nor sibling of C:\deep\b): A's own view
     go(&view, cx, r"C:\a");
     assert_eq!(view_mode(&view, cx), ViewMode::Icons);
-    assert_eq!(sort_of(&view, cx), (SortColumn::Name, true));
+    assert_eq!(sort_of(&view, cx), (SortColumn::Modified, true));
     change_settings(cx, |s| {
         s.default_view = ViewMode::Details;
         s.sort_by = crate::settings::SortBy::Size;
@@ -254,7 +254,7 @@ fn reset_forgets_every_folder(cx: &mut TestAppContext) {
     cx.run_until_parked();
     assert_eq!(remembered_count(cx), 0);
     assert_eq!(view_mode(&view, cx), ViewMode::Details);
-    assert_eq!(sort_of(&view, cx), (SortColumn::Name, true));
+    assert_eq!(sort_of(&view, cx), (SortColumn::Modified, true));
 
     go(&view, cx, r"C:\b");
     go(&view, cx, r"C:\a");
@@ -383,7 +383,7 @@ fn picks_while_opening_and_failed_opens(cx: &mut TestAppContext) {
     cx.run_until_parked();
     assert_eq!(
         sort_of(&view, cx),
-        (SortColumn::Name, true),
+        (SortColumn::Modified, true),
         "B's defaults show at once"
     );
     cx.simulate_keystrokes("ctrl-shift-2");
@@ -495,11 +495,11 @@ fn downloads_opens_by_date_modified_newest_first(cx: &mut TestAppContext) {
     go(&view, cx, r"C:\Other\Downloads");
     assert_eq!(
         sort_of(&view, cx),
-        (SortColumn::Name, true),
+        (SortColumn::Modified, true),
         "not the known folder"
     );
     go(&view, cx, r"C:\a");
-    assert_eq!(sort_of(&view, cx), (SortColumn::Name, true));
+    assert_eq!(sort_of(&view, cx), (SortColumn::Modified, true));
 }
 
 /// A view picked in Downloads is remembered and wins over its default.
@@ -581,7 +581,7 @@ fn folders_inside_take_the_view_of_the_folder_above(cx: &mut TestAppContext) {
 
     go(&view, cx, r"C:\elsewhere");
     assert_eq!(view_mode(&view, cx), ViewMode::Details);
-    assert_eq!(sort_of(&view, cx), (SortColumn::Name, true));
+    assert_eq!(sort_of(&view, cx), (SortColumn::Modified, true));
     assert!(!grouped(&view, cx), "the setting's default elsewhere");
 }
 
@@ -682,7 +682,10 @@ fn every_group_collapses_and_expands_at_once(cx: &mut TestAppContext) {
     );
     let (view, cx) = setup(cx, fs, Arc::default(), r"C:\c");
     wait_until(cx, &view, "load", loaded(r"C:\c"));
-    change_settings(cx, |s| s.group_rows = true);
+    change_settings(cx, |s| {
+        s.sort_by = crate::settings::SortBy::Name;
+        s.group_rows = true;
+    });
     wait_until(cx, &view, "grouped", |v| v.groups().is_some());
     let collapsed = |view: &Entity<Explorer>, cx: &mut VisualTestContext| {
         view.update(cx, |v, _| {
