@@ -18,7 +18,7 @@ pub use super::APP_ID;
 pub const ICON_SIZES: [u32; 3] = [48, 128, 256];
 
 /// Arke's name in the application menu, the same in every language.
-const NAME: &str = "Arke";
+const NAME: &str = "ArchasFileManager";
 
 /// The words of the entry in one language. The app hands them in from its locale files, one
 /// `Words` per language, the one without a `locale` first.
@@ -442,7 +442,7 @@ mod tests {
     fn the_menu_entry_has_what_the_spec_asks() {
         let text = menu_entry(Path::new("/opt/Arke App/arke"), &words()).unwrap();
         assert!(text.starts_with("[Desktop Entry]\nType=Application\n"));
-        assert!(text.contains("\nName=Arke\n"));
+        assert!(text.contains("\nName=ArchasFileManager\n"));
         assert!(text.contains("\nGenericName=File Manager\nGenericName[de]=Dateimanager\n"));
         assert!(text.contains("\nComment=Browse files\nComment[de]=Dateien\\\\Ordner\n"));
         assert!(text.contains("\nExec=\"/opt/Arke App/arke\" %U\n"));
@@ -465,7 +465,7 @@ mod tests {
     #[test]
     fn the_autostart_entry_starts_in_the_background() {
         let text = autostart_entry(Path::new("/usr/bin/arke"), &words()).unwrap();
-        assert!(text.contains("\nName=Arke\nComment=Browse files\nComment[de]="));
+        assert!(text.contains("\nName=ArchasFileManager\nComment=Browse files\nComment[de]="));
         assert!(text.contains("\nExec=/usr/bin/arke --background\n"));
         assert!(text.contains("\nX-GNOME-Autostart-enabled=true\n"));
         assert!(text.contains("\nTerminal=false\n"));

@@ -6,15 +6,15 @@
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>AGPL-3.0-only</project_license>
 
-  <name>Arke</name>
+  <name>ArchasFileManager</name>
   <summary>A file manager that never freezes</summary>
-  <developer id="io.github.koimsurai">
-    <name>Koimsurai</name>
+  <developer id="io.github.nguyenmanhmhs-sketch">
+    <name>ArchasFileManager</name>
   </developer>
 
   <description>
     <p>
-      Arke is a GPU-rendered file manager written in Rust. Listing, sorting, thumbnails, search
+      ArchasFileManager is a GPU-rendered file manager written in Rust. Listing, sorting, thumbnails, search
       and file operations all run off the window's thread, so an offline network share or a
       folder with 100,000 files never stops you from scrolling, typing or switching tabs.
     </p>
@@ -32,9 +32,9 @@
     <binary>arke</binary>
   </provides>
 
-  <url type="homepage">https://github.com/Koimsurai/Arke</url>
-  <url type="bugtracker">https://github.com/Koimsurai/Arke/issues</url>
-  <url type="vcs-browser">https://github.com/Koimsurai/Arke</url>
+  <url type="homepage">https://github.com/nguyenmanhmhs-sketch/ArchasFileManager</url>
+  <url type="bugtracker">https://github.com/nguyenmanhmhs-sketch/ArchasFileManager/issues</url>
+  <url type="vcs-browser">https://github.com/nguyenmanhmhs-sketch/ArchasFileManager</url>
 
   <categories>
     <category>System</category>
