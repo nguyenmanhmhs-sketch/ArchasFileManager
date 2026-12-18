@@ -2,7 +2,6 @@
 //! file managers' actions), the desktop's clipboard, and Arke's own file operations. What isn't
 //! ported keeps the trait's defaults.
 
-use std::collections::HashMap;
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -166,6 +165,39 @@ fn drive_places(all: &[Mount], home: &Path) -> Vec<Place> {
 fn default_entry(path: &Path) -> Option<DesktopEntry> {
     let db = MimeDb::system();
     apps::default_for(db, &db.type_of(path))
+}
+
+fn is_shared_library_name(path: &Path) -> bool {
+    path.extension()
+        .is_some_and(|ext| ext.eq_ignore_ascii_case("so"))
+        || path
+            .file_name()
+            .and_then(|n| n.to_str())
+            .is_some_and(|n| n.contains(".so."))
+}
+
+/// Whether `path` is a user-executable ELF binary or shebang script that should be launched directly.
+fn is_runnable_executable(path: &Path, has_app: bool) -> bool {
+    use std::io::Read as _;
+    use std::os::unix::fs::PermissionsExt as _;
+
+    let Ok(meta) = std::fs::metadata(path) else {
+        return false;
+    };
+    if !meta.is_file() || (meta.permissions().mode() & 0o111) == 0 {
+        return false;
+    }
+    let Ok(mut file) = std::fs::File::open(path) else {
+        return false;
+    };
+    let mut header = [0u8; 4];
+    let Ok(n) = file.read(&mut header) else {
+        return false;
+    };
+    if n >= 4 && header == *b"\x7fELF" && !is_shared_library_name(path) {
+        return true;
+    }
+    !has_app && n >= 2 && header.starts_with(b"#!")
 }
 
 fn no_app() -> ShellError {
@@ -504,7 +536,18 @@ impl Shell for SystemShell {
         // How long each step took, for the log line below, as on Windows: an open slow in one
         // folder only (#1059) shows whether it waited for the type and its program or the start.
         let started = std::time::Instant::now();
-        let entry = default_entry(path).ok_or_else(no_app)?;
+        let entry = default_entry(path);
+        if is_runnable_executable(path, entry.is_some()) {
+            let line = [path.as_os_str().to_os_string()];
+            launch(&line, path.parent(), &[])?;
+            log::info!(
+                "launched executable {} ({} ms)",
+                path.display(),
+                started.elapsed().as_millis(),
+            );
+            return Ok(());
+        }
+        let entry = entry.ok_or_else(no_app)?;
         let found = started.elapsed();
         let files = [path.to_path_buf()];
         let opened = open_with(&entry, &files);
@@ -530,24 +573,27 @@ impl Shell for SystemShell {
         paths: &[PathBuf],
         _sort: Option<arke_core::SortSpec>,
     ) -> Vec<(PathBuf, ShellError)> {
-        let db = MimeDb::system();
-        let mut by_type: HashMap<String, Option<DesktopEntry>> = HashMap::new();
-        let mut entry_of = |path: &Path| {
-            let mime = db.type_of(path);
-            by_type
-                .entry(mime)
-                .or_insert_with_key(|mime| apps::default_for(db, mime))
-                .clone()
-        };
-        let entries: Vec<Option<DesktopEntry>> = paths.iter().map(|p| entry_of(p)).collect();
-        let entry_at = |path: &Path| {
-            paths
-                .iter()
-                .position(|p| p == path)
-                .and_then(|i| entries[i].clone())
-        };
+        let mut remaining = Vec::new();
         let mut failed = Vec::new();
-        for group in open_groups(paths, |p| entry_at(p).map(|e| e.id)) {
+        for path in paths {
+            let entry = default_entry(path);
+            if is_runnable_executable(path, entry.is_some()) {
+                let line = [path.as_os_str().to_os_string()];
+                if let Err(err) = launch(&line, path.parent(), &[]) {
+                    failed.push((path.clone(), err));
+                }
+            } else {
+                remaining.push((path.clone(), entry));
+            }
+        }
+        let entry_at = |path: &Path| {
+            remaining
+                .iter()
+                .find(|(p, _)| p == path)
+                .and_then(|(_, e)| e.clone())
+        };
+        let rest_paths: Vec<PathBuf> = remaining.iter().map(|(p, _)| p.clone()).collect();
+        for group in open_groups(&rest_paths, |p| entry_at(p).map(|e| e.id)) {
             let result = group
                 .first()
                 .and_then(|first| entry_at(first))
@@ -1185,5 +1231,30 @@ mod tests {
         let remote = temp.join(crate::paths::APP_DIR).join("remote/host/a.txt");
         assert!(!records_as_recent(&remote, temp));
         assert!(!records_as_recent(&temp.join("Arke drops/1/a.txt"), temp));
+    }
+
+    #[test]
+    fn detects_runnable_elf_and_shebang_executables() {
+        use std::os::unix::fs::PermissionsExt as _;
+
+        let dir = tempfile::tempdir().unwrap();
+        let temp = dir.path();
+
+        let elf_exec = temp.join("antigravity");
+        std::fs::write(&elf_exec, b"\x7fELF\x02\x01\x01\x00").unwrap();
+        assert!(!super::is_runnable_executable(&elf_exec, false));
+        std::fs::set_permissions(&elf_exec, std::fs::Permissions::from_mode(0o755)).unwrap();
+        assert!(super::is_runnable_executable(&elf_exec, false));
+
+        let shared_lib = temp.join("libffmpeg.so");
+        std::fs::write(&shared_lib, b"\x7fELF\x02\x01\x01\x00").unwrap();
+        std::fs::set_permissions(&shared_lib, std::fs::Permissions::from_mode(0o755)).unwrap();
+        assert!(!super::is_runnable_executable(&shared_lib, false));
+
+        let script = temp.join("run.sh");
+        std::fs::write(&script, b"#!/bin/sh\necho ok\n").unwrap();
+        std::fs::set_permissions(&script, std::fs::Permissions::from_mode(0o755)).unwrap();
+        assert!(super::is_runnable_executable(&script, false));
+        assert!(!super::is_runnable_executable(&script, true));
     }
 }

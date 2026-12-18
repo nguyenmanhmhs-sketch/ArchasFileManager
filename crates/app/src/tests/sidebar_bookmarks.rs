@@ -409,3 +409,29 @@ fn add_to_bookmark_group_submenu_works_in_file_list(cx: &mut TestAppContext) {
             .any(|i| i.path == target_file && i.is_file)
     );
 }
+
+#[gpui::test]
+fn favorites_header_plus_pins_current_folder(cx: &mut TestAppContext) {
+    let (_ws, cx) = open(cx);
+    let target = PathBuf::from(r"C:\work");
+    assert!(
+        !current(cx)
+            .favorites
+            .as_ref()
+            .is_some_and(|f| f.contains(&target))
+            && !current(cx).pinned.contains(&target)
+    );
+    let at = cx
+        .debug_bounds("fav-add-current")
+        .expect("fav-add-current is drawn")
+        .center();
+    cx.simulate_click(at, Modifiers::none());
+    cx.run_until_parked();
+    let st = current(cx);
+    assert!(
+        st.favorites.as_ref().is_some_and(|f| f.contains(&target)) || st.pinned.contains(&target),
+        "current folder should be pinned to Favorites: favorites={:?}, pinned={:?}",
+        st.favorites,
+        st.pinned
+    );
+}
