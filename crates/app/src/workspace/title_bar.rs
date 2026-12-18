@@ -229,6 +229,7 @@ impl Workspace {
                     .items_center()
                     .h_full()
                     .child(tabstrip::measure_width(&cells.tail))
+                    .children(super::donate::heart_button(self, cx))
                     .child(
                         crate::components::IconButton::new(
                             "github-repo",

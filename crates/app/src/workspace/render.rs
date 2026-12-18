@@ -293,6 +293,7 @@ impl Render for Workspace {
             .children(whole_menu)
             .children(self.render_welcome_tip(cx))
             .children(update_page::update_notice(cx))
+            .children(super::donate::popover(self, cx))
             .children(self.render_updated_notice(cx))
             .children(self.render_recycle_ask())
             .children(self.dialogs.net())
@@ -719,6 +720,7 @@ impl Workspace {
                 .into_any_element()
         }));
         end.push(Self::workspaces_button(cx.entity().downgrade()).into_any_element());
+        end.extend(super::donate::heart_button(self, cx));
         end.push(
             crate::components::IconButton::new(
                 "github-repo",

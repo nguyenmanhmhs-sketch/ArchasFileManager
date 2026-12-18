@@ -1012,6 +1012,18 @@ report.github_idea:
   fr: "Proposer une idée sur GitHub"
   ko: "GitHub에서 아이디어 제안"
   th: "เสนอไอเดียบน GitHub"
+report.send_email:
+  en: Send email
+  zh-TW: 傳送電子郵件
+  zh-CN: 发送电子邮件
+  de: E-Mail senden
+  es: Enviar correo
+  pt-BR: Enviar e-mail
+  ja: メールを送る
+  ru: "Отправить письмо"
+  fr: Envoyer un e-mail
+  ko: "이메일 보내기"
+  th: "ส่งอีเมล"
 report.copy:
   en: Copy report
   zh-TW: 複製回報內容
@@ -5498,3 +5510,75 @@ settings.replace_dialogs_desc:
   fr: "Enregistre arke-dialog-proxy.dll dans votre profil Windows pour ouvrir directement ArchasFileManager. Les applications en bac à sable ou 32 bits reviennent aux dialogues Windows (Ctrl+G reste disponible) ; un antivirus peut signaler le détournement COM."
   ko: "Windows 사용자 프로필에 arke-dialog-proxy.dll을 등록해 앱에서 ArchasFileManager를 직접 엽니다. 샌드박스 또는 32비트 앱은 Windows 기본 대화 상자로 돌아갑니다(Ctrl+G는 계속 작동). 백신 프로그램이 COM 하이재킹으로 감지할 수 있습니다."
   th: "ลงทะเบียน arke-dialog-proxy.dll ในโปรไฟล์ผู้ใช้ Windows เพื่อให้แอปเปิด ArchasFileManager โดยตรง แอปแบบแซนด์บ็อกซ์หรือ 32 บิตจะกลับไปใช้หน้าต่างของ Windows (Ctrl+G ยังใช้ได้) โปรแกรมป้องกันไวรัสอาจแจ้งเตือนเรื่อง COM hijacking"
+donate.title:
+  en: Support the author
+  zh-TW: "支持作者"
+  zh-CN: "支持作者"
+  de: "Autor unterstützen"
+  es: "Apoyar al autor"
+  pt-BR: "Apoiar o autor"
+  ja: "作者を応援する"
+  ru: "Поддержать автора"
+  fr: "Soutenir l'auteur"
+  ko: "작성자 후원하기"
+  th: "สนับสนุนผู้พัฒนา"
+donate.message:
+  en: "The author would be happy to receive your support"
+  zh-TW: "如果能獲得您的支持，作者會非常開心"
+  zh-CN: "如果能得到您的支持，作者会非常开心"
+  de: "Der Autor freut sich sehr über Ihre Unterstützung"
+  es: "El autor estará muy feliz de recibir tu apoyo"
+  pt-BR: "O autor ficará muito feliz em receber seu apoio"
+  ja: "応援していただけると作者はとても嬉しいです"
+  ru: "Автор будет очень рад вашей поддержке"
+  fr: "L'auteur sera ravi de recevoir votre soutien"
+  ko: "후원해 주시면 제작자에게 큰 힘이 됩니다"
+  th: "ผู้พัฒนาจะดีใจมากหากได้รับการสนับสนุนจากคุณ"
+donate.copy_account:
+  en: Copy account no.
+  zh-TW: "複製帳號"
+  zh-CN: "复制账号"
+  de: "Kontonr. kopieren"
+  es: "Copiar cuenta"
+  pt-BR: "Copiar conta"
+  ja: "口座番号をコピー"
+  ru: "Копировать счёт"
+  fr: "Copier le numéro"
+  ko: "계좌번호 복사"
+  th: "คัดลอกเลขบัญชี"
+donate.copied:
+  en: Copied!
+  zh-TW: "已複製！"
+  zh-CN: "已复制！"
+  de: "Kopiert!"
+  es: "¡Copiado!"
+  pt-BR: "Copiado!"
+  ja: "コピーしました"
+  ru: "Скопировано!"
+  fr: "Copié !"
+  ko: "복사됨!"
+  th: "คัดลอกแล้ว!"
+donate.donated:
+  en: Already donated
+  zh-TW: "已贊助"
+  zh-CN: "已赞赏"
+  de: "Bereits gespendet"
+  es: "Ya doné"
+  pt-BR: "Já doei"
+  ja: "寄付済み"
+  ru: "Уже поддержал"
+  fr: "Déjà soutenu"
+  ko: "후원 완료"
+  th: "สนับสนุนแล้ว"
+donate.hide:
+  en: Don't show again
+  zh-TW: "不再顯示"
+  zh-CN: "不再显示"
+  de: "Nicht mehr anzeigen"
+  es: "No volver a mostrar"
+  pt-BR: "Não mostrar novamente"
+  ja: "今後表示しない"
+  ru: "Больше не показывать"
+  fr: "Ne plus afficher"
+  ko: "다시 표시 안 함"
+  th: "ไม่ต้องแสดงอีก"

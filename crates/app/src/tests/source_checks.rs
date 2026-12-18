@@ -711,6 +711,10 @@ const SHARED_STATE: &[(&str, &str)] = &[
     ("brand.rs LARGE", "the logo, decoded once; never changes"),
     ("brand.rs SMALL", "the logo, decoded once; never changes"),
     (
+        "workspace/donate.rs QR_IMAGE",
+        "the donate QR code, decoded once; never changes",
+    ),
+    (
         "caption.rs CLOSE_EDGE_HOVERED",
         "drawn by Close; a change refreshes the window (`caption.rs`)",
     ),

@@ -29,6 +29,7 @@ use crate::theme::{self, UiFont as _};
 
 mod arrange;
 mod dialogs;
+mod donate;
 mod drag_watch;
 mod edit_layout;
 mod events;
@@ -503,6 +504,8 @@ pub(crate) struct Workspace {
     start_clock: StartClock,
     /// When opened as a File Browser / Save Dialog (`--browse-dialog` or QuickSwitch).
     browse_dialog: Option<Entity<crate::browse_dialog::BrowseDialogFooter>>,
+    /// State of the top-right donate QR popover.
+    donate: donate::DonateState,
 }
 
 impl Workspace {
@@ -717,6 +720,7 @@ impl Workspace {
             look_seen: theme::look(),
             start_clock: StartClock::for_window(started_at),
             browse_dialog: None,
+            donate: donate::DonateState::Closed,
         };
         let pane = this.make_pane(start_path, bench, started_at, window, cx);
         this.tabs.push(Tab::new(pane));

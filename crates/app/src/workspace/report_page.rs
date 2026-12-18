@@ -39,7 +39,7 @@ const LOG_BYTES: usize = 128 * 1024;
 const MAX_PASTE: usize = 55_000;
 
 /// Where a report can also be sent, for people without a GitHub account.
-const SUPPORT_EMAIL: &str = "service@koimsurai.com";
+const SUPPORT_EMAIL: &str = "nguyenmanh.mhs@gmail.com";
 
 /// Result of the last action, shown in the card: a message or the error text.
 #[derive(Clone, Default)]
@@ -130,7 +130,7 @@ fn environment() -> String {
         "Windows"
     };
     format!(
-        "- Arke: {}\n- {label}: {}\n- Installed from: {}\n- Locale: {}\n",
+        "- ArchasFileManager: {}\n- {label}: {}\n- Installed from: {}\n- Locale: {}\n",
         build_info::describe(),
         system_version(),
         installed_from(crate::update::package_manager()),
@@ -469,6 +469,19 @@ fn text_to_send(cx: &App) -> (Option<String>, bool, bool) {
     (d.text.filter(|_| !d.loading), d.include_log, d.mask_names)
 }
 
+/// Prefilled `mailto:` URL for [`SUPPORT_EMAIL`] with version/environment details.
+fn mailto_url(cx: &App) -> String {
+    let subject = format!("ArchasFileManager {} feedback", build_info::describe());
+    let body = text_to_send(cx)
+        .0
+        .map_or_else(environment, |text| to_paste(&text, 1_200).into_owned());
+    format!(
+        "mailto:{SUPPORT_EMAIL}?subject={}&body={}",
+        encode(&subject),
+        encode(&body)
+    )
+}
+
 /// What a "Report a problem" button asks of the window: they use its shell and folders.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum ReportAction {
@@ -478,6 +491,8 @@ pub(super) enum ReportAction {
     Suggest(&'static str),
     /// Copy the support address.
     CopyEmail,
+    /// Open the default mail app with a prefilled feedback email.
+    SendEmail,
     /// Save the report to Downloads.
     Save,
 }
@@ -489,6 +504,7 @@ impl Workspace {
             ReportAction::Copy(repo) => self.copy_report(repo, cx),
             ReportAction::Suggest(repo) => open_url(&idea_url(repo), cx),
             ReportAction::CopyEmail => self.copy_support_email(cx),
+            ReportAction::SendEmail => open_url(&mailto_url(cx), cx),
             ReportAction::Save => self.save_report(cx),
         }
     }
@@ -685,6 +701,14 @@ pub(super) fn report_card(
             false,
             cx.listener(|_, _: &gpui::ClickEvent, _, cx| {
                 cx.emit(SettingsEvent::Report(ReportAction::CopyEmail));
+            }),
+        ))
+        .child(button(
+            "report-email-send",
+            t!("report.send_email"),
+            false,
+            cx.listener(|_, _: &gpui::ClickEvent, _, cx| {
+                cx.emit(SettingsEvent::Report(ReportAction::SendEmail));
             }),
         ));
     let d = draft(cx);

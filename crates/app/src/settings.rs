@@ -1289,6 +1289,8 @@ pub(crate) struct Settings {
     pub(crate) onboarding_done: bool,
     /// What's new has shown, once, the entry offering the welcome page to someone who updated.
     pub(crate) onboarding_offered: bool,
+    /// User chose "Donated / Don't show again" on the top-right heart donate popover.
+    pub(crate) donate_hidden: bool,
     /// The tabs of the window used last (the first of `session_windows`), which versions before
     /// 0.7 read as the whole last session.
     pub(crate) session: Session,
@@ -1462,6 +1464,7 @@ impl Default for Settings {
             start_menu_offered: false,
             onboarding_done: false,
             onboarding_offered: false,
+            donate_hidden: false,
             session: Session::default(),
             session_windows: Vec::new(),
             window: None,

@@ -117,7 +117,7 @@ settings! {
         shortcuts recent_commands update_auto update_checked update_dismissed update_route
         redirection_guard_by_policy taskbar_pins_id whats_new_auto whats_new_seen
         whats_new_previewed open_with_extra autostart dialog_quick_switch replace_file_dialogs start_menu start_menu_offered
-        onboarding_done onboarding_offered session session_windows window properties_window;
+        onboarding_done onboarding_offered donate_hidden session session_windows window properties_window;
     lenient:
         tab_layout tab_strip_place new_tab last_tab density search_default type_to_filter theme dark_shade accent
         tint material copy_path_style start_location startup_tabs sort_by folders default_view nav_scope

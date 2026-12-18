@@ -631,7 +631,7 @@ fn the_report_card_copies_the_support_address(cx: &mut TestAppContext) {
     wait_shell_in(cx, "the copy", || shell.clipboard_text.lock().is_some());
     assert_eq!(
         shell.clipboard_text.lock().as_deref(),
-        Some("service@koimsurai.com")
+        Some("nguyenmanh.mhs@gmail.com")
     );
 }
 
