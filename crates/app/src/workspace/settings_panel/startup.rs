@@ -5,18 +5,14 @@
 
 use std::borrow::Cow;
 
-use gpui::{
-    AnyElement, App, Context, Entity, Focusable as _, SharedString, Window, div, prelude::*,
-};
+use gpui::{AnyElement, App, Context, SharedString, div, prelude::*, svg};
 use rust_i18n::t;
 
-use super::rows::{
-    card, choice, command_field, needs, set, sub_row, sub_row_with, switch, text_button,
-};
-use super::{Page, SettingsEvent, SettingsPanel};
+use super::rows::{card, needs, set, sub_row, sub_row_with, switch, text_button};
+use super::{Browse, Page, SettingsEvent, SettingsPanel};
+use crate::a11y::A11yExt as _;
 use crate::assets::Icon;
-use crate::settings::{SettingsStore, StartLocation};
-use crate::text_input::{InputEvent, TextInput};
+use crate::settings::StartLocation;
 use crate::theme;
 
 /// The locale keys of the start at login row and the application menu row: each system's own
@@ -107,116 +103,245 @@ pub(super) fn keep_running(p: &Page<'_>, cx: &mut Context<SettingsPanel>) -> Any
     )
 }
 
-/// Where a new window opens.
-pub(super) fn start_options() -> [(StartLocation, Cow<'static, str>); 4] {
-    [
-        (StartLocation::HomePage, t!("home.title")),
-        (StartLocation::Home, t!("settings.start_home")),
-        (StartLocation::LastFolder, t!("settings.start_last")),
-        (StartLocation::LastSession, t!("settings.start_session")),
-    ]
+/// Core startup modes shown in Settings (Home, Continue last tabs, Open fixed tabs).
+pub(super) fn start_mode_label(mode: StartLocation) -> Cow<'static, str> {
+    match mode {
+        StartLocation::HomePage | StartLocation::Home => t!("home.title"),
+        StartLocation::LastSession | StartLocation::LastFolder => t!("settings.start_session"),
+        StartLocation::FixedTabs => t!("settings.start_fixed"),
+    }
 }
 
-pub(super) fn start_location(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElement {
-    card(
+pub(super) fn start_location(p: &Page<'_>, cx: &mut Context<SettingsPanel>) -> AnyElement {
+    let modes: [(StartLocation, Cow<'static, str>, Cow<'static, str>); 3] = [
+        (
+            StartLocation::HomePage,
+            t!("home.title"),
+            t!("settings.start_home_page_desc"),
+        ),
+        (
+            StartLocation::LastSession,
+            t!("settings.start_session"),
+            t!("settings.start_session_desc"),
+        ),
+        (
+            StartLocation::FixedTabs,
+            t!("settings.start_fixed"),
+            t!("settings.start_fixed_desc"),
+        ),
+    ];
+    let current = match p.s.start_location {
+        StartLocation::HomePage | StartLocation::Home => StartLocation::HomePage,
+        StartLocation::LastSession | StartLocation::LastFolder => StartLocation::LastSession,
+        StartLocation::FixedTabs => StartLocation::FixedTabs,
+    };
+    let cards = modes
+        .into_iter()
+        .enumerate()
+        .map(|(ix, (mode, title, desc))| start_mode_option(ix, mode, title, desc, current == mode));
+    let header = card(
         Icon::WindowStart,
         t!("settings.start"),
         None,
-        choice(
-            "start",
-            &start_options(),
-            p.s.start_location,
-            |st, v| st.start_location = v,
-            p.ui,
-        ),
-    )
+        div().into_any_element(),
+    );
+    let radios = div()
+        .id("start-mode-group")
+        .a11y(gpui::Role::RadioGroup, t!("settings.start").into_owned())
+        .px(theme::s_16())
+        .pb(theme::s_12())
+        .flex()
+        .flex_col()
+        .gap(theme::s_8())
+        .children(cards);
+    let mut col = div().flex().flex_col().child(header).child(radios);
+    if current == StartLocation::FixedTabs {
+        col = col.child(fixed_tabs_section(p, cx));
+    }
+    col.into_any_element()
 }
 
-pub(super) fn startup_tabs(p: &Page<'_>, cx: &mut Context<SettingsPanel>) -> AnyElement {
-    let focused = p
-        .panel
-        .startup_tab_input
-        .focus_handle(cx)
-        .is_focused(p.window);
-    let controls = div()
+fn start_mode_option(
+    ix: usize,
+    mode: StartLocation,
+    title: Cow<'static, str>,
+    desc: Cow<'static, str>,
+    selected: bool,
+) -> AnyElement {
+    div()
+        .id(("start-mode-card", ix))
+        .debug_selector(move || format!("start-mode-{ix}"))
+        .a11y(gpui::Role::RadioButton, title.to_string())
+        .aria_toggled(crate::a11y::toggled(selected))
+        .w_full()
+        .px(theme::s_12())
+        .py(theme::s_12())
+        .rounded(theme::r_8())
+        .border_1()
+        .border_color(if selected {
+            theme::signal()
+        } else {
+            theme::line()
+        })
+        .bg(if selected {
+            theme::signal_tint()
+        } else {
+            theme::card()
+        })
+        .cursor_pointer()
         .flex()
+        .items_start()
+        .gap(theme::s_12())
+        .on_click(move |_, _, cx| {
+            set(cx, move |st| st.start_location = mode);
+        })
+        .child(
+            div()
+                .mt(theme::s_2())
+                .size(theme::s_16())
+                .rounded(theme::R_FULL)
+                .border_2()
+                .border_color(if selected {
+                    theme::signal()
+                } else {
+                    theme::line_strong()
+                })
+                .flex()
+                .items_center()
+                .justify_center()
+                .when(selected, |d| {
+                    d.child(
+                        div()
+                            .size(theme::s_8())
+                            .rounded(theme::R_FULL)
+                            .bg(theme::signal()),
+                    )
+                }),
+        )
+        .child(
+            div()
+                .flex_1()
+                .min_w_0()
+                .flex()
+                .flex_col()
+                .gap(theme::s_2())
+                .child(
+                    div()
+                        .text_size(theme::fs_13())
+                        .font_weight(if selected {
+                            theme::FW_STRONG
+                        } else {
+                            gpui::FontWeight::MEDIUM
+                        })
+                        .text_color(theme::text())
+                        .child(title.into_owned()),
+                )
+                .child(
+                    div()
+                        .text_size(theme::fs_12())
+                        .text_color(theme::text_muted())
+                        .child(desc.into_owned()),
+                ),
+        )
+        .into_any_element()
+}
+
+fn fixed_tabs_section(p: &Page<'_>, cx: &mut Context<SettingsPanel>) -> AnyElement {
+    let actions = div()
+        .px(theme::s_16())
+        .pb(theme::s_12())
+        .flex()
+        .flex_wrap()
         .items_center()
         .gap(theme::s_8())
-        .child(command_field((&p.panel.startup_tab_input, focused)))
+        .child(text_button(
+            "startup-tabs-choose",
+            t!("settings.startup_tabs_choose"),
+            cx.listener(|_, _, _, cx| cx.emit(SettingsEvent::Browse(Browse::StartupTabFolder))),
+        ))
         .child(text_button(
             "startup-tabs-use-open",
             t!("settings.startup_tabs_use_open"),
             cx.listener(|_, _, _, cx| cx.emit(SettingsEvent::AddOpenStartupTabs)),
-        ))
-        .into_any_element();
-    let header = card(
-        Icon::WindowStart,
-        t!("settings.startup_tabs"),
-        Some(t!("settings.startup_tabs_desc")),
-        controls,
-    );
-    if p.s.startup_tabs.is_empty() {
-        return header;
-    }
-    let rows = p.s.startup_tabs.iter().enumerate().map(|(ix, path)| {
-        let label = SharedString::from(path.display().to_string());
-        let remove = crate::components::Button::new(
-            ("startup-tab-remove", ix),
-            t!("settings.startup_tabs_remove").to_string(),
-        )
-        .in_row()
-        .key_stop()
-        .on_click(move |_, _, cx| {
-            set(cx, move |st| {
-                if ix < st.startup_tabs.len() {
-                    st.startup_tabs.remove(ix);
-                }
-            });
-        })
-        .into_any_element();
-        sub_row_with(Cow::Owned(label.to_string()), None, remove)
-    });
+        ));
+    let list = if p.s.startup_tabs.is_empty() {
+        div()
+            .px(theme::s_16())
+            .pb(theme::s_12())
+            .text_size(theme::fs_12())
+            .text_color(theme::text_subtle())
+            .child(t!("settings.startup_tabs_empty").into_owned())
+            .into_any_element()
+    } else {
+        let rows = p.s.startup_tabs.iter().enumerate().map(|(ix, path)| {
+            let name = path
+                .file_name()
+                .map(|n| n.to_string_lossy().into_owned())
+                .filter(|n| !n.is_empty())
+                .unwrap_or_else(|| path.display().to_string());
+            let full = SharedString::from(path.display().to_string());
+            let remove = crate::components::Button::new(
+                ("startup-tab-remove", ix),
+                t!("settings.startup_tabs_remove").to_string(),
+            )
+            .in_row()
+            .key_stop()
+            .on_click(move |_, _, cx| {
+                set(cx, move |st| {
+                    if ix < st.startup_tabs.len() {
+                        st.startup_tabs.remove(ix);
+                    }
+                });
+            })
+            .into_any_element();
+            div()
+                .px(theme::s_16())
+                .pb(theme::s_8())
+                .flex()
+                .items_center()
+                .gap(theme::s_8())
+                .child(
+                    svg()
+                        .path(Icon::Folder.path())
+                        .size(theme::icon())
+                        .text_color(theme::text_subtle()),
+                )
+                .child(
+                    div()
+                        .flex_1()
+                        .min_w_0()
+                        .flex()
+                        .flex_col()
+                        .child(
+                            div()
+                                .truncate()
+                                .text_size(theme::fs_13())
+                                .font_weight(gpui::FontWeight::MEDIUM)
+                                .text_color(theme::text())
+                                .child(name),
+                        )
+                        .child(
+                            div()
+                                .truncate()
+                                .text_size(theme::fs_11())
+                                .text_color(theme::text_subtle())
+                                .child(full),
+                        ),
+                )
+                .child(remove)
+                .into_any_element()
+        });
+        div().flex().flex_col().children(rows).into_any_element()
+    };
     div()
+        .id("startup-fixed-tabs")
+        .debug_selector(|| "startup-fixed-tabs".to_owned())
+        .pt(theme::s_4())
         .flex()
         .flex_col()
-        .child(header)
-        .children(rows)
+        .child(actions)
+        .child(list)
         .into_any_element()
-}
-
-impl SettingsPanel {
-    /// Adds a pasted/typed folder path to `startup_tabs` on Enter.
-    pub(super) fn on_startup_tab_input(
-        input: &Entity<TextInput>,
-        event: &InputEvent,
-        _window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
-        if *event != InputEvent::Confirm {
-            return;
-        }
-        let text = input.read(cx).committed_text();
-        let text = text.trim().trim_matches('"').trim().to_string();
-        if text.is_empty() {
-            return;
-        }
-        let folder = std::path::PathBuf::from(text);
-        input.update(cx, |input, cx| input.set_text("", cx));
-        SettingsStore::global(cx).update(cx, |store, cx| {
-            store.update(
-                |st| {
-                    if !st
-                        .startup_tabs
-                        .iter()
-                        .any(|existing| arke_core::path::same(existing, &folder))
-                    {
-                        st.startup_tabs.push(folder);
-                    }
-                },
-                cx,
-            );
-        });
-    }
 }
 
 pub(super) fn single_window(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElement {

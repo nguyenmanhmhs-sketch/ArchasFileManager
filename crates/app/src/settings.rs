@@ -427,6 +427,8 @@ pub(crate) enum StartLocation {
     LastSession,
     /// Home page (recent files, drives, network locations).
     HomePage,
+    /// Fixed folders configured by the user, opened on every startup.
+    FixedTabs,
 }
 
 /// A saved tab: the folder of each of its one or two panes.

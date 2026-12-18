@@ -1121,6 +1121,9 @@ pub struct PickRequest {
     pub patterns: String,
     /// Folder to open in (that of the current choice), or the dialog's own default.
     pub folder: Option<PathBuf>,
+    /// True when picking a folder instead of a file.
+    #[serde(default)]
+    pub folders: bool,
 }
 
 #[cfg(test)]

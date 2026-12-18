@@ -435,7 +435,9 @@ pub(crate) fn open_fresh(cx: &mut App, services: &Services, received: Instant) -
 fn fresh_tab(start: settings::StartLocation, last: Option<PathBuf>, home: PathBuf) -> Target {
     use settings::StartLocation;
     match start {
-        StartLocation::HomePage | StartLocation::LastSession => Target::Home,
+        StartLocation::HomePage | StartLocation::LastSession | StartLocation::FixedTabs => {
+            Target::Home
+        }
         StartLocation::Home => Target::Folder(home),
         StartLocation::LastFolder => Target::Folder(last.unwrap_or(home)),
     }

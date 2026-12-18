@@ -199,7 +199,7 @@ pub(crate) fn open_explorer_window(
     // touch locations that might block. No path given: if settings say "last location/last tabs",
     // open there (switching once settings finish loading).
     let first_window = cx.windows().is_empty();
-    let (last, mut sessions, pinned, place, remembered, single_window, loaded, start, has_startup) = {
+    let (last, mut sessions, pinned, place, remembered, single_window, loaded, _start, has_startup) = {
         let store = settings::SettingsStore::global(cx).read(cx);
         let start = update::start_location(store.settings.start_location);
         let last =
@@ -233,6 +233,7 @@ pub(crate) fn open_explorer_window(
         let has_startup = store.loaded
             && first_window
             && bench.is_none()
+            && start == settings::StartLocation::FixedTabs
             && !store.settings.startup_tabs.is_empty();
         if store.loaded {
             update::start_handled();
@@ -300,36 +301,16 @@ pub(crate) fn open_explorer_window(
     }
     // This window takes the one used last; the others open behind it once it is up.
     let mut front = (!sessions.is_empty()).then(|| sessions.remove(0));
-    let mut startup_after = false;
-    if has_startup {
+    if has_startup && front.is_none() {
         let startup = settings::SettingsStore::global(cx)
             .read(cx)
             .settings
             .startup_tabs_session(&[]);
         if !startup.tabs.is_empty() {
-            if let Some(w) = &mut front {
-                for tab in startup.tabs {
-                    let already = w.session.tabs.iter().any(|existing| {
-                        existing
-                            .panes
-                            .first()
-                            .zip(tab.panes.first())
-                            .is_some_and(|(a, b)| arke_core::path::same(a, b))
-                    });
-                    if !already {
-                        w.session.tabs.push(tab);
-                    }
-                }
-            } else if start == settings::StartLocation::HomePage
-                || start == settings::StartLocation::LastSession
-            {
-                front = Some(settings::SessionWindow {
-                    session: startup,
-                    place: None,
-                });
-            } else {
-                startup_after = true;
-            }
+            front = Some(settings::SessionWindow {
+                session: startup,
+                place: None,
+            });
         }
     }
     let start_default = last.is_none() && front.is_none();
@@ -355,16 +336,6 @@ pub(crate) fn open_explorer_window(
     if let Some(pinned) = pinned.filter(|_| !start_default) {
         let _ = handle.update(cx, |workspace, window, cx| {
             workspace.restore_session_before(&pinned, window, cx);
-        });
-    }
-    if startup_after {
-        let _ = handle.update(cx, |workspace, window, cx| {
-            let tabs = settings::SettingsStore::global(cx)
-                .read(cx)
-                .settings
-                .startup_tabs
-                .clone();
-            workspace.restore_startup_tabs(&tabs, false, window, cx);
         });
     }
     if let Some(asked) = as_tab {

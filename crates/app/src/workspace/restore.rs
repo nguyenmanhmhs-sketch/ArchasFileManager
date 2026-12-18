@@ -229,7 +229,9 @@ impl Workspace {
             if !pinned.tabs.is_empty() {
                 self.restore_session_before(&pinned, window, cx);
             }
-            self.restore_startup_tabs(startup_tabs, false, window, cx);
+            if start == crate::settings::StartLocation::FixedTabs {
+                self.restore_startup_tabs(startup_tabs, false, window, cx);
+            }
             return;
         }
         let mut others = store.settings.last_windows();
@@ -241,7 +243,6 @@ impl Workspace {
             let front = others.remove(0);
             self.restore_session_before(&front.session, window, cx);
         }
-        self.restore_startup_tabs(startup_tabs, false, window, cx);
         if !others.is_empty() {
             let services = self.services.clone();
             let handle = window.window_handle();
@@ -291,7 +292,8 @@ impl Workspace {
         }
         match start {
             crate::settings::StartLocation::Home => {}
-            crate::settings::StartLocation::HomePage => {
+            crate::settings::StartLocation::HomePage => self.open_home_as(false, true, window, cx),
+            crate::settings::StartLocation::FixedTabs => {
                 if startup_tabs.is_empty() || other_explorer_windows(cx) {
                     self.open_home_as(false, true, window, cx);
                 } else {
@@ -314,18 +316,15 @@ impl Workspace {
                 // This window takes the one used last; the others open behind it.
                 let mut others = store.settings.last_windows();
                 if others.is_empty() {
-                    self.restore_startup_tabs(&startup_tabs, true, window, cx);
                     return;
                 }
                 let front = others.remove(0);
                 let Some(first) = front.first_folder().cloned() else {
-                    self.restore_startup_tabs(&startup_tabs, true, window, cx);
                     return;
                 };
                 self.active_view()
                     .update(cx, |v, cx| v.navigate(first, NavKind::New, cx));
                 self.restore_session(&front.session, window, cx);
-                self.restore_startup_tabs(&startup_tabs, false, window, cx);
                 if !others.is_empty() {
                     let services = self.services.clone();
                     let handle = window.window_handle();
@@ -339,12 +338,6 @@ impl Workspace {
         // and it stays the active one.
         if let Some(pinned) = pinned {
             self.restore_session_before(&pinned, window, cx);
-        }
-        if start != crate::settings::StartLocation::LastSession
-            && start != crate::settings::StartLocation::HomePage
-            && !other_explorer_windows(cx)
-        {
-            self.restore_startup_tabs(&startup_tabs, false, window, cx);
         }
     }
 

@@ -2056,6 +2056,90 @@ settings.startup_tabs_remove:
   fr: "Supprimer"
   ko: "제거"
   th: "ลบ"
+settings.start_home_page_desc:
+  en: Start on a clean Home screen with your drives, favorites, and recent files
+  zh-TW: 從簡潔的首頁開始，檢視磁碟、最愛與最近檔案
+  zh-CN: 从简洁的主页开始，查看磁盘、收藏和最近文件
+  de: Mit einer übersichtlichen Startseite mit Laufwerken, Favoriten und letzten Dateien beginnen
+  es: Comienza en una pantalla de Inicio limpia con tus unidades, favoritos y archivos recientes
+  pt-BR: Comece em uma tela inicial limpa com suas unidades, favoritos e arquivos recentes
+  ja: ドライブ・お気に入り・最近のファイルが並ぶホーム画面から始めます
+  ru: "Открывать чистую главную страницу с дисками, избранным и недавними файлами"
+  fr: "Démarrer sur une page d'accueil épurée avec vos disques, favoris et fichiers récents"
+  ko: "드라이브, 즐겨찾기, 최근 파일이 있는 홈 화면에서 시작합니다"
+  th: "เริ่มต้นที่หน้าหลักพร้อมไดรฟ์ รายการโปรด และไฟล์ล่าสุด"
+settings.start_session_desc:
+  en: Automatically reopen the exact tabs you had open before closing
+  zh-TW: 自動重新開啟關閉前正在使用的分頁
+  zh-CN: 自动重新打开关闭前正在使用的标签页
+  de: Öffnet automatisch wieder genau die Tabs der letzten Sitzung
+  es: Reabre automáticamente las mismas pestañas que tenías abiertas antes de cerrar
+  pt-BR: Reabre automaticamente as mesmas abas que estavam abertas antes de fechar
+  ja: 前回閉じる前に開いていたタブを自動で復元します
+  ru: "Автоматически открывать вкладки, которые были открыты до закрытия"
+  fr: "Rouvre automatiquement les onglets ouverts avant la fermeture"
+  ko: "닫기 전에 열려 있던 탭을 자동으로 다시 엽니다"
+  th: "เปิดแท็บที่เปิดค้างไว้ก่อนปิดโปรแกรมกลับมาโดยอัตโนมัติ"
+settings.start_fixed:
+  en: Open fixed tabs
+  zh-TW: 開啟固定分頁
+  zh-CN: 打开固定标签页
+  de: Feste Tabs öffnen
+  es: Abrir pestañas fijas
+  pt-BR: Abrir abas fixas
+  ja: 固定タブを開く
+  ru: "Открывать выбранные вкладки"
+  fr: "Ouvrir des onglets fixes"
+  ko: "고정 탭 열기"
+  th: "เปิดแท็บคงที่"
+settings.start_fixed_desc:
+  en: Always open the folders you pick below every time ArchasFileManager starts
+  zh-TW: 每次啟動 ArchasFileManager 時一律開啟下方選擇的資料夾
+  zh-CN: 每次启动 ArchasFileManager 时始终打开下方选择的文件夹
+  de: Öffnet bei jedem Start von ArchasFileManager immer die unten gewählten Ordner
+  es: Abre siempre las carpetas elegidas abajo cada vez que se inicia ArchasFileManager
+  pt-BR: Abre sempre as pastas escolhidas abaixo ao iniciar o ArchasFileManager
+  ja: 起動時に毎回、下で選んだフォルダーだけを開きます
+  ru: "Всегда открывать выбранные ниже папки при каждом запуске ArchasFileManager"
+  fr: "Ouvre toujours les dossiers choisis ci-dessous au démarrage d'ArchasFileManager"
+  ko: "ArchasFileManager를 시작할 때마다 아래에서 선택한 폴더만 엽니다"
+  th: "เปิดโฟลเดอร์ที่เลือกด้านล่างทุกครั้งที่เปิด ArchasFileManager"
+settings.startup_tabs_choose:
+  en: Choose folder…
+  zh-TW: 選擇資料夾…
+  zh-CN: 选择文件夹…
+  de: Ordner wählen…
+  es: Elegir carpeta…
+  pt-BR: Escolher pasta…
+  ja: フォルダーを選択…
+  ru: "Выбрать папку…"
+  fr: "Choisir un dossier…"
+  ko: "폴더 선택…"
+  th: "เลือกโฟลเดอร์…"
+settings.startup_tabs_pick_title:
+  en: Choose a startup folder
+  zh-TW: 選擇啟動資料夾
+  zh-CN: 选择启动文件夹
+  de: Startordner auswählen
+  es: Elige una carpeta de inicio
+  pt-BR: Escolha uma pasta inicial
+  ja: 起動時に開くフォルダーを選択
+  ru: "Выберите стартовую папку"
+  fr: "Choisir un dossier de démarrage"
+  ko: "시작 폴더 선택"
+  th: "เลือกโฟลเดอร์เริ่มต้น"
+settings.startup_tabs_empty:
+  en: No folders chosen yet — click "Choose folder…" or "Add open tabs"
+  zh-TW: 尚未選擇資料夾 — 請點選「選擇資料夾…」或「加入目前分頁」
+  zh-CN: 尚未选择文件夹 — 请点击“选择文件夹…”或“添加当前标签页”
+  de: Noch keine Ordner gewählt — klicken Sie auf „Ordner wählen…“ oder „Offene Tabs hinzufügen“
+  es: Sin carpetas aún — pulsa «Elegir carpeta…» o «Añadir pestañas abiertas»
+  pt-BR: Nenhuma pasta ainda — clique em "Escolher pasta…" ou "Adicionar abas abertas"
+  ja: フォルダーがまだありません。「フォルダーを選択…」または「開いているタブを追加」を押してください
+  ru: "Папки ещё не выбраны — нажмите «Выбрать папку…» или «Добавить открытые»"
+  fr: "Aucun dossier choisi — cliquez sur « Choisir un dossier… » ou « Ajouter les onglets ouverts »"
+  ko: "선택된 폴더가 없습니다 — '폴더 선택…' 또는 '열린 탭 추가'를 누르세요"
+  th: "ยังไม่ได้เลือกโฟลเดอร์ — กด 'เลือกโฟลเดอร์…' หรือ 'เพิ่มแท็บที่เปิดอยู่'"
 settings.search:
   en: Search
   zh-TW: 搜尋

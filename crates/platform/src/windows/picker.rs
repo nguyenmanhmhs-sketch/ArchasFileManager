@@ -87,22 +87,22 @@ fn show(pick: &PickRequest, owner: Option<WindowRef>) -> Result<Option<PathBuf>,
     // SAFETY: as above.
     let dialog: IFileOpenDialog =
         unsafe { CoCreateInstance(&FileOpenDialog, None, CLSCTX_INPROC_SERVER) }?;
-    // SAFETY: as above.
-    unsafe { dialog.SetFileTypes(&filters) }?;
+    if !pick.folders {
+        // SAFETY: as above.
+        unsafe { dialog.SetFileTypes(&filters) }?;
+    }
     // SAFETY: as above.
     unsafe { dialog.SetTitle(PCWSTR(title.as_ptr())) }?;
     // SAFETY: as above.
     let options = unsafe { dialog.GetOptions() }?;
+    let mut flags = options | FOS_PATHMUSTEXIST | FOS_FORCEFILESYSTEM | FOS_DONTADDTORECENT;
+    if pick.folders {
+        flags |= windows::Win32::UI::Shell::FOS_PICKFOLDERS;
+    } else {
+        flags |= FOS_FILEMUSTEXIST;
+    }
     // SAFETY: as above.
-    unsafe {
-        dialog.SetOptions(
-            options
-                | FOS_FILEMUSTEXIST
-                | FOS_PATHMUSTEXIST
-                | FOS_FORCEFILESYSTEM
-                | FOS_DONTADDTORECENT,
-        )
-    }?;
+    unsafe { dialog.SetOptions(flags) }?;
     if let Some(folder) = &pick.folder {
         let folder = wide(folder.as_os_str());
         // SAFETY: as above.
@@ -208,6 +208,7 @@ mod tests {
                 filter_name: "Images".into(),
                 patterns: "*.png;*.jpg".into(),
                 folder: Some(PathBuf::from(r"C:\Users\me\圖片")),
+                folders: false,
             },
         };
         let back: Request =

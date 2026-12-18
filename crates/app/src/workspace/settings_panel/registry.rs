@@ -996,18 +996,17 @@ pub(super) static ROWS: &[Row] = &[
         "settings.start",
         startup::start_location,
     )
-    .words(&["startup", "session", "settings.start_words"])
-    .holds(plain!(start_location, |s| label_of(
-        &startup::start_options(),
-        &s.start_location
+    .words(&[
+        "startup",
+        "session",
+        "tabs",
+        "fixed",
+        "pin",
+        "settings.start_words",
+    ])
+    .holds(plain!(start_location, |s| startup::start_mode_label(
+        s.start_location
     ))),
-    Row::new(
-        (P::TabsWindows, G::Windows, 15),
-        "startup-tabs",
-        "settings.startup_tabs",
-        startup::startup_tabs,
-    )
-    .words(&["startup", "tabs", "fixed", "pin"]),
     Row::new(
         (P::TabsWindows, G::Windows, 20),
         "single-window",
