@@ -70,7 +70,17 @@ pub(super) fn update_card(
         .items_center()
         .gap(theme::s_8())
         .when(show_status, |d| {
-            d.child(
+            d.child(if matches!(state, UpdateState::Ready(..)) {
+                button(
+                    "update-header-restart",
+                    t!("update.ready_short"),
+                    true,
+                    |_, _, cx| {
+                        cx.stop_propagation();
+                        crate::update_quiet::restart_now(cx);
+                    },
+                )
+            } else {
                 div()
                     .text_size(theme::fs_12())
                     .text_color(if UpdateState::has_news(cx) {
@@ -78,8 +88,9 @@ pub(super) fn update_card(
                     } else {
                         theme::text_muted()
                     })
-                    .child(summary(&state)),
-            )
+                    .child(summary(&state))
+                    .into_any_element()
+            })
         })
         .child(refresh_btn)
         .into_any_element();

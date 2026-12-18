@@ -210,17 +210,17 @@ update.ready:
   ko: "%{version}을(를) 다운로드했습니다. 업데이트하려면 Arke를 다시 시작하세요"
   th: "ดาวน์โหลด %{version} แล้ว เริ่ม ArchasFileManager ใหม่เพื่ออัปเดต"
 update.ready_short:
-  en: Restart to update
-  zh-TW: "重新啟動以更新"
-  zh-CN: "重启以更新"
-  de: Zum Aktualisieren neu starten
-  es: Reiniciar para actualizar
-  pt-BR: Reiniciar para atualizar
-  ja: 再起動して更新
-  ru: "Перезапустить для обновления"
-  fr: "Redémarrer pour mettre à jour"
-  ko: "다시 시작하여 업데이트"
-  th: "เริ่มใหม่เพื่ออัปเดต"
+  en: Restart this app to update
+  zh-TW: "重新啟動此應用程式以更新"
+  zh-CN: "重启此应用以更新"
+  de: Diese App zum Aktualisieren neu starten
+  es: Reiniciar esta aplicación para actualizar
+  pt-BR: Reiniciar este app para atualizar
+  ja: このアプリを再起動して更新
+  ru: "Перезапустить приложение для обновления"
+  fr: "Redémarrer cette application pour mettre à jour"
+  ko: "이 앱을 다시 시작하여 업데이트"
+  th: "เริ่มแอปนี้ใหม่เพื่ออัปเดต"
 update.restart:
   en: Restart now
   zh-TW: "立即重新啟動"
