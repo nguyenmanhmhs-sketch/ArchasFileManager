@@ -36,10 +36,18 @@ impl Explorer {
         self.model.as_ref().map(|m| m.path.as_path())
     }
 
-    /// Relists if this folder is shown (after another pane changed it on a server).
+    /// Refreshes if this pane shows `path` (after another pane/tab changed it).
     pub(crate) fn reload_if_showing(&mut self, path: &Path, cx: &mut Context<Self>) {
-        if self.current_path() == Some(path) {
-            self.reload(cx);
+        if self
+            .current_path()
+            .is_some_and(|here| arke_core::path::same(here, path))
+        {
+            if self.on_remote() || arke_core::net::is_wsl(path) {
+                self.reload(cx);
+            } else {
+                self.dir_service.recheck();
+                self.expect_change_notice(cx);
+            }
         }
     }
 

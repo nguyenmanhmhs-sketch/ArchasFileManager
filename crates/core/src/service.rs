@@ -136,8 +136,8 @@ pub struct DirService {
     sink: Sink,
     probe: Option<Arc<dyn NetProbe>>,
     cache: Arc<Mutex<NetCache>>,
-    /// Recheck trigger for the current network folder ([`DirService::recheck`]).
-    recheck: Arc<Mutex<Option<flume::Sender<()>>>>,
+    /// On-demand recheck state for the current watched folder ([`DirService::recheck`]).
+    recheck: Arc<Mutex<Option<RecheckState>>>,
     /// The current folder's watch, to stop when it is left.
     watch_stop: Arc<Mutex<Option<watch_hub::WatchId>>>,
     /// How often watch and recheck threads woke up (tests check they don't poll).
@@ -149,8 +149,158 @@ pub struct DirService {
 const NET_CACHE_DIRS: usize = 32;
 /// Folders with more entries are not remembered (memory, and they are slow to list anyway).
 const NET_CACHE_MAX_ENTRIES: usize = 50_000;
-/// Network folders with more entries are not rechecked (every recheck transfers the whole listing).
-const NET_RECHECK_MAX_ENTRIES: usize = 10_000;
+/// Folders with more entries are not rechecked (every recheck transfers the whole listing).
+const RECHECK_MAX_ENTRIES: usize = 10_000;
+/// Fallback check interval only when the OS directory watch could not open for the folder.
+const WATCH_FALLBACK_INTERVAL: Duration = Duration::from_secs(2);
+const WATCH_FALLBACK_STEP: Duration = Duration::from_millis(200);
+
+type Fingerprint = (u8, u64, Option<std::time::SystemTime>, u32);
+
+struct RecheckState {
+    job: Job,
+    dir: PathBuf,
+    show_hidden: bool,
+    last: HashMap<Arc<str>, Fingerprint>,
+    running: bool,
+    pending: bool,
+}
+
+fn entry_fingerprint(e: &Entry) -> Fingerprint {
+    let kind = match e.kind {
+        crate::entry::EntryKind::Dir => 0,
+        crate::entry::EntryKind::File => 1,
+        crate::entry::EntryKind::Link { .. } => 2,
+    };
+    (kind, e.size, e.modified, e.attributes)
+}
+
+fn trigger_recheck(slot: &Arc<Mutex<Option<RecheckState>>>) {
+    let generation = match &mut *slot.lock() {
+        Some(state) if !state.job.is_stale() => {
+            if state.running {
+                state.pending = true;
+                return;
+            }
+            state.running = true;
+            state.job.generation
+        }
+        _ => return,
+    };
+    let worker_slot = Arc::clone(slot);
+    if std::thread::Builder::new()
+        .name(format!("recheck-{generation}"))
+        .spawn(move || run_recheck(&worker_slot))
+        .is_err()
+        && let Some(state) = slot.lock().as_mut()
+        && state.job.generation == generation
+    {
+        state.running = false;
+    }
+}
+
+fn run_recheck(slot: &Arc<Mutex<Option<RecheckState>>>) {
+    loop {
+        let (job, dir, show_hidden, last) = match &mut *slot.lock() {
+            Some(state) => {
+                if state.job.is_stale() {
+                    state.running = false;
+                    return;
+                }
+                state.pending = false;
+                (
+                    state.job.clone(),
+                    state.dir.clone(),
+                    state.show_hidden,
+                    state.last.clone(),
+                )
+            }
+            None => return,
+        };
+        job.woke();
+        let Some(DiffResult { delta, now }) = diff_dir(&job, &dir, show_hidden, &last) else {
+            if !keep_rechecking(slot, job.generation, None) {
+                return;
+            }
+            continue;
+        };
+        if !delta.is_empty() {
+            job.send(IoEvent::Delta {
+                generation: job.generation,
+                delta,
+            });
+        }
+        if !keep_rechecking(slot, job.generation, Some(now)) {
+            return;
+        }
+    }
+}
+
+struct DiffResult {
+    delta: Delta,
+    now: HashMap<Arc<str>, Fingerprint>,
+}
+
+fn diff_dir(
+    job: &Job,
+    dir: &Path,
+    show_hidden: bool,
+    last: &HashMap<Arc<str>, Fingerprint>,
+) -> Option<DiffResult> {
+    let iter = job.fs.read_dir(dir).ok()?;
+    let mut now: HashMap<Arc<str>, Fingerprint> = HashMap::with_capacity(last.len());
+    let mut upserts = Vec::new();
+    for entry in iter.filter_map(Result::ok) {
+        if job.is_stale() {
+            return None;
+        }
+        if entry.concealed(show_hidden) {
+            continue;
+        }
+        let fp = entry_fingerprint(&entry);
+        if last.get(&entry.name) != Some(&fp) {
+            upserts.push(entry.clone());
+        }
+        now.insert(entry.name, fp);
+        if now.len() > RECHECK_MAX_ENTRIES {
+            return None;
+        }
+    }
+    let removed: Vec<Arc<str>> = last
+        .keys()
+        .filter(|name| !now.contains_key(*name))
+        .cloned()
+        .collect();
+    Some(DiffResult {
+        delta: Delta { upserts, removed },
+        now,
+    })
+}
+
+fn keep_rechecking(
+    slot: &Arc<Mutex<Option<RecheckState>>>,
+    generation: Gen,
+    updated: Option<HashMap<Arc<str>, Fingerprint>>,
+) -> bool {
+    match &mut *slot.lock() {
+        Some(state) => {
+            if state.job.generation != generation || state.job.is_stale() {
+                state.running = false;
+                return false;
+            }
+            if let Some(now) = updated {
+                state.last = now;
+            }
+            if state.pending {
+                true
+            } else {
+                state.running = false;
+                false
+            }
+        }
+        None => false,
+    }
+}
 
 /// Recently listed network folders (memory only).
 #[derive(Default)]
@@ -224,12 +374,11 @@ impl DirService {
         }
     }
 
-    /// If the current folder is on the network, relists it and sends differences (call when
-    /// Arke regains focus). Returns without touching the network; listing runs in the background.
+    /// Relists the current watched folder on demand and sends differences (no-op if untouched).
+    /// Zero background polling: runs on a short-lived thread only when called (e.g. on focus
+    /// return, tab switch, or after an operation finishes).
     pub fn recheck(&self) {
-        if let Some(tx) = self.recheck.lock().as_ref() {
-            let _ = tx.try_send(());
-        }
+        trigger_recheck(&self.recheck);
     }
 
     /// Enables network handling (server probing, remembering network folders).
@@ -327,7 +476,7 @@ struct Job {
     sink: Sink,
     probe: Option<Arc<dyn NetProbe>>,
     cache: Arc<Mutex<NetCache>>,
-    recheck: Arc<Mutex<Option<flume::Sender<()>>>>,
+    recheck: Arc<Mutex<Option<RecheckState>>>,
     watch_stop: Arc<Mutex<Option<watch_hub::WatchId>>>,
     #[cfg(test)]
     wakeups: Arc<std::sync::atomic::AtomicUsize>,
@@ -631,6 +780,9 @@ impl Job {
             path.display()
         );
         let entries = Arc::new(entries);
+        if opts.watch && entries.len() <= RECHECK_MAX_ENTRIES {
+            self.arm_recheck(&path, &entries, opts.show_hidden);
+        }
         if network {
             self.remember_network(&path, &entries, opts, hidden_count);
         }
@@ -676,7 +828,7 @@ impl Job {
             *stop = Some(id);
         }
         let fs = Arc::clone(&self.fs);
-        let watched = watch_hub::Watched::new(self, dir.to_path_buf(), show_hidden);
+        let watched = watch_hub::Watched::new(self.clone(), dir.to_path_buf(), show_hidden);
         let _ = hub.send(watch_hub::Msg::Add(id, Box::new(watched)));
         let events = hub.clone();
         let opened = fs.watch_changes(
@@ -692,11 +844,49 @@ impl Job {
             Err(err) => {
                 log::warn!("cannot watch {}: {err}", dir.display());
                 let _ = hub.send(watch_hub::Msg::Stop(id));
+                let job = self.clone();
+                let _ = std::thread::Builder::new()
+                    .name(format!("watch-fallback-{}", job.generation))
+                    .spawn(move || {
+                        while !job.is_stale() {
+                            let steps = (WATCH_FALLBACK_INTERVAL.as_millis()
+                                / WATCH_FALLBACK_STEP.as_millis())
+                            .max(1);
+                            for _ in 0..steps {
+                                std::thread::sleep(WATCH_FALLBACK_STEP);
+                                if job.is_stale() {
+                                    return;
+                                }
+                            }
+                            trigger_recheck(&job.recheck);
+                        }
+                    });
             }
         }
     }
 
-    /// Network folder listed: remember it (shown first next time) and set up the recheck.
+    /// Snapshot state stored once a watched folder finishes listing, for zero-thread on-demand
+    /// diffing via [`DirService::recheck`].
+    fn arm_recheck(&self, path: &Path, entries: &Arc<Vec<Entry>>, show_hidden: bool) {
+        let last: HashMap<Arc<str>, Fingerprint> = entries
+            .iter()
+            .map(|e| (Arc::clone(&e.name), entry_fingerprint(e)))
+            .collect();
+        let mut slot = self.recheck.lock();
+        if self.is_stale() {
+            return;
+        }
+        *slot = Some(RecheckState {
+            job: self.clone(),
+            dir: path.to_path_buf(),
+            show_hidden,
+            last,
+            running: false,
+            pending: false,
+        });
+    }
+
+    /// Network folder listed: remember it (shown first next time).
     fn remember_network(
         &self,
         path: &Path,
@@ -704,23 +894,6 @@ impl Job {
         opts: ListOptions,
         hidden_count: usize,
     ) {
-        if opts.watch && entries.len() <= NET_RECHECK_MAX_ENTRIES {
-            let (tx, rx) = flume::bounded(1);
-            {
-                // Under the lock: a navigation since then has already cleared the slot.
-                let mut slot = self.recheck.lock();
-                if self.is_stale() {
-                    return;
-                }
-                *slot = Some(tx);
-            }
-            let job = self.clone();
-            let dir = path.to_path_buf();
-            let seen = Arc::clone(entries);
-            let _ = std::thread::Builder::new()
-                .name(format!("recheck-{}", self.generation))
-                .spawn(move || job.recheck_dir(&dir, &seen, opts.show_hidden, &rx));
-        }
         if entries.len() <= NET_CACHE_MAX_ENTRIES {
             self.cache.lock().put(
                 path,
@@ -732,73 +905,6 @@ impl Job {
                     hidden_count,
                 },
             );
-        }
-    }
-
-    /// Network folder recheck: on each signal, relist once and send only differences.
-    /// Skipped while the server is unreachable (the view is not cleared).
-    fn recheck_dir(
-        self,
-        dir: &Path,
-        first: &[Entry],
-        show_hidden: bool,
-        wake: &flume::Receiver<()>,
-    ) {
-        type Fingerprint = (EntryKindKey, u64, Option<std::time::SystemTime>, u32);
-        type EntryKindKey = u8;
-        let fingerprint = |e: &Entry| -> Fingerprint {
-            let kind = match e.kind {
-                crate::entry::EntryKind::Dir => 0,
-                crate::entry::EntryKind::File => 1,
-                crate::entry::EntryKind::Link { .. } => 2,
-            };
-            (kind, e.size, e.modified, e.attributes)
-        };
-        let mut last: HashMap<Arc<str>, Fingerprint> = first
-            .iter()
-            .map(|e| (Arc::clone(&e.name), fingerprint(e)))
-            .collect();
-        loop {
-            // Wait for a signal; leaving the folder drops the sender, which ends the wait.
-            let signal = wake.recv();
-            self.woke();
-            if signal.is_err() || self.is_stale() {
-                return;
-            }
-            let Ok(iter) = self.fs.read_dir(dir) else {
-                continue;
-            };
-            let mut now: HashMap<Arc<str>, Fingerprint> = HashMap::with_capacity(last.len());
-            let mut upserts = Vec::new();
-            for entry in iter.filter_map(Result::ok) {
-                if self.is_stale() {
-                    return;
-                }
-                if entry.concealed(show_hidden) {
-                    continue;
-                }
-                let fp = fingerprint(&entry);
-                if last.get(&entry.name) != Some(&fp) {
-                    upserts.push(entry.clone());
-                }
-                now.insert(entry.name, fp);
-                if now.len() > NET_RECHECK_MAX_ENTRIES {
-                    return;
-                }
-            }
-            let removed: Vec<Arc<str>> = last
-                .keys()
-                .filter(|name| !now.contains_key(*name))
-                .cloned()
-                .collect();
-            last = now;
-            if upserts.is_empty() && removed.is_empty() {
-                continue;
-            }
-            self.send(IoEvent::Delta {
-                generation: self.generation,
-                delta: Delta { upserts, removed },
-            });
         }
     }
 
@@ -1890,6 +1996,41 @@ mod tests {
         assert!(wait_for(&events, Duration::from_secs(2), |e| matches!(
             e,
             IoEvent::Listing { generation: g, complete: true, .. } if *g == generation
+        )));
+    }
+
+    #[test]
+    fn local_watched_folder_rechecks_on_demand_without_polling() {
+        let fs = FakeFs::new();
+        let dir = PathBuf::from(r"I:\My Drive");
+        fs.insert_dir(
+            &dir,
+            vec![
+                Entry::new("report.docx", crate::entry::EntryKind::File, 100, None, 0),
+                Entry::new("moved.pdf", crate::entry::EntryKind::File, 50, None, 0),
+            ],
+        );
+        let (svc, events) = service(Arc::clone(&fs) as Arc<dyn Fs>);
+        let generation = svc.navigate(dir.clone(), opts(true));
+        assert!(wait_for(&events, Duration::from_secs(2), |e| matches!(
+            e,
+            IoEvent::Listing { generation: g, complete: true, .. } if *g == generation
+        )));
+
+        // Simulate external modify + move away without any OS watch notification.
+        fs.remove(&dir, "moved.pdf");
+        fs.add_file(&dir, "report.docx", 250);
+        let calls = fs.read_dir_calls();
+        std::thread::sleep(Duration::from_millis(250));
+        assert_eq!(fs.read_dir_calls(), calls, "no background polling");
+
+        svc.recheck();
+        assert!(wait_for(&events, Duration::from_secs(2), |e| matches!(
+            e,
+            IoEvent::Delta { generation: g, delta }
+                if *g == generation
+                    && delta.upserts.iter().any(|u| &*u.name == "report.docx" && u.size == 250)
+                    && delta.removed.iter().any(|r| &**r == "moved.pdf")
         )));
     }
 }

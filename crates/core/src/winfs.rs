@@ -822,8 +822,11 @@ fn changes_of(records: Vec<ExtendedRecord>, root: &Path) -> Vec<Change> {
                 return Change::Removed(path);
             }
             let short = record.name.contains(&u16::from(b'~'));
+            let is_dir = record.attributes & FILE_ATTRIBUTE_DIRECTORY.0 != 0;
             match path.file_name() {
-                Some(name) if !short && record.attributes != 0 => {
+                Some(name)
+                    if !short && record.attributes != 0 && (is_dir || record.modified != 0) =>
+                {
                     let entry = record.entry(&name.to_string_lossy());
                     Change::Present(path, entry)
                 }

@@ -1117,7 +1117,7 @@ impl Explorer {
     /// [`CHANGE_NOTICE_WAIT`] (its watch told of the change), the folder is listed again. On one
     /// PC the watch told of nothing, and what Arke had just made only showed after F5 (#1130).
     /// Where the watch works the list has changed by then, and nothing more is done.
-    fn expect_change_notice(&mut self, cx: &mut Context<Self>) {
+    pub(super) fn expect_change_notice(&mut self, cx: &mut Context<Self>) {
         let Some(model) = self.model.as_ref() else {
             return;
         };
@@ -3280,20 +3280,45 @@ impl Explorer {
             matches!(result, Ok(OpOutcome::Done)),
             cx,
         );
-        let here = follow.dest.is_none() || follow.dest.as_deref() == self.current_path();
+        let mutated = matches!(
+            result,
+            Ok(OpOutcome::Done) | Err(crate::shell::ShellError::Items { .. })
+        );
         // Servers and WSL folders send no change notifications (#804): relist to show what the
-        // operation changed.
-        if self.current_path().is_some_and(sends_no_changes) {
-            self.reload(cx);
-        } else if follow.dest.is_some() && here && matches!(result, Ok(OpOutcome::Done)) {
-            self.expect_change_notice(cx);
-        }
-        if let Some(other) = follow
-            .touched
-            .clone()
-            .filter(|p| sends_no_changes(p) && Some(p.as_path()) != self.current_path())
-        {
-            cx.emit(super::ExplorerEvent::RemoteChanged(other));
+        // operation changed. On local, cloud, or shared folders, run an immediate diff recheck plus
+        // the safety-net reload so moved/modified files appear without pressing F5.
+        if mutated {
+            if self.current_path().is_some_and(sends_no_changes) {
+                self.reload(cx);
+            } else {
+                self.dir_service.recheck();
+                self.expect_change_notice(cx);
+            }
+            let cur = self.current_path();
+            let mut others: Vec<PathBuf> = Vec::new();
+            let mut push_other = |dir: &Path| {
+                if cur.is_none_or(|c| !arke_core::path::same(c, dir))
+                    && !others.iter().any(|p| arke_core::path::same(p, dir))
+                {
+                    others.push(dir.to_path_buf());
+                }
+            };
+            if let Some(dir) = follow.touched.as_deref() {
+                push_other(dir);
+            }
+            if let Some(dir) = follow.dest.as_deref() {
+                push_other(dir);
+            }
+            if let Some(op) = follow.op.as_deref() {
+                for src in removed_paths(op, &result) {
+                    if let Some(parent) = arke_core::path::parent(&src) {
+                        push_other(&parent);
+                    }
+                }
+            }
+            for other in others {
+                cx.emit(super::ExplorerEvent::RemoteChanged(other));
+            }
         }
         // Copied or moved items: select them where they landed.
         if let (Ok(OpOutcome::Done), false, Some((dir, names))) =
@@ -3320,6 +3345,7 @@ impl Explorer {
         );
         // What a failure offers to try again: nothing after running as administrator.
         let failed_op = follow.op.as_deref().filter(|_| !follow.elevated);
+        let here = follow.dest.is_none() || follow.dest.as_deref() == self.current_path();
         match result {
             // Too big for the Recycle Bin (or, off Windows, no trash where they are): kept, and
             // Arke asks about deleting them permanently (instead of the error toast); other

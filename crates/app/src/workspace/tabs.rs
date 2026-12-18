@@ -260,11 +260,17 @@ impl Workspace {
 
     pub(crate) fn activate(&mut self, ix: usize, window: &mut Window, cx: &mut Context<Self>) {
         if ix < self.tabs.len() {
-            if ix != self.active {
+            let switched = ix != self.active;
+            if switched {
                 self.opener_run = None;
             }
             self.active = ix;
             self.focus_active(window, cx);
+            if switched {
+                for pane in &self.tabs[ix].panes {
+                    pane.view.read(cx).recheck_network();
+                }
+            }
             cx.notify();
         }
     }
@@ -282,6 +288,7 @@ impl Workspace {
         if pane_ix < tab.panes.len() {
             tab.active_pane = pane_ix;
             self.active = tab_ix;
+            tab.panes[pane_ix].view.read(cx).recheck_network();
             self.focus_active(window, cx);
             cx.notify();
         }
