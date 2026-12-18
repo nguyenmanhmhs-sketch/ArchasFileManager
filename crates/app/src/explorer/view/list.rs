@@ -1722,13 +1722,19 @@ impl Explorer {
         } else {
             self.view().map_or(0, |v| v.len())
         };
+        let inline_filter = self.is_filtering()
+            && crate::settings::SettingsStore::global(cx)
+                .read(cx)
+                .settings
+                .type_to_filter;
         // A refresh just landed: the list fades back in from blank (#612), styled in place.
-        self.refresh_flash
+        let list = self
+            .refresh_flash
             .list(div(), window)
             .id("file-list")
             .debug_selector(|| "file-list".to_owned())
             .a11y_list(|| self.list_a11y_label(), count)
-            .key_context("FileList")
+            .when(inline_filter, |d| d.key_context("InlineFilter"))
             .track_focus(&self.list_focus)
             .relative()
             .flex()
@@ -1767,6 +1773,7 @@ impl Explorer {
             )
             .on_action(cx.listener(Self::open_context_menu_action))
             .on_action(cx.listener(Self::open_extended_context_menu_action))
+            .on_action(cx.listener(Self::backspace_filter_action))
             .on_key_down(cx.listener(Self::on_list_key_down))
             .on_action(cx.listener(Self::select_prev))
             .on_action(cx.listener(Self::select_next))
@@ -1827,7 +1834,14 @@ impl Explorer {
             ))
             .child(Self::render_zoom_capture(cx))
             // Input method text for the type-ahead, and what is being composed.
-            .children(self.render_list_ime(focused, cx))
+            .children(self.render_list_ime(focused, cx));
+        div()
+            .flex()
+            .flex_col()
+            .flex_1()
+            .min_h_0()
+            .key_context("FileList")
+            .child(list)
     }
 }
 

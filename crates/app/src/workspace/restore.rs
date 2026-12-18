@@ -1,6 +1,6 @@
 //! A window's start: the last session's tabs and the start location, once settings are read.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::time::Instant;
 
 use arke_core::NavKind;
@@ -24,6 +24,48 @@ impl Workspace {
         self.keep_pins_first();
         self.focus_active(window, cx);
         cx.notify();
+    }
+
+    /// Opens configured startup tabs that aren't already open in this window.
+    /// When `replace_only_tab` is true and only one tab is open, reuses it.
+    pub(crate) fn restore_startup_tabs(
+        &mut self,
+        startup_tabs: &[PathBuf],
+        replace_only_tab: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if startup_tabs.is_empty() {
+            return;
+        }
+        let open_paths: Vec<PathBuf> = if replace_only_tab && self.tabs.len() == 1 {
+            Vec::new()
+        } else {
+            self.tabs
+                .iter()
+                .filter_map(|t| {
+                    t.panes
+                        .get(t.active_pane)
+                        .and_then(|p| p.view.read(cx).display_path())
+                        .map(Path::to_path_buf)
+                })
+                .collect()
+        };
+        let session = crate::settings::Settings::session_from_paths(startup_tabs, &open_paths);
+        if session.tabs.is_empty() {
+            return;
+        }
+        if replace_only_tab
+            && self.tabs.len() == 1
+            && let Some(first) = session.tabs.first().and_then(|t| t.panes.first())
+        {
+            let first = first.clone();
+            self.active_view()
+                .update(cx, |v, cx| v.navigate(first, NavKind::New, cx));
+            self.restore_session(&session, window, cx);
+        } else {
+            self.restore_session_before(&session, window, cx);
+        }
     }
 
     /// Restores the last session's tabs before the tabs open now, which stay in front: the
@@ -170,6 +212,45 @@ impl Workspace {
         ids
     }
 
+    fn restore_around_asked(
+        &mut self,
+        store: &Entity<SettingsStore>,
+        start: crate::settings::StartLocation,
+        startup_tabs: &[PathBuf],
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if other_explorer_windows(cx) {
+            return;
+        }
+        let store = store.read(cx);
+        if start != crate::settings::StartLocation::LastSession {
+            let pinned = store.settings.last_pinned_tabs();
+            if !pinned.tabs.is_empty() {
+                self.restore_session_before(&pinned, window, cx);
+            }
+            self.restore_startup_tabs(startup_tabs, false, window, cx);
+            return;
+        }
+        let mut others = store.settings.last_windows();
+        let single_window = store.settings.single_window;
+        if others.is_empty() {
+            return;
+        }
+        if single_window {
+            let front = others.remove(0);
+            self.restore_session_before(&front.session, window, cx);
+        }
+        self.restore_startup_tabs(startup_tabs, false, window, cx);
+        if !others.is_empty() {
+            let services = self.services.clone();
+            let handle = window.window_handle();
+            cx.defer(move |cx| {
+                crate::app_windows::open_session_windows(cx, &services, others, handle);
+            });
+        }
+    }
+
     /// Settings loaded: if no path was given and the start location is the last session, switch once.
     pub(super) fn start_from_settings(
         &mut self,
@@ -180,49 +261,28 @@ impl Workspace {
         if self.startup == Startup::Done {
             return;
         }
-        let store = store.read(cx);
-        if !store.loaded {
+        let loaded = store.read(cx).loaded;
+        if !loaded {
             return;
         }
         let startup = std::mem::replace(&mut self.startup, Startup::Done);
-        let start = crate::update::start_location(store.settings.start_location);
+        let (start, startup_tabs) = {
+            let s = &store.read(cx).settings;
+            (
+                crate::update::start_location(s.start_location),
+                s.startup_tabs.clone(),
+            )
+        };
         crate::update::start_handled();
-        if let Some(place) = self.place_from_settings(startup, start, &store.settings, cx) {
+        if let Some(place) = self.place_from_settings(startup, start, &store.read(cx).settings, cx)
+        {
             crate::window_place::move_to_place(window, place, cx);
         }
         if startup == Startup::AroundAsked {
-            // Opened on a folder before the settings were read: the last session comes back
-            // around it, as when they are read in time (`open_explorer_window`).
-            if other_explorer_windows(cx) {
-                return;
-            }
-            if start != crate::settings::StartLocation::LastSession {
-                // Only the pinned tabs come back, in front of the folder asked for.
-                let pinned = store.settings.last_pinned_tabs();
-                if !pinned.tabs.is_empty() {
-                    self.restore_session_before(&pinned, window, cx);
-                }
-                return;
-            }
-            let mut others = store.settings.last_windows();
-            let single_window = store.settings.single_window;
-            if others.is_empty() {
-                return;
-            }
-            if single_window {
-                // This window takes the one used last, with the folder in front.
-                let front = others.remove(0);
-                self.restore_session_before(&front.session, window, cx);
-            }
-            if !others.is_empty() {
-                let services = self.services.clone();
-                let handle = window.window_handle();
-                cx.defer(move |cx| {
-                    crate::app_windows::open_session_windows(cx, &services, others, handle);
-                });
-            }
+            self.restore_around_asked(store, start, &startup_tabs, window, cx);
             return;
         }
+        let store = store.read(cx);
         // Pinned tabs come back whatever the start location is; with the last tabs they are part
         // of the session, and another open window has them already.
         let mut pinned = None;
@@ -231,7 +291,13 @@ impl Workspace {
         }
         match start {
             crate::settings::StartLocation::Home => {}
-            crate::settings::StartLocation::HomePage => self.open_home_as(false, true, window, cx),
+            crate::settings::StartLocation::HomePage => {
+                if startup_tabs.is_empty() || other_explorer_windows(cx) {
+                    self.open_home_as(false, true, window, cx);
+                } else {
+                    self.restore_startup_tabs(&startup_tabs, true, window, cx);
+                }
+            }
             crate::settings::StartLocation::LastFolder => {
                 if let Some(last) = store.last_session_folder.clone() {
                     self.active_view()
@@ -248,15 +314,18 @@ impl Workspace {
                 // This window takes the one used last; the others open behind it.
                 let mut others = store.settings.last_windows();
                 if others.is_empty() {
+                    self.restore_startup_tabs(&startup_tabs, true, window, cx);
                     return;
                 }
                 let front = others.remove(0);
                 let Some(first) = front.first_folder().cloned() else {
+                    self.restore_startup_tabs(&startup_tabs, true, window, cx);
                     return;
                 };
                 self.active_view()
                     .update(cx, |v, cx| v.navigate(first, NavKind::New, cx));
                 self.restore_session(&front.session, window, cx);
+                self.restore_startup_tabs(&startup_tabs, false, window, cx);
                 if !others.is_empty() {
                     let services = self.services.clone();
                     let handle = window.window_handle();
@@ -270,6 +339,12 @@ impl Workspace {
         // and it stays the active one.
         if let Some(pinned) = pinned {
             self.restore_session_before(&pinned, window, cx);
+        }
+        if start != crate::settings::StartLocation::LastSession
+            && start != crate::settings::StartLocation::HomePage
+            && !other_explorer_windows(cx)
+        {
+            self.restore_startup_tabs(&startup_tabs, false, window, cx);
         }
     }
 

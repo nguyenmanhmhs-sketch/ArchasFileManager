@@ -199,7 +199,7 @@ pub(crate) fn open_explorer_window(
     // touch locations that might block. No path given: if settings say "last location/last tabs",
     // open there (switching once settings finish loading).
     let first_window = cx.windows().is_empty();
-    let (last, mut sessions, pinned, place, remembered, single_window, loaded) = {
+    let (last, mut sessions, pinned, place, remembered, single_window, loaded, start, has_startup) = {
         let store = settings::SettingsStore::global(cx).read(cx);
         let start = update::start_location(store.settings.start_location);
         let last =
@@ -230,6 +230,10 @@ pub(crate) fn open_explorer_window(
         let place = (first_window && bench.is_none())
             .then(|| store.settings.window.clone())
             .flatten();
+        let has_startup = store.loaded
+            && first_window
+            && bench.is_none()
+            && !store.settings.startup_tabs.is_empty();
         if store.loaded {
             update::start_handled();
         }
@@ -241,6 +245,8 @@ pub(crate) fn open_explorer_window(
             store.settings.window.clone(),
             store.settings.single_window,
             store.loaded,
+            start,
+            has_startup,
         )
     };
     // In single window mode the session comes back as usual, and what was asked for opens as a tab
@@ -273,6 +279,14 @@ pub(crate) fn open_explorer_window(
             if let Some(pinned) = &pinned {
                 workspace.restore_session_before(pinned, window, cx);
             }
+            if has_startup {
+                let tabs = settings::SettingsStore::global(cx)
+                    .read(cx)
+                    .settings
+                    .startup_tabs
+                    .clone();
+                workspace.restore_startup_tabs(&tabs, false, window, cx);
+            }
             // Settings not read yet: the last session may still come back around this window.
             if wait_for_session {
                 workspace.restore_session_when_read();
@@ -285,7 +299,39 @@ pub(crate) fn open_explorer_window(
         return Some(handle);
     }
     // This window takes the one used last; the others open behind it once it is up.
-    let front = (!sessions.is_empty()).then(|| sessions.remove(0));
+    let mut front = (!sessions.is_empty()).then(|| sessions.remove(0));
+    let mut startup_after = false;
+    if has_startup {
+        let startup = settings::SettingsStore::global(cx)
+            .read(cx)
+            .settings
+            .startup_tabs_session(&[]);
+        if !startup.tabs.is_empty() {
+            if let Some(w) = &mut front {
+                for tab in startup.tabs {
+                    let already = w.session.tabs.iter().any(|existing| {
+                        existing
+                            .panes
+                            .first()
+                            .zip(tab.panes.first())
+                            .is_some_and(|(a, b)| arke_core::path::same(a, b))
+                    });
+                    if !already {
+                        w.session.tabs.push(tab);
+                    }
+                }
+            } else if start == settings::StartLocation::HomePage
+                || start == settings::StartLocation::LastSession
+            {
+                front = Some(settings::SessionWindow {
+                    session: startup,
+                    place: None,
+                });
+            } else {
+                startup_after = true;
+            }
+        }
+    }
     let start_default = last.is_none() && front.is_none();
     let path = last
         .or_else(|| front.as_ref().and_then(|w| w.first_folder().cloned()))
@@ -309,6 +355,16 @@ pub(crate) fn open_explorer_window(
     if let Some(pinned) = pinned.filter(|_| !start_default) {
         let _ = handle.update(cx, |workspace, window, cx| {
             workspace.restore_session_before(&pinned, window, cx);
+        });
+    }
+    if startup_after {
+        let _ = handle.update(cx, |workspace, window, cx| {
+            let tabs = settings::SettingsStore::global(cx)
+                .read(cx)
+                .settings
+                .startup_tabs
+                .clone();
+            workspace.restore_startup_tabs(&tabs, false, window, cx);
         });
     }
     if let Some(asked) = as_tab {

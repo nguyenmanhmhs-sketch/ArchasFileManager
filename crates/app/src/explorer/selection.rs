@@ -1220,10 +1220,68 @@ impl Explorer {
         }
     }
 
-    /// Type-to-select with `text`, typed or committed by an input method (`list_ime.rs`). False
-    /// when the list takes no type-ahead now: Space outside a name being typed, searching or
-    /// filtering (the keys go to the search box), nothing listed.
+    /// Handles Backspace while inline type-to-filter is active (`InlineFilter` key context).
+    pub(super) fn backspace_filter_action(
+        &mut self,
+        _: &super::BackspaceFilter,
+        _: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if self.press.rename.is_some() || self.confirm_dialog.is_open() {
+            return;
+        }
+        self.backspace_inline_filter(cx);
+    }
+
+    fn append_inline_filter(&mut self, text: &str, cx: &mut Context<Self>) {
+        self.query.push_str(text);
+        let next = self.query.clone();
+        self.filter_input
+            .update(cx, |input, cx| input.set_text(next, cx));
+        self.ensure_filtered(cx);
+        self.resolve_cursor();
+        if self.cursor.is_none() && self.list_len() > 0 {
+            self.select_index(0, cx);
+        }
+        self.scroll_to_top();
+        cx.notify();
+    }
+
+    fn backspace_inline_filter(&mut self, cx: &mut Context<Self>) {
+        self.query.pop();
+        if self.query.is_empty() {
+            self.reset_filter(cx);
+        } else {
+            let next = self.query.clone();
+            self.filter_input
+                .update(cx, |input, cx| input.set_text(next, cx));
+            self.ensure_filtered(cx);
+            self.resolve_cursor();
+            self.scroll_to_top();
+        }
+        cx.notify();
+    }
+
+    /// Type-to-select (or inline type-to-filter when `type_to_filter` is enabled) with `text`,
+    /// typed or committed by an input method (`list_ime.rs`).
     pub(super) fn type_ahead(&mut self, text: &str, cx: &mut Context<Self>) -> bool {
+        if crate::settings::SettingsStore::global(cx)
+            .read(cx)
+            .settings
+            .type_to_filter
+        {
+            if self.search.mode {
+                return false;
+            }
+            if text == " " && !self.is_filtering() {
+                return false;
+            }
+            if self.view().is_none() {
+                return false;
+            }
+            self.append_inline_filter(text, cx);
+            return true;
+        }
         // Space starts no type-ahead: it is the Quick Look command's key (`space_preview_action`),
         // and with that key cleared it does nothing. Inside a name being typed it is a letter.
         if text == " " && !self.typeahead.is_typing(Instant::now()) {

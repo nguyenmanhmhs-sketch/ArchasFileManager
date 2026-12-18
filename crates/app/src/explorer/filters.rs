@@ -25,8 +25,8 @@ use arke_core::index_query::{
 };
 use arke_core::{Entry, Gen, SortSpec};
 use gpui::{
-    AnimationExt as _, AnyElement, Bounds, ClickEvent, Context, Focusable as _, MouseButton,
-    MouseDownEvent, Pixels, Task, Window, canvas, div, prelude::*, svg,
+    AnyElement, Bounds, ClickEvent, Context, Focusable as _, Pixels, Task, Window, canvas, div,
+    prelude::*, svg,
 };
 use rust_i18n::t;
 
@@ -471,6 +471,7 @@ impl Explorer {
     pub(super) fn render_filter_section(
         &self,
         cursor: Option<PanelItem>,
+        keyboard: bool,
         cx: &mut Context<Self>,
     ) -> AnyElement {
         let clear = self.any_filter().then(|| {
@@ -507,6 +508,7 @@ impl Explorer {
                     .children(buttons),
             )
             .child(self.contents_row(cursor == Some(PanelItem::Contents), cx))
+            .children(self.render_inline_filter_choices(keyboard, cx))
             .into_any_element()
     }
 
@@ -604,100 +606,38 @@ impl Explorer {
             .into_any_element()
     }
 
-    /// Row `ix` of `facet`'s menu (`count` rows): a check on the current choice, `at` the
-    /// keyboard row (`focused`: reported as focused).
-    fn menu_option(
-        facet: Facet,
-        ix: usize,
-        count: usize,
-        choice: MenuChoice,
-        focused: bool,
-        at: bool,
-        cx: &mut Context<Self>,
-    ) -> AnyElement {
-        crate::components::DropdownOption::new((facet_id(facet), ix), choice.label)
-            .selected(choice.selected)
-            .highlighted(at)
-            .focused(focused)
-            .position(ix, count)
-            .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
-                this.pick_menu_choice(facet, ix, window, cx);
-            }))
-            .into_any_element()
-    }
-
-    /// The open filter's menu, placed under its button. Drawn last inside the panel so it covers
-    /// what is below; `keyboard`: the panel has focus (the cursor row is reported as focused).
-    pub(super) fn render_filter_menu(
+    /// Inline choice chips for the expanded filter facet (rendered inside the inline panel,
+    /// without a floating popup).
+    fn render_inline_filter_choices(
         &self,
         keyboard: bool,
         cx: &mut Context<Self>,
     ) -> Option<AnyElement> {
         let facet = self.panel.menu?;
-        let (left, top) = {
-            let g = self.panel.geometry.borrow();
-            let (panel, button) = (g.panel?, g.buttons[facet_slot(facet)]?);
-            // Under the button, but not past the panel's right edge (the window edge may be
-            // right there).
-            let room = (panel.size.width - theme::filter_menu_w()).max(gpui::px(0.));
-            (
-                (button.left() - panel.left()).min(room),
-                button.bottom() - panel.top() + theme::s_4(),
-            )
-        };
         let choices = self.menu_choices(facet);
-        let count = choices.len();
-        let mut rows: Vec<AnyElement> = Vec::with_capacity(count + 1);
-        for (ix, choice) in choices.into_iter().enumerate() {
+        let chips = choices.into_iter().enumerate().map(|(ix, choice)| {
             let at = ix == self.panel.menu_cursor;
-            rows.push(Self::menu_option(
-                facet,
-                ix,
-                count,
-                choice,
-                keyboard && at,
-                self.panel.menu_keys && at,
-                cx,
-            ));
-            // "Any …" stands apart from the choices.
-            if ix == 0 {
-                rows.push(crate::components::dropdown_divider().into_any_element());
-            }
-        }
+            crate::components::Button::new(("filter-inline-choice", ix), choice.label)
+                .variant(if choice.selected {
+                    crate::components::ButtonVariant::Primary
+                } else {
+                    crate::components::ButtonVariant::Standard
+                })
+                .into_div()
+                .when(keyboard && at, |d| d.shadow(theme::focus_ring()))
+                .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
+                    this.pick_menu_choice(facet, ix, window, cx);
+                }))
+                .into_any_element()
+        });
         Some(
             div()
-                .absolute()
-                .left(left)
-                .top(top)
-                .child(
-                    crate::components::Dropdown::new(("filter-menu", facet_slot(facet)), count)
-                        .label(facet_name(facet).into_owned())
-                        .min_w(theme::filter_menu_w())
-                        .children(rows)
-                        .into_div()
-                        .on_mouse_down(MouseButton::Left, |_: &MouseDownEvent, _, cx| {
-                            cx.stop_propagation();
-                        })
-                        // A press anywhere else closes it, like any menu. Its own button is left
-                        // to the button's click, which closes it (closing here would reopen it).
-                        .on_mouse_down_out({
-                            let geometry = Rc::clone(&self.panel.geometry);
-                            cx.listener(move |this, e: &MouseDownEvent, _, cx| {
-                                let on_button = geometry.borrow().buttons[facet_slot(facet)]
-                                    .is_some_and(|b| b.contains(&e.position));
-                                if !on_button && this.panel.menu == Some(facet) {
-                                    this.panel.menu = None;
-                                    cx.notify();
-                                }
-                            })
-                        })
-                        // A dropdown's list appears as a menu does: a short fade in place.
-                        .with_animation(
-                            ("filter-menu-appear", facet_slot(facet)),
-                            crate::motion::menu_enter(),
-                            crate::motion::fade_in,
-                        ),
-                )
+                .flex()
+                .flex_wrap()
+                .items_center()
+                .gap(theme::s_8())
+                .pt(theme::s_4())
+                .children(chips)
                 .into_any_element(),
         )
     }

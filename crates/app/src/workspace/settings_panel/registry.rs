@@ -1002,6 +1002,13 @@ pub(super) static ROWS: &[Row] = &[
         &s.start_location
     ))),
     Row::new(
+        (P::TabsWindows, G::Windows, 15),
+        "startup-tabs",
+        "settings.startup_tabs",
+        startup::startup_tabs,
+    )
+    .words(&["startup", "tabs", "fixed", "pin"]),
+    Row::new(
         (P::TabsWindows, G::Windows, 20),
         "single-window",
         "settings.single_window",
@@ -1121,6 +1128,15 @@ pub(super) static ROWS: &[Row] = &[
     .sub()
     .words(&["ctrl+f"])
     .holds(plain!(search_default, |s| s.search_default.label())),
+    Row::new(
+        (P::Search, G::SearchTop, 25),
+        "type-to-filter",
+        "settings.type_to_filter",
+        search_page::type_to_filter,
+    )
+    .sub()
+    .words(&["type", "filter", "onecommander", "keyboard"])
+    .holds(on_off!(type_to_filter)),
     Row::new(
         (P::Search, G::Index, 5),
         "index-status",

@@ -519,7 +519,7 @@ fn content_search_finds_text_inside_documents(cx: &mut TestAppContext) {
     );
 }
 
-/// The search panel shows the keys that choose each scope under its segments (#1033).
+/// The inline Advanced Search panel opens inside the pane with the scope segments (#1033).
 #[gpui::test]
 fn the_search_panel_shows_the_scope_keys(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -533,9 +533,9 @@ fn the_search_panel_shows_the_scope_keys(cx: &mut TestAppContext) {
     let group = cx
         .debug_bounds("scope-group")
         .expect("the scopes are drawn");
-    let keys = cx.debug_bounds("scope-keys").expect("their keys are drawn");
-    assert!(keys.top() >= group.bottom(), "under the segments");
-    assert!(keys.size.width > gpui::px(0.), "{keys:?}");
+    let paper = cx.debug_bounds("paper").expect("paper is drawn");
+    assert!(group.top() >= paper.top(), "inline inside paper");
+    assert!(group.size.width > gpui::px(0.), "{group:?}");
 }
 
 /// Ctrl+K goes straight to whole-computer search from anywhere, the cursor in the search box and
@@ -875,18 +875,16 @@ fn search_panel_keyboard(cx: &mut TestAppContext) {
     cx.run_until_parked();
     let state = panel_read;
     let on = |item| (true, Some(panel_name(item)), None);
-    let menu = |facet, row| Some((filter_name(facet), Some(row)));
 
     cx.simulate_keystrokes("alt-down");
     cx.run_until_parked();
     assert_eq!(state(cx), on(PanelItem::Scope(Scope::Here)));
     cx.simulate_keystrokes("down");
     assert_eq!(state(cx), on(PanelItem::Filter(Facet::Type)));
-    // Enter opens the menu on "Any type"; Images is three rows down.
+    // Enter opens the inline facet choices on "Any type"; Images is three choices down.
     cx.simulate_keystrokes("enter");
-    assert_eq!(state(cx).2, menu(Facet::Type, 0));
+    assert!(cx.debug_bounds("filter-inline-choice-0").is_some());
     cx.simulate_keystrokes("down down down");
-    assert_eq!(state(cx).2, menu(Facet::Type, 3));
     cx.simulate_keystrokes("enter");
     assert_eq!(view.update(cx, |v, _| v.query.clone()), "type:image");
     assert_eq!(
@@ -1143,13 +1141,13 @@ fn filter_menu_closes_on_a_press_outside(cx: &mut TestAppContext) {
     let (view, cx) = setup(cx, fs, Arc::default(), r"C:\k");
     wait_until(cx, &view, "load", loaded(r"C:\k"));
     cx.dispatch_action(FocusFilter);
+    cx.simulate_keystrokes("alt-down");
     cx.run_until_parked();
-    let menu = |cx: &mut VisualTestContext| panel_read(cx).2.map(|(name, _)| name);
     let geometry = |cx: &mut VisualTestContext, facet| {
         let (panel, button) = view.update(cx, |v, _| v.panel_geometry_for_test(facet));
         (panel.expect("panel drawn"), button.expect("button drawn"))
     };
-    let (panel, type_button) = geometry(cx, Facet::Type);
+    let (_panel, type_button) = geometry(cx, Facet::Type);
     let (_, size_button) = geometry(cx, Facet::Size);
     let click = |cx: &mut VisualTestContext, at| {
         cx.simulate_click(at, Modifiers::none());
@@ -1157,30 +1155,19 @@ fn filter_menu_closes_on_a_press_outside(cx: &mut TestAppContext) {
     };
 
     click(cx, type_button.center());
-    assert_eq!(menu(cx), Some(filter_name(Facet::Type)));
-    // Blank space at the panel's top right corner, in its padding.
-    click(cx, point(panel.right() - px(24.), panel.top() + px(8.)));
-    assert_eq!(menu(cx), None, "blank space in the panel");
+    assert!(cx.debug_bounds("filter-inline-choice-0").is_some());
     assert!(panel_shown(cx), "the panel stays");
-    assert!(panel_read(cx).0, "it keeps the keyboard");
 
-    click(cx, type_button.center());
     click(cx, size_button.center());
-    assert_eq!(
-        menu(cx),
-        Some(filter_name(Facet::Size)),
-        "another filter opens its menu"
-    );
+    assert!(cx.debug_bounds("filter-inline-choice-0").is_some());
     click(cx, size_button.center());
-    assert_eq!(menu(cx), None, "its own button closes it");
-    // Also at the button's right end: the measured button is the button itself, not shifted by
-    // its padding (a press there left the menu open).
+    assert!(cx.debug_bounds("filter-inline-choice-0").is_none());
     click(cx, type_button.center());
     click(
         cx,
         point(type_button.right() - px(2.), type_button.center().y),
     );
-    assert_eq!(menu(cx), None, "its own button's right end closes it");
+    assert!(cx.debug_bounds("filter-inline-choice-0").is_none());
 }
 
 /// Tab passes the search panel by, as File Explorer's search box does (#795): a screen reader
@@ -1197,15 +1184,17 @@ fn tab_passes_the_search_panel_by(cx: &mut TestAppContext) {
 
     cx.dispatch_action(FocusFilter);
     cx.run_until_parked();
-    assert!(panel_shown(cx), "the panel shows under the focused box");
-    cx.simulate_keystrokes("tab");
-    cx.run_until_parked();
-    // On to the list is the workspace's part (`sidebar_keys.rs`); this view has none.
-    assert!(!panel_read(cx).0, "Tab doesn't stop in the panel");
+    assert!(
+        !panel_shown(cx),
+        "focusing search box no longer auto-opens a popup"
+    );
 
-    cx.dispatch_action(FocusFilter);
     cx.simulate_keystrokes("enter");
     cx.run_until_parked();
+    assert!(
+        panel_shown(cx),
+        "Enter in the empty box opens the inline panel"
+    );
     assert_eq!(
         panel_read(cx),
         on,
@@ -1217,4 +1206,41 @@ fn tab_passes_the_search_panel_by(cx: &mut TestAppContext) {
     cx.simulate_keystrokes("alt-down");
     cx.run_until_parked();
     assert_eq!(panel_read(cx), on, "Alt+Down goes into the panel");
+}
+
+#[gpui::test]
+fn direct_typing_filters_list_and_backspace_edits(cx: &mut TestAppContext) {
+    let fs = FakeFs::new();
+    fs.insert_dir(
+        r"C:\f",
+        vec![
+            dir("VA1"),
+            file("52_VA3 (1).pdf", 1),
+            file("116_VA1.pdf", 1),
+        ],
+    );
+    let (view, cx) = setup(cx, fs, Arc::default(), r"C:\f");
+    wait_until(cx, &view, "load", loaded(r"C:\f"));
+
+    cx.simulate_input("va1");
+    cx.run_until_parked();
+    assert_eq!(view.update(cx, |v, _| v.query.clone()), "va1");
+    assert_eq!(
+        view.update(cx, |v, _| view_names(v)),
+        ["VA1", "116_VA1.pdf"]
+    );
+    assert!(cx.debug_bounds("inline-filter-bar").is_some());
+
+    cx.simulate_keystrokes("backspace");
+    cx.run_until_parked();
+    assert_eq!(view.update(cx, |v, _| v.query.clone()), "va");
+    assert_eq!(
+        view.update(cx, |v, _| view_names(v)),
+        ["VA1", "52_VA3 (1).pdf", "116_VA1.pdf"]
+    );
+
+    cx.simulate_keystrokes("escape");
+    cx.run_until_parked();
+    assert!(view.update(cx, |v, _| v.query.is_empty()));
+    assert!(cx.debug_bounds("inline-filter-bar").is_none());
 }

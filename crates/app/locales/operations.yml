@@ -1207,6 +1207,54 @@ notice.paths_copied_other:
   fr: "%{count} chemins copiés"
   ko: "경로 %{count}개를 복사했습니다"
   th: "คัดลอก %{count} พาธแล้ว"
+notice.items_copied_one:
+  en: "Copied 1 item to clipboard"
+  zh-TW: "已複製 1 個項目到剪貼簿"
+  zh-CN: "已复制 1 个项目到剪贴板"
+  de: 1 Element in die Zwischenablage kopiert
+  es: 1 elemento copiado al portapapeles
+  pt-BR: 1 item copiado para a área de transferência
+  ja: 1 個の項目をクリップボードにコピーしました
+  ru: "Скопирован 1 элемент в буфер обмена"
+  fr: "1 élément copié dans le presse-papiers"
+  ko: "항목 1개를 클립보드에 복사했습니다"
+  th: "คัดลอก 1 รายการไปยังคลิปบอร์ดแล้ว"
+notice.items_copied_other:
+  en: "Copied %{count} items to clipboard"
+  zh-TW: "已複製 %{count} 個項目到剪貼簿"
+  zh-CN: "已复制 %{count} 个项目到剪贴板"
+  de: "%{count} Elemente in die Zwischenablage kopiert"
+  es: "%{count} elementos copiados al portapapeles"
+  pt-BR: "%{count} itens copiados para a área de transferência"
+  ja: "%{count} 個の項目をクリップボードにコピーしました"
+  ru: "Скопировано элементов в буфер обмена: %{count}"
+  fr: "%{count} éléments copiés dans le presse-papiers"
+  ko: "항목 %{count}개를 클립보드에 복사했습니다"
+  th: "คัดลอก %{count} รายการไปยังคลิปบอร์ดแล้ว"
+notice.items_cut_one:
+  en: "Cut 1 item to clipboard"
+  zh-TW: "已剪下 1 個項目到剪貼簿"
+  zh-CN: "已剪切 1 个项目到剪贴板"
+  de: 1 Element in die Zwischenablage ausgeschnitten
+  es: 1 elemento cortado al portapapeles
+  pt-BR: 1 item recortado para a área de transferência
+  ja: 1 個の項目をクリップボードに切り取りました
+  ru: "Вырезан 1 элемент в буфер обмена"
+  fr: "1 élément coupé dans le presse-papiers"
+  ko: "항목 1개를 클립보드로 잘라냈습니다"
+  th: "ตัด 1 รายการไปยังคลิปบอร์ดแล้ว"
+notice.items_cut_other:
+  en: "Cut %{count} items to clipboard"
+  zh-TW: "已剪下 %{count} 個項目到剪貼簿"
+  zh-CN: "已剪切 %{count} 个项目到剪贴板"
+  de: "%{count} Elemente in die Zwischenablage ausgeschnitten"
+  es: "%{count} elementos cortados al portapapeles"
+  pt-BR: "%{count} itens recortados para a área de transferência"
+  ja: "%{count} 個の項目をクリップボードに切り取りました"
+  ru: "Вырезано элементов в буфер обмена: %{count}"
+  fr: "%{count} éléments coupés dans le presse-papiers"
+  ko: "항목 %{count}개를 클립보드로 잘라냈습니다"
+  th: "ตัด %{count} รายการไปยังคลิปบอร์ดแล้ว"
 notice.recycled_one:
   en: "Moved to Recycle Bin"
   zh-TW: "已移到資源回收筒"

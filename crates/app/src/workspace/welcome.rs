@@ -441,6 +441,7 @@ impl Render for WelcomePage {
             blocks.push(heading());
             blocks.push(self.summary(s, cx));
             blocks.push(self.actions(s, cx));
+            blocks.push(quick_guide_section());
             if self.customize {
                 blocks.push(self.source_section(s, window, cx));
                 blocks.push(self.look_section(s, window, cx));
@@ -494,6 +495,148 @@ impl Render for WelcomePage {
                     .map(|block| div().w_full().max_w(px(760.)).child(block)),
             )
     }
+}
+
+/// Visual quick guide & key features cards for first-time users and revisiting anytime.
+fn quick_guide_section() -> AnyElement {
+    let cards: [(&str, Icon, &str, &str, &[&str]); 6] = [
+        (
+            "welcome-guide-filter",
+            Icon::Search,
+            "welcome.guide_filter_title",
+            "welcome.guide_filter_desc",
+            &["A–Z", "Alt+Down", "Esc"],
+        ),
+        (
+            "welcome-guide-sidebar",
+            Icon::FolderPlus,
+            "welcome.guide_sidebar_title",
+            "welcome.guide_sidebar_desc",
+            &["+"],
+        ),
+        (
+            "welcome-guide-tabs",
+            Icon::Split,
+            "welcome.guide_tabs_title",
+            "welcome.guide_tabs_desc",
+            &["Ctrl+T", "F3"],
+        ),
+        (
+            "welcome-guide-preview",
+            Icon::Preview,
+            "welcome.guide_preview_title",
+            "welcome.guide_preview_desc",
+            &["Space", "Ctrl+Shift+C"],
+        ),
+        (
+            "welcome-guide-nav",
+            Icon::ArrowUp,
+            "welcome.guide_nav_title",
+            "welcome.guide_nav_desc",
+            &["Ctrl+P"],
+        ),
+        (
+            "welcome-guide-dialog",
+            Icon::Bolt,
+            "welcome.guide_dialog_title",
+            "welcome.guide_dialog_desc",
+            &["Ctrl+G"],
+        ),
+    ];
+    let grid_rows = cards.chunks(2).map(|pair| {
+        div().flex().gap(theme::s_12()).children(
+            pair.iter()
+                .map(|&(id, icon, title, desc, keys)| guide_card(id, icon, title, desc, keys)),
+        )
+    });
+    div()
+        .id("welcome-quick-guide")
+        .debug_selector(|| "welcome-quick-guide".to_owned())
+        .pt(theme::s_8())
+        .flex()
+        .flex_col()
+        .gap(theme::s_12())
+        .child(
+            div()
+                .flex()
+                .flex_col()
+                .gap(theme::s_2())
+                .child(
+                    div()
+                        .text_size(theme::fs_15())
+                        .font_weight(gpui::FontWeight::SEMIBOLD)
+                        .text_color(theme::text())
+                        .child(t!("welcome.guide_title").into_owned()),
+                )
+                .child(
+                    div()
+                        .text_size(theme::fs_12())
+                        .text_color(theme::text_subtle())
+                        .child(t!("welcome.guide_subtitle").into_owned()),
+                ),
+        )
+        .children(grid_rows)
+        .into_any_element()
+}
+
+fn guide_card(
+    id: &'static str,
+    icon: Icon,
+    title_key: &str,
+    desc_key: &str,
+    keys: &[&str],
+) -> AnyElement {
+    div()
+        .id(id)
+        .flex_1()
+        .min_w_0()
+        .p(theme::s_12())
+        .rounded(theme::r_8())
+        .bg(theme::card())
+        .border_1()
+        .border_color(theme::line())
+        .flex()
+        .flex_col()
+        .gap(theme::s_6())
+        .child(
+            div()
+                .flex()
+                .items_center()
+                .gap(theme::s_8())
+                .child(
+                    svg()
+                        .path(icon.path())
+                        .size(theme::icon())
+                        .text_color(theme::signal_line()),
+                )
+                .child(
+                    div()
+                        .flex_1()
+                        .min_w_0()
+                        .text_size(theme::fs_13())
+                        .font_weight(gpui::FontWeight::MEDIUM)
+                        .text_color(theme::text())
+                        .child(t!(title_key).into_owned()),
+                )
+                .child(
+                    div()
+                        .flex_none()
+                        .flex()
+                        .items_center()
+                        .gap(theme::s_4())
+                        .children(
+                            keys.iter()
+                                .map(|k| crate::components::Keycap::new((*k).to_owned())),
+                        ),
+                ),
+        )
+        .child(
+            div()
+                .text_size(theme::fs_12())
+                .text_color(theme::text_muted())
+                .child(t!(desc_key).into_owned()),
+        )
+        .into_any_element()
 }
 
 /// The page's title and its line.

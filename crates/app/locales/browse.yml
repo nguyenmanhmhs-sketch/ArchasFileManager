@@ -835,6 +835,30 @@ filter.clear_all:
   fr: "Effacer les filtres"
   ko: "필터 지우기"
   th: "ล้างตัวกรอง"
+filter.contains:
+  en: "Contains: %{query}"
+  zh-TW: "包含：%{query}"
+  zh-CN: "包含：%{query}"
+  de: "Enthält: %{query}"
+  es: "Contiene: %{query}"
+  pt-BR: "Contém: %{query}"
+  ja: "含む: %{query}"
+  ru: "Содержит: %{query}"
+  fr: "Contient : %{query}"
+  ko: "포함: %{query}"
+  th: "มีคำว่า: %{query}"
+search.advanced:
+  en: Advanced
+  zh-TW: 進階
+  zh-CN: 高级
+  de: Erweitert
+  es: Avanzado
+  pt-BR: Avançado
+  ja: 詳細
+  ru: "Расширенный"
+  fr: "Avancé"
+  ko: "고급"
+  th: "ขั้นสูง"
 filter.any_type:
   en: Any type
   zh-TW: 所有類型

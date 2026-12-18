@@ -52,6 +52,16 @@ pub(super) fn search_default(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> An
     )
 }
 
+pub(super) fn type_to_filter(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElement {
+    sub_row_with(
+        t!("settings.type_to_filter"),
+        Some(t!("settings.type_to_filter_desc")),
+        switch("type-to-filter", p.s.type_to_filter, |st| {
+            st.type_to_filter = !st.type_to_filter;
+        }),
+    )
+}
+
 pub(super) fn skip_build(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElement {
     card(
         Icon::Subfolders,

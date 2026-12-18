@@ -140,6 +140,8 @@ pub(super) enum SettingsEvent {
     /// Appearance › Layout › "Edit layout": leave the page, so a folder's panes and bars are
     /// drawn, and open the layout editor over them.
     EditLayout,
+    /// Tabs and windows › Startup tabs › "Add open tabs": save open folder tabs as startup tabs.
+    AddOpenStartupTabs,
 }
 
 impl gpui::EventEmitter<SettingsEvent> for SettingsPanel {}
@@ -187,6 +189,8 @@ pub(crate) struct SettingsPanel {
     exclude_box: exclude_box::ExcludeBox,
     /// Settings import path input; the last export/import result is in `backup`.
     import_input: Entity<TextInput>,
+    /// Path input for adding a startup tab folder.
+    startup_tab_input: Entity<TextInput>,
     /// Path input for adding an "Open with" app.
     app_input: Entity<TextInput>,
     /// The keyboard on the rows of the pinned commands and the "Open with" programs (#836).
@@ -597,6 +601,29 @@ impl Workspace {
                 }
                 self.open_layout_editor(window, cx);
             }
+            SettingsEvent::AddOpenStartupTabs => {
+                let open: Vec<PathBuf> = self
+                    .tabs
+                    .iter()
+                    .filter_map(|t| {
+                        t.panes
+                            .get(t.active_pane)
+                            .and_then(|p| p.view.read(cx).display_path())
+                            .map(std::path::Path::to_path_buf)
+                    })
+                    .collect();
+                set(cx, |s| {
+                    for path in open {
+                        if !s
+                            .startup_tabs
+                            .iter()
+                            .any(|existing| arke_core::path::same(existing, &path))
+                        {
+                            s.startup_tabs.push(path);
+                        }
+                    }
+                });
+            }
         }
     }
 
@@ -788,6 +815,13 @@ impl SettingsPanel {
         let app_input =
             cx.new(|cx| TextInput::new(t!("openwith.placeholder").to_string(), cx).key_stop());
         subscriptions.push(cx.subscribe_in(&app_input, window, Self::on_app_input));
+        let startup_tab_input = cx
+            .new(|cx| TextInput::new(t!("settings.startup_tabs_hint").to_string(), cx).key_stop());
+        subscriptions.push(cx.subscribe_in(
+            &startup_tab_input,
+            window,
+            |_, input, event, window, cx| Self::on_startup_tab_input(input, event, window, cx),
+        ));
         let route_input = cx.new(|cx| {
             let mut input =
                 TextInput::new(t!("update.route_placeholder").to_string(), cx).key_stop();
@@ -901,6 +935,7 @@ impl SettingsPanel {
             hot_shown: RefCell::default(),
             exclude_box: exclude_box::ExcludeBox::new(window, cx),
             import_input,
+            startup_tab_input,
             app_input,
             menu_rows: super::menuprefs::RowKeys::default(),
             route_input,

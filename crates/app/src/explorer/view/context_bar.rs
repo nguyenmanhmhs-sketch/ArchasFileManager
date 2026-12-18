@@ -171,22 +171,113 @@ impl Explorer {
             .when(in_path, |d| d.child(Self::path_search_close(cx)));
         let filter_box = Self::bind_scope_actions(filter_box, cx);
         div()
-            .relative()
+            .flex()
+            .items_center()
+            .gap(theme::s_4())
             .when(in_path, |d| d.flex_1().min_w_0())
-            .when(!in_path, |d| d.flex_none().w(width).min_w(theme::h_ctl()))
-            .child(filter_box)
-            // While the box has focus, the scope strip shows below (this folder / subfolders / this
-            // PC). It collapses once typing starts so it doesn't cover the list (Alt+Down or the
-            // scope chip reopens it).
-            // Not while the box's edit menu is open (right-click on the empty box): the menu is
-            // what was asked for.
-            .when(
-                focused
-                    && !self.panel.dismissed
-                    && (self.query.is_empty() || self.panel.strip_open)
-                    && !self.filter_input.read(cx).menu_open(),
-                |d| d.child(self.render_scope_strip(width, window, cx)),
+            .when(!in_path, gpui::Styled::flex_none)
+            .child(
+                div()
+                    .when(in_path, |d| d.flex_1().min_w_0())
+                    .when(!in_path, |d| d.flex_none().w(width).min_w(theme::h_ctl()))
+                    .child(filter_box),
             )
+            .when(!collapsed && !in_path, |d| {
+                d.child(self.advanced_search_button("search-advanced", cx))
+            })
+    }
+
+    /// Button beside the search box or in the inline filter bar to toggle Advanced Search.
+    pub(in crate::explorer) fn advanced_search_button(
+        &self,
+        id: &'static str,
+        cx: &mut Context<Self>,
+    ) -> impl IntoElement {
+        crate::components::Button::new(id, t!("search.advanced").into_owned())
+            .variant(if self.panel.strip_open {
+                crate::components::ButtonVariant::Primary
+            } else {
+                crate::components::ButtonVariant::Subtle
+            })
+            .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                this.panel.strip_open = !this.panel.strip_open;
+                if !this.panel.strip_open {
+                    this.panel.menu = None;
+                }
+                cx.notify();
+            }))
+    }
+
+    /// OneCommander-style inline filter bar inside `paper`, shown while filtering/searching.
+    pub(in crate::explorer) fn render_inline_filter_bar(
+        &self,
+        cx: &mut Context<Self>,
+    ) -> Option<AnyElement> {
+        if self.query.trim().is_empty() {
+            return None;
+        }
+        let query = self.query.trim();
+        let label = t!("filter.contains", query = query).into_owned();
+        let count = t!("sel.count", count = self.list_len()).into_owned();
+        Some(
+            div()
+                .id("inline-filter-bar")
+                .debug_selector(|| "inline-filter-bar".to_owned())
+                .w_full()
+                .px(theme::s_16())
+                .py(theme::s_6())
+                .flex()
+                .items_center()
+                .gap(theme::s_8())
+                .bg(theme::card())
+                .border_b_1()
+                .border_color(theme::line())
+                .text_size(theme::fs_12())
+                .child(
+                    div()
+                        .id("inline-filter-focus")
+                        .flex_1()
+                        .min_w_0()
+                        .flex()
+                        .items_center()
+                        .gap(theme::s_8())
+                        .cursor_pointer()
+                        .on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
+                            this.focus_filter_input(window, cx);
+                        }))
+                        .child(
+                            svg()
+                                .path(Icon::Search.path())
+                                .size(theme::icon())
+                                .text_color(theme::text_subtle()),
+                        )
+                        .child(div().truncate().text_color(theme::text()).child(label))
+                        .child(
+                            div()
+                                .flex_none()
+                                .text_color(theme::text_subtle())
+                                .child(format!("• {count}")),
+                        ),
+                )
+                .child(self.advanced_search_button("inline-search-advanced", cx))
+                .child(
+                    crate::components::IconButton::new(
+                        "inline-filter-clear",
+                        Icon::Close,
+                        t!("a11y.clear_filter"),
+                    )
+                    .size(crate::components::IconButtonSize::Small)
+                    .into_div()
+                    .on_click(cx.listener(
+                        |this, _: &ClickEvent, window, cx| {
+                            this.reset_filter(cx);
+                            window.focus(&this.list_focus, cx);
+                            cx.notify();
+                        },
+                    )),
+                )
+                .into_any_element(),
+        )
     }
 
     /// The × in the filter box: clear the text and go back to "this folder".

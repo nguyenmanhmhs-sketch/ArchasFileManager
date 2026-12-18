@@ -1547,3 +1547,171 @@ welcome.tip:
   fr: "Vous pouvez rouvrir la page de bienvenue dans Paramètres › À propos et mises à jour."
   ko: "시작 페이지는 설정 › 정보 및 업데이트에서 다시 열 수 있습니다."
   th: "คุณเปิดหน้าต้อนรับอีกครั้งได้ใน การตั้งค่า › เกี่ยวกับและการอัปเดต"
+welcome.guide_title:
+  en: Quick guide & key features
+  zh-TW: 快速指南與主要功能
+  zh-CN: 快速指南与主要功能
+  de: Kurzanleitung & Hauptfunktionen
+  es: Guía rápida y funciones clave
+  pt-BR: Guia rápido e principais recursos
+  ja: クイックガイドと主な機能
+  ru: "Краткое руководство и ключевые функции"
+  fr: "Guide rapide et fonctions clés"
+  ko: "빠른 가이드 및 주요 기능"
+  th: "คู่มือฉบับย่อและฟีเจอร์เด่น"
+welcome.guide_subtitle:
+  en: "Reopen anytime from Settings › About and updates or Command Palette (Ctrl+P)."
+  zh-TW: "隨時可從 設定 › 關於與更新 或命令面板 (Ctrl+P) 重新開啟。"
+  zh-CN: "随时可从 设置 › 关于与更新 或命令面板 (Ctrl+P) 重新打开。"
+  de: "Jederzeit über Einstellungen › Info und Updates oder die Befehlspalette (Strg+P) erneut öffnen."
+  es: "Reabrir en cualquier momento desde Configuración › Acerca de y actualizaciones o Paleta de comandos (Ctrl+P)."
+  pt-BR: "Reabra a qualquer momento em Configurações › Sobre e atualizações ou Paleta de comandos (Ctrl+P)."
+  ja: "設定 › バージョン情報と更新、またはコマンドパレット (Ctrl+P) からいつでも開き直せます。"
+  ru: "Можно открыть снова в разделе Параметры › О программе и обновления или через палитру команд (Ctrl+P)."
+  fr: "Rouvrez à tout moment depuis Paramètres › À propos et mises à jour ou la palette de commandes (Ctrl+P)."
+  ko: "설정 › 정보 및 업데이트 또는 명령 팔레트(Ctrl+P)에서 언제든 다시 열 수 있습니다."
+  th: "เปิดดูใหม่ได้ทุกเมื่อที่ การตั้งค่า › เกี่ยวกับและการอัปเดต หรือ Command Palette (Ctrl+P)"
+welcome.guide_filter_title:
+  en: Type directly to filter & inline Advanced Search
+  zh-TW: 直接輸入篩選與內嵌進階搜尋
+  zh-CN: 直接输入筛选与内嵌高级搜索
+  de: Direkt tippen zum Filtern & Inline-Erweiterte Suche
+  es: Escribir directo para filtrar y búsqueda avanzada en línea
+  pt-BR: Digite direto para filtrar e busca avançada embutida
+  ja: 直接入力フィルター＆インライン詳細検索
+  ru: "Прямой ввод для фильтра и встроенный расширенный поиск"
+  fr: "Filtrage direct au clavier et recherche avancée intégrée"
+  ko: "직접 입력 필터링 및 인라인 고급 검색"
+  th: "พิมพ์กรองทันทีและค้นหาขั้นสูงแบบฝังในหน้าต่าง"
+welcome.guide_filter_desc:
+  en: Start typing in any folder to filter instantly; press Backspace to edit, Esc to clear, or click Advanced for Type, Size, Date & Contents filters.
+  zh-TW: 在任何資料夾直接打字即可即時篩選；Backspace 編輯、Esc 清除，或點擊「進階」使用類型、大小、日期與內容篩選。
+  zh-CN: 在任何文件夹直接打字即可实时筛选；Backspace 编辑、Esc 清除，或点击“高级”使用类型、大小、日期与内容筛选。
+  de: In jedem Ordner direkt tippen zum Filtern; Rücktaste zum Bearbeiten, Esc zum Leeren, oder Erweitert für Typ, Größe, Datum & Inhalt.
+  es: Escribe en cualquier carpeta para filtrar al instante; Retroceso edita, Esc limpia, o pulsa Avanzado para Tipo, Tamaño, Fecha y Contenido.
+  pt-BR: Comece a digitar em qualquer pasta para filtrar na hora; Backspace edita, Esc limpa, ou clique em Avançado para Tipo, Tamanho, Data e Conteúdo.
+  ja: フォルダー内でそのまま入力して即絞り込み。Backspace で編集、Esc で解除、「詳細」で種類・サイズ・日付・内容を絞り込めます。
+  ru: "Печатайте в любой папке для мгновенного фильтра; Backspace редактирует, Esc сбрасывает, а кнопка Расширенный открывает фильтры."
+  fr: "Tapez directement dans un dossier pour filtrer ; Retour arrière modifie, Échap efface, ou cliquez sur Avancé pour Type, Taille, Date et Contenu."
+  ko: "폴더에서 바로 입력해 필터링하고 Backspace로 수정, Esc로 해제하거나 고급 버튼으로 유형·크기·날짜·내용 필터를 열 수 있습니다."
+  th: "พิมพ์ในโฟลเดอร์เพื่อกรองทันที กด Backspace แก้ไข กด Esc ล้าง หรือกดขั้นสูงเพื่อกรองประเภท ขนาด วันที่ และเนื้อหา"
+welcome.guide_sidebar_title:
+  en: Sidebar groups & instant bookmarks
+  zh-TW: 側邊欄群組與快速書籤
+  zh-CN: 侧边栏分组与快速书签
+  de: Seitenleisten-Gruppen & Schnell-Lesezeichen
+  es: Grupos en barra lateral y marcadores rápidos
+  pt-BR: Grupos na barra lateral e favoritos rápidos
+  ja: サイドバーグループ＆ブックマーク
+  ru: "Группы боковой панели и закладки"
+  fr: "Groupes de barre latérale et favoris rapides"
+  ko: "사이드바 그룹 및 빠른 북마크"
+  th: "กลุ่มแถบด้านข้างและบุ๊กมาร์กด่วน"
+welcome.guide_sidebar_desc:
+  en: Create custom sidebar groups, click + to bookmark any folder, and drag items or groups to reorder your workspace.
+  zh-TW: 建立自訂側邊欄群組，按 + 快速收藏資料夾，並可拖曳調整項目或群組順序。
+  zh-CN: 创建自定义侧边栏分组，点击 + 快速收藏文件夹，并可拖拽调整项目或分组顺序。
+  de: Eigene Gruppen erstellen, mit + Ordner merken und per Drag & Drop neu anordnen.
+  es: Crea grupos personalizados, pulsa + para guardar carpetas y arrastra para reordenar.
+  pt-BR: Crie grupos personalizados, clique em + para favoritar pastas e arraste para reordenar.
+  ja: カスタムグループを作成し、+ でフォルダーをブックマーク、ドラッグで並び替えできます。
+  ru: "Создавайте свои группы, добавляйте папки кнопкой + и перетаскивайте их для сортировки."
+  fr: "Créez des groupes personnalisés, cliquez sur + pour ajouter des favoris et réorganisez par glisser-déposer."
+  ko: "사용자 지정 그룹을 만들고 +로 폴더를 북마크하며 드래그로 순서를 바꿀 수 있습니다."
+  th: "สร้างกลุ่มแถบด้านข้าง กด + เพื่อบุ๊กมาร์กโฟลเดอร์ และลากเพื่อจัดลำดับใหม่ได้"
+welcome.guide_tabs_title:
+  en: Duplicate tabs, Startup tabs & Split view
+  zh-TW: 複製分頁、啟動分頁與雙欄檢視
+  zh-CN: 复制标签页、启动标签页与双栏视图
+  de: Tabs duplizieren, Start-Tabs & Geteilte Ansicht
+  es: Pestañas duplicadas, Pestañas de inicio y Vista dividida
+  pt-BR: Abas duplicadas, Abas iniciais e Visão dividida
+  ja: タブ複製・起動タブ・分割ビュー
+  ru: "Дублирование вкладок, стартовые вкладки и два окна"
+  fr: "Onglets dupliqués, Onglets de démarrage et Vue scindée"
+  ko: "탭 복제, 시작 탭 및 분할 보기"
+  th: "แท็บซ้ำ, แท็บเริ่มต้น และมุมมองแบ่งสองฝั่ง"
+welcome.guide_tabs_desc:
+  en: New Tab opens a copy of the current folder; configure fixed Startup tabs in Settings, and press F3 for side-by-side Split view.
+  zh-TW: 新增分頁會開啟目前資料夾的複本；可在設定固定啟動分頁，並按 F3 切換雙欄檢視。
+  zh-CN: 新建标签页会打开当前文件夹的副本；可在设置固定启动标签页，并按 F3 切换双栏视图。
+  de: Neuer Tab öffnet eine Kopie des aktuellen Ordners; feste Start-Tabs in den Einstellungen festlegen und F3 für geteilte Ansicht.
+  es: Nueva pestaña abre una copia de la carpeta actual; configura pestañas fijas de inicio en Configuración y pulsa F3 para dividir vista.
+  pt-BR: Nova aba abre uma cópia da pasta atual; configure abas fixas em Configurações e pressione F3 para dividir a visão.
+  ja: 新しいタブは現在のフォルダーを複製。設定で固定の起動タブを指定でき、F3 で左右分割表示になります。
+  ru: "Новая вкладка дублирует текущую папку; фиксированные стартовые вкладки настраиваются в Параметрах, F3 включает две панели."
+  fr: "Nouvel onglet duplique le dossier actuel ; configurez les onglets de démarrage dans Paramètres et F3 pour la vue scindée."
+  ko: "새 탭은 현재 폴더를 복제하며 설정에서 고정 시작 탭을 지정하고 F3으로 분할 보기를 켤 수 있습니다."
+  th: "แท็บใหม่จะเปิดสำเนาโฟลเดอร์ปัจจุบัน ตั้งค่าแท็บเริ่มต้นถาวรได้ใน Settings และกด F3 เพื่อแบ่งหน้าจอ"
+welcome.guide_preview_title:
+  en: Quick Look & Copy Path
+  zh-TW: 快速預覽與複製路徑
+  zh-CN: 快速预览与复制路径
+  de: Quick Look & Pfad kopieren
+  es: Vista rápida y Copiar ruta
+  pt-BR: Visualização rápida e Copiar caminho
+  ja: クイックルック＆パスをコピー
+  ru: "Быстрый просмотр и копирование пути"
+  fr: "Aperçu rapide et Copier le chemin"
+  ko: "빠른 미리보기 및 경로 복사"
+  th: "ดูตัวอย่างด่วนและคัดลอกพาธ"
+welcome.guide_preview_desc:
+  en: Press Space on any file for instant preview (images, PDF, video, code); press Ctrl+Shift+C to copy full paths.
+  zh-TW: 按空白鍵即時預覽圖片、PDF、影片與程式碼；按 Ctrl+Shift+C 快速複製完整路徑。
+  zh-CN: 按空格键即时预览图片、PDF、视频与代码；按 Ctrl+Shift+C 快速复制完整路径。
+  de: Leertaste drückt für Sofortvorschau (Bilder, PDF, Video, Code); Strg+Umschalt+C kopiert vollständige Pfade.
+  es: Pulsa Espacio para vista previa instantánea (imágenes, PDF, video, código); Ctrl+Shift+C copia rutas completas.
+  pt-BR: Pressione Espaço para visualizar imagens, PDF, vídeo e código; Ctrl+Shift+C copia caminhos completos.
+  ja: Space で画像・PDF・動画・コードを即プレビュー、Ctrl+Shift+C でフルパスをコピーします。
+  ru: "Пробел открывает мгновенный предпросмотр (фото, PDF, видео, код); Ctrl+Shift+C копирует полный путь."
+  fr: "Espace affiche un aperçu instantané (images, PDF, vidéo, code) ; Ctrl+Maj+C copie les chemins complets."
+  ko: "Space로 이미지·PDF·동영상·코드를 즉시 미리 보고 Ctrl+Shift+C로 전체 경로를 복사하세요."
+  th: "กด Space เพื่อดูตัวอย่างรูปภาพ PDF วิดีโอ และโค้ดทันที กด Ctrl+Shift+C เพื่อคัดลอกพาธเต็ม"
+welcome.guide_nav_title:
+  en: Double-click up & Command Palette
+  zh-TW: 雙擊回上層與命令面板
+  zh-CN: 双击返回上级与命令面板
+  de: Doppelklick nach oben & Befehlspalette
+  es: Doble clic para subir y Paleta de comandos
+  pt-BR: Duplo clique para subir e Paleta de comandos
+  ja: ダブルクリックで上へ＆コマンドパレット
+  ru: "Двойной клик вверх и палитра команд"
+  fr: "Double-clic vers le parent et Palette"
+  ko: "더블 클릭 상위 이동 및 명령 팔레트"
+  th: "ดับเบิลคลิกถอยกลับและ Command Palette"
+welcome.guide_nav_desc:
+  en: Double-click empty space in a folder to go up to its parent; press Ctrl+P to jump to recent folders or run any command.
+  zh-TW: 在空白處連按兩下即可返回上層資料夾；按 Ctrl+P 開啟命令面板快速跳轉或執行指令。
+  zh-CN: 在空白处双击即可返回上级文件夹；按 Ctrl+P 打开命令面板快速跳转或执行命令。
+  de: Doppelklick auf freien Bereich geht zum übergeordneten Ordner; Strg+P öffnet die Befehlspalette.
+  es: Haz doble clic en un espacio vacío para subir a la carpeta superior; Ctrl+P abre la paleta de comandos.
+  pt-BR: Dê duplo clique no espaço vazio para voltar à pasta pai; Ctrl+P abre a paleta de comandos.
+  ja: 余白をダブルクリックで親フォルダーへ戻り、Ctrl+P でコマンドパレットを開きます。
+  ru: "Двойной клик по пустому месту переходит в родительскую папку; Ctrl+P открывает палитру команд."
+  fr: "Double-cliquez dans le vide pour remonter au dossier parent ; Ctrl+P ouvre la palette de commandes."
+  ko: "빈 공간을 더블 클릭해 상위 폴더로 이동하고 Ctrl+P로 명령 팔레트를 여세요."
+  th: "ดับเบิลคลิกพื้นที่ว่างเพื่อกลับโฟลเดอร์แม่ และกด Ctrl+P เพื่อเปิด Command Palette"
+welcome.guide_dialog_title:
+  en: Open/Save dialog integration
+  zh-TW: 整合系統開啟/儲存對話框
+  zh-CN: 集成系统打开/保存对话框
+  de: Öffnen/Speichern-Dialog-Integration
+  es: Integración con diálogos Abrir/Guardar
+  pt-BR: Integração com diálogos Abrir/Salvar
+  ja: 開く/保存ダイアログ連携
+  ru: "Интеграция с диалогами Открыть/Сохранить"
+  fr: "Intégration des boîtes Ouvrir/Enregistrer"
+  ko: "열기/저장 대화상자 통합"
+  th: "เชื่อมต่อหน้าต่าง Open/Save ของระบบ"
+welcome.guide_dialog_desc:
+  en: "Press Ctrl+G inside any Windows Open/Save dialog to jump to ArchasFileManager's folder, or enable full replacement in Settings › Integration."
+  zh-TW: "在任何 Windows 開啟/儲存對話框按 Ctrl+G 可跳至目前資料夾，或在 設定 › 整合 開啟完整替換。"
+  zh-CN: "在任何 Windows 打开/保存对话框按 Ctrl+G 可跳至当前文件夹，或在 设置 › 集成 开启完整替换。"
+  de: "Drücken Sie Strg+G in Windows-Dialogen, um zum aktuellen Ordner zu springen, oder aktivieren Sie die Ersetzung unter Einstellungen › Integration."
+  es: "Pulsa Ctrl+G en cualquier diálogo de Windows para saltar a la carpeta activa, o activa el reemplazo en Configuración › Integración."
+  pt-BR: "Pressione Ctrl+G em qualquer diálogo do Windows para ir à pasta ativa, ou ative a substituição em Configurações › Integração."
+  ja: "Windows の開く/保存ダイアログで Ctrl+G を押すと現在のフォルダーへ移動。設定 › 統合 から置き換えも有効化できます。"
+  ru: "Нажмите Ctrl+G в диалоге Windows для перехода к текущей папке или включите замену в Параметры › Интеграция."
+  fr: "Appuyez sur Ctrl+G dans une boîte Windows pour rejoindre le dossier actif, ou activez le remplacement dans Paramètres › Intégration."
+  ko: "Windows 열기/저장 대화상자에서 Ctrl+G로 현재 폴더로 이동하거나 설정 › 통합에서 대체를 켜세요."
+  th: "กด Ctrl+G ในหน้าต่าง Open/Save ของ Windows เพื่อข้ามมายังโฟลเดอร์ปัจจุบัน หรือเปิดใช้แทนที่เต็มรูปแบบใน การตั้งค่า › การเชื่อมต่อ"

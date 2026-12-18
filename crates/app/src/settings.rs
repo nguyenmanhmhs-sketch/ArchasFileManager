@@ -967,6 +967,8 @@ pub(crate) struct Settings {
     pub(crate) external_preview_switch: String,
     /// Where the search box searches when Ctrl+F opens it (#513).
     pub(crate) search_default: crate::explorer::scope::Scope,
+    /// Typing letters directly in the file list filters it inline (OneCommander style).
+    pub(crate) type_to_filter: bool,
     /// Ctrl+T searches the whole PC. Needs an index, off by default.
     pub(crate) global_search: bool,
     /// Global search skips build and package cache folders (`node_modules`, Rust `target`, ...).
@@ -1073,6 +1075,8 @@ pub(crate) struct Settings {
     /// Show hidden items (Ctrl+H, applies to all tabs).
     pub(crate) show_hidden: bool,
     pub(crate) start_location: StartLocation,
+    /// Fixed folder tabs opened automatically every time the app starts.
+    pub(crate) startup_tabs: Vec<PathBuf>,
     /// Show file extensions. When off the list shows only the stem; rename still edits the full name.
     pub(crate) show_extensions: bool,
     /// Thumbnails for images in grid view; type icons when off.
@@ -1320,6 +1324,7 @@ impl Default for Settings {
             external_preview: String::new(),
             external_preview_switch: String::new(),
             search_default: crate::explorer::scope::Scope::default(),
+            type_to_filter: true,
             global_search: true,
             search_network: Vec::new(),
             search_network_auto: true,
@@ -1366,6 +1371,7 @@ impl Default for Settings {
             sidebar_split: 0.,
             show_hidden: false,
             start_location: StartLocation::default(),
+            startup_tabs: Vec::new(),
             show_extensions: true,
             show_thumbnails: true,
             network_thumbnails: false,
@@ -2718,6 +2724,45 @@ impl Settings {
                     ..tab.clone()
                 });
             }
+        }
+        Session {
+            tabs,
+            active: 0,
+            workspace: None,
+            other: serde_json::Map::new(),
+        }
+    }
+
+    /// Fixed startup tabs configured in Settings, excluding any path already in `exclude`.
+    pub(crate) fn startup_tabs_session(&self, exclude: &[PathBuf]) -> Session {
+        Self::session_from_paths(&self.startup_tabs, exclude)
+    }
+
+    /// Builds a [`Session`] from `paths`, excluding any path already in `exclude`.
+    pub(crate) fn session_from_paths(paths: &[PathBuf], exclude: &[PathBuf]) -> Session {
+        let mut tabs: Vec<SessionTab> = Vec::new();
+        for path in paths {
+            if exclude.iter().any(|p| arke_core::path::same(p, path))
+                || tabs.iter().any(|t| {
+                    t.panes
+                        .first()
+                        .is_some_and(|p| arke_core::path::same(p, path))
+                })
+            {
+                continue;
+            }
+            tabs.push(SessionTab {
+                panes: vec![path.clone()],
+                active_pane: 0,
+                ratio: 0.5,
+                pinned: false,
+                name: None,
+                synced: false,
+                home: false,
+                page: None,
+                expanded: Vec::new(),
+                other: serde_json::Map::new(),
+            });
         }
         Session {
             tabs,
@@ -4444,6 +4489,7 @@ mod tests {
             material: Material::MicaAlt,
             hidden_sections: vec![SidebarSection::Network],
             search_default: crate::explorer::scope::Scope::default(),
+            type_to_filter: true,
             status_chip: true,
             taskbar_pins_id: None,
             ..v0_11.clone()
@@ -4809,5 +4855,28 @@ mod tests {
         let json = serde_json::to_string(&s).unwrap();
         let back: Settings = serde_json::from_str(&json).unwrap();
         assert_eq!(back.bookmark_groups, s.bookmark_groups);
+    }
+
+    #[test]
+    fn startup_tabs_session_deduplicates_and_excludes() -> Result<(), serde_json::Error> {
+        let mut s = Settings::default();
+        let a = PathBuf::from(r"D:\Zalo");
+        let b = PathBuf::from(r"I:\My Drive");
+        s.startup_tabs = vec![a.clone(), b.clone(), a.clone()];
+
+        let session = s.startup_tabs_session(std::slice::from_ref(&a));
+        assert_eq!(session.tabs.len(), 1);
+        assert_eq!(session.tabs[0].panes, vec![b.clone()]);
+        assert!(!session.tabs[0].pinned);
+
+        let all = s.startup_tabs_session(&[]);
+        assert_eq!(all.tabs.len(), 2);
+        assert_eq!(all.tabs[0].panes, vec![a]);
+        assert_eq!(all.tabs[1].panes, vec![b]);
+
+        let json = serde_json::to_string(&s)?;
+        let back: Settings = serde_json::from_str(&json)?;
+        assert_eq!(back.startup_tabs, s.startup_tabs);
+        Ok(())
     }
 }

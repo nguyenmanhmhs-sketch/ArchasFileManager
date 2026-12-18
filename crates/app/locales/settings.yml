@@ -1996,6 +1996,66 @@ settings.start_last:
   fr: "Dernier emplacement"
   ko: "마지막 위치"
   th: "ตำแหน่งล่าสุด"
+settings.startup_tabs:
+  en: Startup tabs
+  zh-TW: 啟動分頁
+  zh-CN: 启动标签页
+  de: Start-Tabs
+  es: Pestañas de inicio
+  pt-BR: Abas iniciais
+  ja: 起動タブ
+  ru: "Вкладки при запуске"
+  fr: "Onglets de démarrage"
+  ko: "시작 탭"
+  th: "แท็บเริ่มต้น"
+settings.startup_tabs_desc:
+  en: Fixed folders opened automatically every time ArchasFileManager starts
+  zh-TW: 每次啟動 ArchasFileManager 時自動開啟的固定資料夾
+  zh-CN: 每次启动 ArchasFileManager 时自动打开的固定文件夹
+  de: Feste Ordner, die bei jedem Start von ArchasFileManager automatisch geöffnet werden
+  es: Carpetas fijas que se abren automáticamente cada vez que se inicia ArchasFileManager
+  pt-BR: Pastas fixas abertas automaticamente sempre que o ArchasFileManager é iniciado
+  ja: ArchasFileManager の起動時に毎回自動で開く固定フォルダー
+  ru: "Закреплённые папки, открываемые автоматически при каждом запуске ArchasFileManager"
+  fr: "Dossiers fixes ouverts automatiquement à chaque démarrage d'ArchasFileManager"
+  ko: "ArchasFileManager를 시작할 때마다 자동으로 열리는 고정 폴더"
+  th: "โฟลเดอร์คงที่ที่จะเปิดอัตโนมัติทุกครั้งที่เปิด ArchasFileManager"
+settings.startup_tabs_hint:
+  en: Paste a folder path and press Enter
+  zh-TW: 貼上資料夾路徑並按 Enter
+  zh-CN: 粘贴文件夹路径并按 Enter
+  de: Ordnerpfad einfügen und Enter drücken
+  es: Pega la ruta de una carpeta y pulsa Intro
+  pt-BR: Cole o caminho da pasta e pressione Enter
+  ja: フォルダーパスを貼り付けて Enter
+  ru: "Вставьте путь к папке и нажмите Enter"
+  fr: "Collez le chemin d'un dossier et appuyez sur Entrée"
+  ko: "폴더 경로를 붙여넣고 Enter 키를 누르세요"
+  th: "วางพาธโฟลเดอร์แล้วกด Enter"
+settings.startup_tabs_use_open:
+  en: Add open tabs
+  zh-TW: 加入目前分頁
+  zh-CN: 添加当前标签页
+  de: Offene Tabs hinzufügen
+  es: Añadir pestañas abiertas
+  pt-BR: Adicionar abas abertas
+  ja: 開いているタブを追加
+  ru: "Добавить открытые"
+  fr: "Ajouter les onglets ouverts"
+  ko: "열린 탭 추가"
+  th: "เพิ่มแท็บที่เปิดอยู่"
+settings.startup_tabs_remove:
+  en: Remove
+  zh-TW: 移除
+  zh-CN: 移除
+  de: Entfernen
+  es: Quitar
+  pt-BR: Remover
+  ja: 削除
+  ru: "Удалить"
+  fr: "Supprimer"
+  ko: "제거"
+  th: "ลบ"
 settings.search:
   en: Search
   zh-TW: 搜尋
@@ -2296,6 +2356,30 @@ settings.search_default_desc:
   fr: "Où commence une zone de recherche vide, que vous appuyiez sur Ctrl+F ou cliquiez dedans"
   ko: "Ctrl+F를 누르거나 클릭할 때 빈 검색 상자가 시작하는 범위"
   th: "จุดเริ่มต้นของช่องค้นหาที่ว่าง ไม่ว่าคุณจะกด Ctrl+F หรือคลิกเข้าไป"
+settings.type_to_filter:
+  en: Type directly in file list to filter
+  zh-TW: 直接在檔案清單輸入進行篩選
+  zh-CN: 直接在文件列表输入进行筛选
+  de: Direkt in der Dateiliste tippen zum Filtern
+  es: Escribir directamente en la lista para filtrar
+  pt-BR: Digitar diretamente na lista para filtrar
+  ja: ファイル一覧で直接入力してフィルター
+  ru: "Печатать прямо в списке для фильтрации"
+  fr: "Taper directement dans la liste pour filtrer"
+  ko: "파일 목록에서 바로 입력하여 필터링"
+  th: "พิมพ์ในรายการไฟล์โดยตรงเพื่อกรอง"
+settings.type_to_filter_desc:
+  en: Typing letters while browsing filters the current folder inline instead of jumping to the first matching name
+  zh-TW: 瀏覽資料夾時直接輸入字元即可即時篩選目前資料夾，而不是跳轉到開頭相符的項目
+  zh-CN: 浏览文件夹时直接输入字符即可实时筛选当前文件夹，而不是跳转到开头匹配的项目
+  de: Beim Tippen in der Liste wird der aktuelle Ordner direkt gefiltert, statt zum ersten Treffer zu springen
+  es: Al escribir en la lista se filtra la carpeta actual en línea en lugar de saltar al primer nombre coincidente
+  pt-BR: Digitar letras na lista filtra a pasta atual na hora em vez de pular para o primeiro nome correspondente
+  ja: 一覧で文字を入力すると、先頭一致へ移動する代わりに現在のフォルダーをインラインで絞り込みます
+  ru: "Ввод букв в списке сразу фильтрует текущую папку вместо перехода к первому совпадению"
+  fr: "Taper des lettres dans la liste filtre le dossier actuel en ligne au lieu de sauter au premier nom correspondant"
+  ko: "목록에서 글자를 입력하면 첫 일치 항목으로 이동하는 대신 현재 폴더를 인라인으로 필터링합니다"
+  th: "การพิมพ์ตัวอักษรในรายการจะกรองโฟลเดอร์ปัจจุบันทันทีแทนการกระโดดไปยังชื่อที่ตรงกัน"
 settings.search_history:
   en: "Put what you open first"
   zh-TW: "常用的排前面"

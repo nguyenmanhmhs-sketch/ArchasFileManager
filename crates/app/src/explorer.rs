@@ -193,6 +193,7 @@ actions!(
         ShowProperties,
         OpenLocation,
         GoUp,
+        BackspaceFilter,
         GoBack,
         GoForward,
         Refresh,
@@ -295,6 +296,7 @@ pub(crate) fn bind_keys(cx: &mut App) {
         KeyBinding::new("alt-enter", ShowProperties, list),
         KeyBinding::new("shift-enter", OpenLocation, list),
         KeyBinding::new("backspace", GoUp, list),
+        KeyBinding::new("backspace", BackspaceFilter, Some("InlineFilter")),
         // Grid view: move one cell left or right (no-op in details view).
         // Details view with the folder tree on: expand/collapse.
         KeyBinding::new("left", MoveLeft, list),

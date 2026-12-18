@@ -44,8 +44,17 @@ pub fn filter_by_query(entries: &[Entry], query: &Query) -> Option<Vec<Entry>> {
     if query.is_empty() && query.content.is_none() {
         return None;
     }
+    let text = match query.names {
+        crate::index_query::NameMatch::Exact => {
+            std::borrow::Cow::Owned(crate::index_query::exact_text(&query.text))
+        }
+        crate::index_query::NameMatch::Any => std::borrow::Cow::Borrowed(query.text.as_str()),
+        crate::index_query::NameMatch::Similar => {
+            std::borrow::Cow::Owned(crate::index_query::fuzzy_text(&query.text))
+        }
+    };
     let pattern = (!query.text.trim().is_empty())
-        .then(|| Pattern::parse(&query.text, CaseMatching::Ignore, Normalization::Smart));
+        .then(|| Pattern::parse(&text, CaseMatching::Ignore, Normalization::Smart));
     let mut matcher = Matcher::default();
     let mut buf = Vec::new();
     Some(
@@ -445,6 +454,33 @@ mod tests {
         assert_eq!(
             names(&filter_by_query(&list, &q).unwrap()),
             ["heronite#2.0.0#abcdef.zip"]
+        );
+    }
+
+    #[test]
+    fn exact_name_match_does_not_match_subsequence() {
+        let list = vec![
+            Entry::new("VA1", EntryKind::Dir, 0, None, 0),
+            Entry::new(
+                "52.20260912_Thong_bao_Cambridge_VA3-signed (1).pdf",
+                EntryKind::File,
+                10,
+                None,
+                0,
+            ),
+            Entry::new(
+                "116.20260824_VA1_Ke_hoach.pdf",
+                EntryKind::File,
+                10,
+                None,
+                0,
+            ),
+        ];
+        let mut q = Query::parse("VA1", crate::index_query::Clock::default());
+        q.names = crate::index_query::NameMatch::Exact;
+        assert_eq!(
+            names(&filter_by_query(&list, &q).unwrap()),
+            ["VA1", "116.20260824_VA1_Ke_hoach.pdf"]
         );
     }
 }

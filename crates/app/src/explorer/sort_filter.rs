@@ -324,7 +324,8 @@ impl Explorer {
             return;
         }
         let entries = Arc::clone(&model.entries);
-        let query = Query::parse(&self.query, crate::platform::sys::clock());
+        let mut query = Query::parse(&self.query, crate::platform::sys::clock());
+        query.names = arke_core::index_query::NameMatch::Exact;
         if query.content_needle().is_some() {
             self.start_content_filter(key, entries, query, cx);
             return;

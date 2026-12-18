@@ -27,8 +27,7 @@ use arke_core::index_query::Facet;
 use arke_core::{Entry, EntryKind, SearchHit, SearchResults};
 use gpui::{
     AnyElement, App, ClickEvent, Context, FocusHandle, Focusable, KeyBinding, KeyDownEvent,
-    MouseButton, MouseDownEvent, Pixels, SharedString, Window, actions, anchored, deferred, div,
-    prelude::*, svg,
+    MouseButton, MouseDownEvent, SharedString, Window, actions, div, prelude::*, svg,
 };
 use rust_i18n::t;
 
@@ -1168,43 +1167,22 @@ impl Explorer {
         })
     }
 
-    /// The keys that choose each scope, under its segment, as they are set in Settings (#1033): a
-    /// segment is too narrow to hold its name and "Ctrl+Shift+F" side by side. A scope whose key
-    /// was cleared leaves its place empty, so the others stay under their segments.
-    fn scope_keys_row(keys: [Option<String>; 3]) -> AnyElement {
-        let cells = keys.map(|key| {
-            div()
-                .flex_1()
-                .min_w_0()
-                .flex()
-                .justify_center()
-                .children(key.map(crate::components::Keycap::new))
-        });
-        // The track's padding and gap, so each key is centered under its segment.
-        div()
-            .debug_selector(|| "scope-keys".to_owned())
-            .flex()
-            .gap(theme::s_2())
-            .px(theme::s_2())
-            .children(cells)
-            .into_any_element()
-    }
-
-    /// The search panel below the focused box (floats over the content): where to search, what
-    /// that scope does (index status for "this PC"), the filters, and a keyboard hint.
-    pub(super) fn render_scope_strip(
+    /// Inline Advanced Search panel inside the pane (`paper`), toggled by the Advanced button or
+    /// Alt+Down. Never floats over the file list.
+    pub(in crate::explorer) fn render_inline_advanced_panel(
         &self,
-        box_width: Pixels,
         window: &Window,
         cx: &mut Context<Self>,
-    ) -> AnyElement {
+    ) -> Option<AnyElement> {
+        if !self.panel.strip_open {
+            return None;
+        }
         let current = self.scope();
         let keyboard = self.panel.focus.is_focused(window);
         let rows = self.panel_rows(cx);
-        // The keyboard position, while the panel has focus and no menu is open.
         let cursor = (keyboard && self.panel.menu.is_none()).then(|| self.panel_at(&rows));
         let keys = Self::scope_keys(cx);
-        let mut shortcuts = keys.clone().into_iter();
+        let mut shortcuts = keys.into_iter();
         let segments = Scope::ALL.map(|scope| {
             Self::scope_segment(
                 scope,
@@ -1215,13 +1193,14 @@ impl Explorer {
             )
         });
         let status = div()
-            .min_h(theme::s_24())
+            .flex_1()
+            .min_w_0()
             .flex()
             .items_center()
             .gap(theme::s_8())
             .text_size(theme::fs_12())
             .text_color(theme::text_subtle())
-            .child(div().flex_1().min_w_0().child(match current {
+            .child(div().flex_1().min_w_0().truncate().child(match current {
                 Scope::Here => t!("scope.here_hint").to_string(),
                 Scope::Subfolders => self.search_in_name().map_or_else(
                     || t!("scope.subfolders_hint").to_string(),
@@ -1234,36 +1213,33 @@ impl Explorer {
             .when(current == Scope::Computer, |d| {
                 d.children(index_controls(cursor, cx))
             });
-        let footer = div()
-            .flex()
-            .justify_end()
-            .text_size(theme::fs_12())
-            .text_color(theme::text_subtle())
-            .child(if keyboard {
-                t!("scope.keys_hint").into_owned()
-            } else {
-                t!("scope.open_hint").into_owned()
-            });
+        let close_btn = crate::components::IconButton::new(
+            "search-advanced-close",
+            Icon::Close,
+            t!("a11y.clear_filter"),
+        )
+        .size(crate::components::IconButtonSize::Small)
+        .into_div()
+        .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+            this.panel.strip_open = false;
+            this.panel.menu = None;
+            cx.notify();
+        }));
         let panel = div()
             .id("search-panel")
             .key_context(PANEL_CONTEXT)
             .track_focus(&self.panel.focus)
             .a11y(gpui::Role::Group, t!("search.panel"))
-            .relative()
-            // At least as wide as the box above it, so the two line up.
-            .w(panel_width(box_width))
-            .p(theme::s_16())
+            .w_full()
+            .px(theme::s_16())
+            .py(theme::s_12())
             .flex()
             .flex_col()
-            // Sections apart, their parts close: everything on one left edge.
-            .gap(theme::s_16())
-            // No border: GPUI draws it over the children, through an open filter menu.
-            .rounded(theme::r_12())
-            .bg(theme::overlay())
-            .shadow(theme::elev_3())
+            .gap(theme::s_12())
+            .bg(theme::card())
+            .border_b_1()
+            .border_color(theme::line())
             .ui_font()
-            .occlude()
-            // Clicks on the panel must not start a marquee in the list below or move focus.
             .on_mouse_down(MouseButton::Left, |_: &MouseDownEvent, _, cx| {
                 cx.stop_propagation();
             })
@@ -1271,8 +1247,9 @@ impl Explorer {
             .child(
                 div()
                     .flex()
-                    .flex_col()
-                    .gap(theme::s_8())
+                    .flex_wrap()
+                    .items_center()
+                    .gap(theme::s_12())
                     .child(panel_heading(t!("scope.section"), None))
                     .child(
                         crate::components::Segmented::new()
@@ -1282,18 +1259,11 @@ impl Explorer {
                             .a11y(gpui::Role::RadioGroup, t!("scope.section"))
                             .children(segments),
                     )
-                    .child(Self::scope_keys_row(keys))
-                    .child(status),
+                    .child(status)
+                    .child(close_btn),
             )
-            .child(self.render_filter_section(cursor, cx))
-            .child(footer)
-            // Last, so it covers what is below its button.
-            .children(self.render_filter_menu(keyboard, cx));
-        let panel = Self::bind_panel_actions(panel, cx);
-        float_under_box(
-            box_width,
-            crate::motion::appear(panel, "search-panel-appear", 0., -crate::motion::NUDGE),
-        )
+            .child(self.render_filter_section(cursor, keyboard, cx));
+        Some(Self::bind_panel_actions(panel, cx).into_any_element())
     }
 }
 
@@ -1316,31 +1286,6 @@ impl crate::page_filter::FilterPage for Explorer {
     fn search_box(&self) -> Option<gpui::Entity<crate::page_filter::SearchBox>> {
         None
     }
-}
-
-/// Width of the search panel under a box `box_width` wide: its own width, or the box's when
-/// that is wider.
-pub(super) fn panel_width(box_width: Pixels) -> Pixels {
-    box_width.max(theme::search_panel_w())
-}
-
-/// The search panel's place: under the box `box_width` wide, centered on it (lined up with it
-/// when the box is as wide), kept inside the window.
-fn float_under_box(box_width: Pixels, panel: AnyElement) -> AnyElement {
-    div()
-        .absolute()
-        .top(theme::h_ctl() + theme::s_4())
-        .left((box_width - panel_width(box_width)) / 2.)
-        .child(
-            deferred(
-                anchored()
-                    .anchor(gpui::Anchor::TopLeft)
-                    .snap_to_window_with_margin(theme::s_8())
-                    .child(panel),
-            )
-            .with_priority(2),
-        )
-        .into_any_element()
 }
 
 #[cfg(test)]

@@ -1386,17 +1386,16 @@ impl Explorer {
         &mut self,
         result: Result<u32, crate::shell::ShellError>,
         cut: bool,
-        _count: usize,
+        count: usize,
         parent: PathBuf,
         names: HashSet<Arc<str>>,
         cx: &mut Context<Self>,
     ) {
         match result {
             Ok(seq) => {
-                // No toast: cut items are drawn faded until they are pasted, and copied ones
-                // flash once.
                 if cut {
                     cx.set_global(CutMarks { seq, parent, names });
+                    self.notice.text = Some(tn!("notice.items_cut", count).into_owned());
                 } else {
                     static NEXT_FLASH: std::sync::atomic::AtomicU64 =
                         std::sync::atomic::AtomicU64::new(1);
@@ -1409,6 +1408,7 @@ impl Explorer {
                         names,
                         at: std::time::Instant::now(),
                     });
+                    self.notice.text = Some(tn!("notice.items_copied", count).into_owned());
                 }
             }
             Err(e) => self.error = Some(t!("clip.failed", error = e).into_owned()),

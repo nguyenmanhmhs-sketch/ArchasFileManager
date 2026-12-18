@@ -5,13 +5,19 @@
 
 use std::borrow::Cow;
 
-use gpui::{AnyElement, App, Context, div, prelude::*};
+use gpui::{
+    AnyElement, App, Context, Entity, Focusable as _, SharedString, Window, div, prelude::*,
+};
 use rust_i18n::t;
 
-use super::rows::{card, choice, needs, sub_row, sub_row_with, switch};
-use super::{Page, SettingsPanel};
+use super::rows::{
+    card, choice, command_field, needs, set, sub_row, sub_row_with, switch, text_button,
+};
+use super::{Page, SettingsEvent, SettingsPanel};
 use crate::assets::Icon;
-use crate::settings::StartLocation;
+use crate::settings::{SettingsStore, StartLocation};
+use crate::text_input::{InputEvent, TextInput};
+use crate::theme;
 
 /// The locale keys of the start at login row and the application menu row: each system's own
 /// words ("Windows sign-in" and "Start menu" are not what Linux calls them).
@@ -124,6 +130,93 @@ pub(super) fn start_location(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> An
             p.ui,
         ),
     )
+}
+
+pub(super) fn startup_tabs(p: &Page<'_>, cx: &mut Context<SettingsPanel>) -> AnyElement {
+    let focused = p
+        .panel
+        .startup_tab_input
+        .focus_handle(cx)
+        .is_focused(p.window);
+    let controls = div()
+        .flex()
+        .items_center()
+        .gap(theme::s_8())
+        .child(command_field((&p.panel.startup_tab_input, focused)))
+        .child(text_button(
+            "startup-tabs-use-open",
+            t!("settings.startup_tabs_use_open"),
+            cx.listener(|_, _, _, cx| cx.emit(SettingsEvent::AddOpenStartupTabs)),
+        ))
+        .into_any_element();
+    let header = card(
+        Icon::WindowStart,
+        t!("settings.startup_tabs"),
+        Some(t!("settings.startup_tabs_desc")),
+        controls,
+    );
+    if p.s.startup_tabs.is_empty() {
+        return header;
+    }
+    let rows = p.s.startup_tabs.iter().enumerate().map(|(ix, path)| {
+        let label = SharedString::from(path.display().to_string());
+        let remove = crate::components::Button::new(
+            ("startup-tab-remove", ix),
+            t!("settings.startup_tabs_remove").to_string(),
+        )
+        .in_row()
+        .key_stop()
+        .on_click(move |_, _, cx| {
+            set(cx, move |st| {
+                if ix < st.startup_tabs.len() {
+                    st.startup_tabs.remove(ix);
+                }
+            });
+        })
+        .into_any_element();
+        sub_row_with(Cow::Owned(label.to_string()), None, remove)
+    });
+    div()
+        .flex()
+        .flex_col()
+        .child(header)
+        .children(rows)
+        .into_any_element()
+}
+
+impl SettingsPanel {
+    /// Adds a pasted/typed folder path to `startup_tabs` on Enter.
+    pub(super) fn on_startup_tab_input(
+        input: &Entity<TextInput>,
+        event: &InputEvent,
+        _window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if *event != InputEvent::Confirm {
+            return;
+        }
+        let text = input.read(cx).committed_text();
+        let text = text.trim().trim_matches('"').trim().to_string();
+        if text.is_empty() {
+            return;
+        }
+        let folder = std::path::PathBuf::from(text);
+        input.update(cx, |input, cx| input.set_text("", cx));
+        SettingsStore::global(cx).update(cx, |store, cx| {
+            store.update(
+                |st| {
+                    if !st
+                        .startup_tabs
+                        .iter()
+                        .any(|existing| arke_core::path::same(existing, &folder))
+                    {
+                        st.startup_tabs.push(folder);
+                    }
+                },
+                cx,
+            );
+        });
+    }
 }
 
 pub(super) fn single_window(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElement {
