@@ -66,21 +66,17 @@ pub fn is_registered_in(reg: &dyn Registry, dll: &Path) -> bool {
     DIALOG_CLSIDS.iter().all(|clsid| {
         matches!(
             reg.read(&inproc_key(clsid), ""),
-            Ok(Some(RegValue::String(v))) if v.eq_ignore_ascii_case(&expected)
+            Ok(Some(v)) if v.as_sz().is_some_and(|s| s.eq_ignore_ascii_case(&expected))
         )
     })
 }
 
 pub fn register_in(reg: &dyn Registry, dll: &Path) -> Result<(), Error> {
-    let dll_str = dll.to_string_lossy().into_owned();
+    let dll_str = dll.to_string_lossy();
     for clsid in DIALOG_CLSIDS {
         let key = inproc_key(clsid);
-        reg.write(&key, "", &RegValue::String(dll_str.clone()))?;
-        reg.write(
-            &key,
-            "ThreadingModel",
-            &RegValue::String("Apartment".to_owned()),
-        )?;
+        reg.write(&key, "", &RegValue::sz(&dll_str))?;
+        reg.write(&key, "ThreadingModel", &RegValue::sz("Apartment"))?;
     }
     Ok(())
 }
