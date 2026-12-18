@@ -1208,12 +1208,23 @@ fn notes_asset(version: &str, lang: &str) -> String {
 }
 
 /// Builds the installer around `exe` with Inno Setup; returns its path.
-fn build_setup(iscc: &Path, version: &str, arch: Arch, exe: &Path, dist: &Path) -> Result<PathBuf> {
-    let status = Command::new(iscc)
-        .arg("/Q")
+fn build_setup(
+    iscc: &Path,
+    version: &str,
+    arch: Arch,
+    exe: &Path,
+    proxy_dll: Option<&Path>,
+    dist: &Path,
+) -> Result<PathBuf> {
+    let mut cmd = Command::new(iscc);
+    cmd.arg("/Q")
         .arg(format!("/DAppVersion={version}"))
         .arg(format!("/DArch={}", arch.name))
-        .arg(format!("/DSourceExe={}", exe.display()))
+        .arg(format!("/DSourceExe={}", exe.display()));
+    if let Some(dll) = proxy_dll.filter(|p| p.is_file()) {
+        cmd.arg(format!("/DSourceProxyDll={}", dll.display()));
+    }
+    let status = cmd
         .arg(format!("/O{}", dist.display()))
         .arg(root().join("installer").join("arke.iss"))
         .status()
@@ -1227,6 +1238,25 @@ fn build_setup(iscc: &Path, version: &str, arch: Arch, exe: &Path, dist: &Path) 
 /// Packages release builds as dist/arke-<version>[-arm64].exe and, with Inno Setup, the
 /// installers, each with a .sha256, plus release notes. Returns (version, file paths). On Linux
 /// it builds for this machine's architecture and packages with [`package_linux`] instead.
+fn copy_dialog_proxy_dll(
+    target_dir: &Path,
+    arch: Arch,
+    profile: &str,
+    dist: &Path,
+) -> Result<Option<PathBuf>> {
+    let built_dll = target_dir
+        .join(arch.target)
+        .join(profile)
+        .join("arke_dialog_proxy.dll");
+    if !built_dll.is_file() {
+        return Ok(None);
+    }
+    let proxy_out = dist.join("arke-dialog-proxy.dll");
+    std::fs::copy(&built_dll, &proxy_out)
+        .with_context(|| format!("copying {} to {}", built_dll.display(), proxy_out.display()))?;
+    Ok(Some(proxy_out))
+}
+
 fn cmd_build(args: &[String]) -> Result<(String, Vec<PathBuf>)> {
     let channel = args.first().map_or_default(String::as_str);
     let version = release_version(channel, args)?;
@@ -1262,6 +1292,8 @@ fn cmd_build(args: &[String]) -> Result<(String, Vec<PathBuf>)> {
     // next to `arke` (crates/video-host).
     if linux {
         command.args(["-p", "arke-video-host", "--bin", "arke-video-host"]);
+    } else {
+        command.args(["-p", "arke-dialog-proxy"]);
     }
     for arch in &arches {
         command.args(["--target", arch.target]);
@@ -1302,9 +1334,10 @@ fn cmd_build(args: &[String]) -> Result<(String, Vec<PathBuf>)> {
         let built_pdb = built.with_extension("pdb");
         std::fs::copy(&built_pdb, &pdb)
             .with_context(|| format!("copying {} to {}", built_pdb.display(), pdb.display()))?;
+        let proxy_dll = copy_dialog_proxy_dll(&target_dir, arch, profile, &dist)?;
         match iscc() {
             Some(iscc) => {
-                let setup = build_setup(&iscc, &version, arch, &exe, &dist)?;
+                let setup = build_setup(&iscc, &version, arch, &exe, proxy_dll.as_deref(), &dist)?;
                 let (hash, len) = write_sha256(&setup)?;
                 println!(
                     "done: {} ({:.1} MB, SHA-256 {hash})",

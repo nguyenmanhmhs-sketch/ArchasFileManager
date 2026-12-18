@@ -556,6 +556,7 @@ fn run_step(step: &Step, exe: &Path) -> Outcome {
     match step {
         Step::QuitArke => {
             use crate::instance::Quit;
+            let _ = crate::platform::sys::set_dialog_proxy(false);
             let quit = crate::instance::quit_resident_of(exe, Duration::from_secs(15));
             // A context menu helper that just ran a command stays a while after Arke quits
             // (`shell_host.rs`) and keeps the exe busy; Arke is going, so it goes too.

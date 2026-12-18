@@ -9,6 +9,35 @@ pub(crate) use arke_platform::windows::dialog_jump::{
     CommonDialog, active_common_dialog, jump_dialog_to,
 };
 
+#[cfg(windows)]
+pub(crate) fn dialog_proxy_registered() -> bool {
+    arke_platform::windows::dialog_proxy::is_registered()
+}
+
+#[cfg(windows)]
+pub(crate) fn set_dialog_proxy(on: bool) -> Result<(), String> {
+    let res = if on {
+        arke_platform::windows::dialog_proxy::register()
+    } else {
+        arke_platform::windows::dialog_proxy::unregister()
+    };
+    res.map_err(|e| e.to_string())
+}
+
+#[cfg(not(windows))]
+pub(crate) const fn dialog_proxy_registered() -> bool {
+    false
+}
+
+#[cfg(not(windows))]
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "matches the Windows signature returning Result"
+)]
+pub(crate) const fn set_dialog_proxy(_on: bool) -> Result<(), String> {
+    Ok(())
+}
+
 #[cfg(not(windows))]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct CommonDialog {

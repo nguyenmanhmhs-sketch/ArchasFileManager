@@ -1258,6 +1258,14 @@ pub(super) static ROWS: &[Row] = &[
     .when(|_| cfg!(windows))
     .holds(on_off!(win_e_opens_arke)),
     Row::new(
+        (P::Integration, G::WindowsShell, 25),
+        "replace-dialogs",
+        "settings.replace_dialogs",
+        startup::replace_dialogs,
+    )
+    .windows()
+    .holds(on_off!(replace_file_dialogs)),
+    Row::new(
         (P::Integration, G::WindowsShell, 30),
         "start-menu",
         startup::START_MENU_TITLE,

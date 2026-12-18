@@ -1271,6 +1271,8 @@ pub(crate) struct Settings {
     pub(crate) autostart: bool,
     /// QuickSwitch (`Ctrl+G`): attach ArchasFileManager's browser to Windows Open/Save dialogs.
     pub(crate) dialog_quick_switch: bool,
+    /// Experimental: register `arke-dialog-proxy.dll` under HKCU to replace Windows Open/Save dialogs.
+    pub(crate) replace_file_dialogs: bool,
     /// A shortcut in the Start menu (`%APPDATA%\Microsoft\Windows\Start Menu\Programs\Arke.lnk`),
     /// rewritten at every start so it follows a moved exe. No registry.
     pub(crate) start_menu: bool,
@@ -1447,6 +1449,7 @@ impl Default for Settings {
             details_tree: false,
             autostart: true,
             dialog_quick_switch: true,
+            replace_file_dialogs: false,
             start_menu: false,
             start_menu_offered: false,
             onboarding_done: false,

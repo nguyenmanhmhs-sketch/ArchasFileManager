@@ -42,6 +42,17 @@ pub(super) fn quick_jump(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyEle
     )
 }
 
+pub(super) fn replace_dialogs(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElement {
+    card(
+        Icon::Explorer,
+        t!("settings.replace_dialogs"),
+        Some(t!("settings.replace_dialogs_desc")),
+        switch("replace-dialogs", p.s.replace_file_dialogs, |st| {
+            st.replace_file_dialogs = !st.replace_file_dialogs;
+        }),
+    )
+}
+
 pub(super) fn autostart(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElement {
     unless_portable(card(
         Icon::Bolt,

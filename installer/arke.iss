@@ -134,6 +134,9 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 
 [Files]
 Source: "{#SourceExe}"; DestDir: "{app}"; DestName: "arke.exe"; Flags: ignoreversion
+#ifdef SourceProxyDll
+Source: "{#SourceProxyDll}"; DestDir: "{app}"; DestName: "arke-dialog-proxy.dll"; Flags: ignoreversion
+#endif
 
 [Icons]
 ; The installed copy's AppUserModelID (`crates/platform/src/windows/app_id.rs`): pinned from

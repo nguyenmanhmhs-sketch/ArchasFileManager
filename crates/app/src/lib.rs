@@ -603,6 +603,7 @@ fn app_main(mut args: Args) {
                 move |cx| quick_switch_to_dialog(cx, &qs_services),
                 cx,
             );
+            follow_dialog_proxy(&store, cx);
         }
         // The shell registration follows the setting in every process that is running, resident
         // or not; only the resident Arke decides whether the folder verbs call it.
@@ -716,4 +717,26 @@ fn app_main(mut args: Args) {
             cx.activate(true);
         }
     });
+}
+
+/// Syncs `HKCU` COM proxy registration with `Settings::replace_file_dialogs` (Experimental).
+fn follow_dialog_proxy(store: &gpui::Entity<settings::SettingsStore>, cx: &mut gpui::App) {
+    let mut last: Option<bool> = None;
+    let mut sync = move |s: &settings::SettingsStore| {
+        if !s.loaded {
+            return;
+        }
+        let wanted = s.settings.replace_file_dialogs;
+        if last == Some(wanted) {
+            return;
+        }
+        last = Some(wanted);
+        if (wanted || platform::sys::dialog_proxy_registered())
+            && let Err(err) = platform::sys::set_dialog_proxy(wanted)
+        {
+            log::warn!("dialog_proxy({wanted}): {err}");
+        }
+    };
+    sync(store.read(cx));
+    cx.observe(store, move |s, cx| sync(s.read(cx))).detach();
 }
