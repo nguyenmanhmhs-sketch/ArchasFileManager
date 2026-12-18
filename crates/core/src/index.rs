@@ -57,6 +57,7 @@ mod build;
 pub(crate) use build::Boundary;
 mod merge;
 mod overlay;
+mod pace;
 mod persist;
 mod search;
 mod sizes;
