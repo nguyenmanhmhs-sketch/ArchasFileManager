@@ -168,14 +168,14 @@ pub(crate) fn other_copies(exe: &Path) -> Vec<PathBuf> {
         .collect();
     if let Some(local) = env("LOCALAPPDATA") {
         candidates.push(local.join(r"Programs\Arke\arke.exe"));
-        // winget's portable install: Packages\Koimsurai.Arke_<source>\arke.exe
+        // winget's portable install: Packages\nguyenmanhmhs-sketch.ArchasFileManager_<source>\arke.exe
         if let Ok(dirs) = std::fs::read_dir(local.join(r"Microsoft\WinGet\Packages")) {
             candidates.extend(
                 dirs.flatten()
                     .filter(|d| {
                         d.file_name()
                             .to_string_lossy()
-                            .starts_with("Koimsurai.Arke_")
+                            .starts_with("nguyenmanhmhs-sketch.ArchasFileManager_")
                     })
                     .map(|d| d.path().join("arke.exe")),
             );
@@ -1023,7 +1023,7 @@ mod tests {
         assert_eq!(steps.last(), Some(&Step::KeepExe(PackageManager::Scoop)));
         // winget's portable folder too; a plain folder is Arke's to delete.
         let winget = PathBuf::from(
-            r"C:\Users\me\AppData\Local\Microsoft\WinGet\Packages\Koimsurai.Arke_x\arke.exe",
+            r"C:\Users\me\AppData\Local\Microsoft\WinGet\Packages\nguyenmanhmhs-sketch.ArchasFileManager_x\arke.exe",
         );
         m.manager = crate::update::package_manager_for(&winget, &[]);
         assert_eq!(

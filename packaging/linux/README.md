@@ -54,7 +54,7 @@ it). To end the preview, set `LINUX_STABLE` to `true` before tagging the stable 
   `cargo xtask build <channel>` on Linux runs it after compiling and writes the `.sha256` files.
 - `install.sh`: the per-user installer (modelled on Zed's).
 - `nfpm.yaml`: the packages: the same program under `/usr`, and `/usr/share/arke/packaged-by`.
-- `io.github.koimsurai.Arke.metainfo.xml`: what GNOME Software and KDE Discover show (AppStream),
+- `io.github.nguyenmanhmhs_sketch.ArchasFileManager.metainfo.xml`: what GNOME Software and KDE Discover show (AppStream),
   in `/usr/share/metainfo` of the packages; `bundle.sh` fills in the release. Check it with
   `appstreamcli validate`.
 - `packaged-by/`: that file's text per package kind.
@@ -71,7 +71,7 @@ they are made from a release after it is out.
 The menu entry comes from the program (`arke --desktop-entry`), in all of ArchasFileManager's languages, so
 `bundle.sh` runs the program it packages: build each architecture on its own kind of machine.
 So does the polkit action (`arke --polkit-policy`,
-`/usr/share/polkit-1/actions/io.github.koimsurai.Arke.policy`), for "Continue as
+`/usr/share/polkit-1/actions/io.github.nguyenmanhmhs_sketch.ArchasFileManager.policy`), for "Continue as
 administrator": `pkexec` starts `/usr/bin/arke --admin-helper` as root, and the action gives its
 prompt ArchasFileManager's words and keeps the permission a few minutes (`auth_admin_keep`). The tarball
 doesn't install it: the action names `/usr/bin/arke`, and a copy in `~/.local` is a program the
@@ -131,7 +131,7 @@ ArchasFileManager has an AUR account it also publishes each stable release there
 
 ArchasFileManager is only published, by its maintainer, through: the GitHub releases and their `install.sh`;
 the package repositories and the flake from <your-packages-repo>; Scoop's
-Koimsurai bucket and winget (`Koimsurai.Arke`). Anyone may package ArchasFileManager elsewhere (it is
+nguyenmanhmhs-sketch bucket and winget (`nguyenmanhmhs-sketch.ArchasFileManager`). Anyone may package ArchasFileManager elsewhere (it is
 AGPL-3.0); such packages are their packagers'. A report about one is checked against an official
 build first: Settings › About › Report a problem says where ArchasFileManager was installed from.
 

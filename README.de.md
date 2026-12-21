@@ -201,8 +201,8 @@ etwas gesendet wird. Wenn ArchasFileManager nicht startet, liegt das Protokoll u
 ## ArchasFileManager unterstützen
 
 ArchasFileManager ist kostenlos und Open Source, es gibt keine Bezahlversion, und alle Funktionen sind für alle da. Wer
-sich bedanken möchte, kann das über [Ko-fi](https://ko-fi.com/koimsurai) oder
-[爱发电 (Afdian)](https://afdian.com/a/koimsurai) (WeChat Pay und Alipay) tun.
+sich bedanken möchte, kann das über [Ko-fi](https://github.com/nguyenmanhmhs-sketch/ArchasFileManager) oder
+[爱发电 (Afdian)](https://github.com/nguyenmanhmhs-sketch/ArchasFileManager) (WeChat Pay und Alipay) tun.
 Das Geld fließt nur in die KI-Werkzeuge, mit denen ArchasFileManager entwickelt wird, und in Testgeräte. Es schaltet
 nichts frei, und nichts zu geben ist völlig in Ordnung.
 
@@ -223,7 +223,7 @@ cargo nextest run --workspace  # tests
 Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by
 [SignPath Foundation](https://signpath.org/) (kostenlose Code-Signierung von SignPath.io, Zertifikat
 ausgestellt von der SignPath Foundation). Commits, Review und Freigabe:
-[Koimsurai](https://github.com/Koimsurai). Signiert werden nur exe-Dateien, die der Release-Workflow
+[nguyenmanhmhs-sketch](https://github.com/nguyenmanhmhs-sketch). Signiert werden nur exe-Dateien, die der Release-Workflow
 dieses Repositorys auf GitHub Actions aus einem getaggten Commit baut, und jede Version wird vor dem
 Signieren von Hand freigegeben.
 

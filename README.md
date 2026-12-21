@@ -189,8 +189,8 @@ Linux, `~/.local/state/arke/arke.log`). Ideas and wording corrections are welcom
 ## Supporting ArchasFileManager
 
 ArchasFileManager is free and open source, with no paid version, and every feature is for everyone. If you'd like to
-say thanks, you can on [Ko-fi](https://ko-fi.com/koimsurai) or, with WeChat Pay or Alipay, on
-[爱发电 (Afdian)](https://afdian.com/a/koimsurai).
+say thanks, you can on [Ko-fi](https://github.com/nguyenmanhmhs-sketch/ArchasFileManager) or, with WeChat Pay or Alipay, on
+[爱发电 (Afdian)](https://github.com/nguyenmanhmhs-sketch/ArchasFileManager).
 The money goes only to the AI tools ArchasFileManager is built with and to machines to test it on. It unlocks nothing,
 and not supporting is completely fine.
 
@@ -210,7 +210,7 @@ cargo nextest run --workspace  # tests
 
 Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by
 [SignPath Foundation](https://signpath.org/). Committers, reviewers and approvers:
-[Koimsurai](https://github.com/Koimsurai). Only exes built by this repository's release workflow on
+[nguyenmanhmhs-sketch](https://github.com/nguyenmanhmhs-sketch). Only exes built by this repository's release workflow on
 GitHub Actions from a tagged commit are signed, and each release is approved by hand before it is
 signed.
 

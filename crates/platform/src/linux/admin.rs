@@ -63,7 +63,7 @@ use crate::types::{
 /// The argument that starts Arke's program as the helper (and as nothing else, under `pkexec`).
 pub const HELPER_ARG: &str = "--admin-helper";
 /// The polkit action the packages install for the helper ([`policy`]).
-pub const ACTION_ID: &str = "io.github.koimsurai.Arke.file-operations";
+pub const ACTION_ID: &str = "io.github.nguyenmanhmhs_sketch.ArchasFileManager.file-operations";
 /// Where the packages put the program, which the polkit action names.
 pub const PACKAGED_PROGRAM: &str = "/usr/bin/arke";
 
@@ -1378,7 +1378,7 @@ fn xml(text: &str) -> String {
 }
 
 /// The polkit action file the packages install
-/// (`/usr/share/polkit-1/actions/io.github.koimsurai.Arke.policy`): running the helper of
+/// (`/usr/share/polkit-1/actions/io.github.nguyenmanhmhs_sketch.ArchasFileManager.policy`): running the helper of
 /// [`PACKAGED_PROGRAM`] needs an administrator's password, which the session keeps for a few
 /// minutes (`auth_admin_keep`), and the prompt says why in the user's language. Without it (a
 /// copy installed in the home folder), `pkexec` asks with its own words, every time.
@@ -1388,7 +1388,7 @@ pub fn policy(words: &[PolicyWords]) -> String {
          <!DOCTYPE policyconfig PUBLIC \"-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN\"\n \
          \"http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd\">\n\
          <policyconfig>\n  <vendor>Arke</vendor>\n  \
-         <vendor_url>https://github.com/Koimsurai/Arke</vendor_url>\n",
+         <vendor_url>https://github.com/nguyenmanhmhs-sketch/ArchasFileManager</vendor_url>\n",
     );
     let _ = writeln!(out, "  <icon_name>{}</icon_name>", super::APP_ID);
     let _ = writeln!(out, "  <action id=\"{ACTION_ID}\">");

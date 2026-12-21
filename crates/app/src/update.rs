@@ -936,7 +936,7 @@ impl PackageManager {
     pub(crate) const fn update_command(self) -> &'static str {
         match self {
             Self::Scoop => "scoop update arke",
-            Self::Winget => "winget upgrade Koimsurai.Arke",
+            Self::Winget => "winget upgrade nguyenmanhmhs-sketch.ArchasFileManager",
             Self::Apt => "sudo apt install --only-upgrade arke",
             Self::Dnf => "sudo dnf upgrade arke",
             Self::Zypper => "sudo zypper update arke",
@@ -956,7 +956,7 @@ impl PackageManager {
     pub(crate) const fn uninstall_command(self) -> &'static str {
         match self {
             Self::Scoop => "scoop uninstall arke",
-            Self::Winget => "winget uninstall Koimsurai.Arke",
+            Self::Winget => "winget uninstall nguyenmanhmhs-sketch.ArchasFileManager",
             Self::Apt => "sudo apt remove arke",
             Self::Dnf => "sudo dnf remove arke",
             Self::Zypper => "sudo zypper remove arke",
@@ -995,8 +995,9 @@ pub(crate) fn package_manager() -> Option<PackageManager> {
     })
 }
 
-/// Arke's own package repositories (github.com/Koimsurai/arke-packages): how to add them.
-pub(crate) const REPOSITORY_URL: &str = "https://github.com/Koimsurai/arke-packages#readme";
+/// ArchasFileManager's repository (github.com/nguyenmanhmhs-sketch/ArchasFileManager).
+pub(crate) const REPOSITORY_URL: &str =
+    "https://github.com/nguyenmanhmhs-sketch/ArchasFileManager#readme";
 
 /// Whether this Arke is one of its releases' own packages, installed with no Arke package
 /// repository set up: its package manager then never sees a new version. A distribution's own
@@ -1013,7 +1014,8 @@ pub(crate) fn repository_missing() -> bool {
 /// instructions add them. `true` for a manager they don't serve.
 fn has_repository(manager: PackageManager, root: &Path) -> bool {
     let names = |file: &Path| {
-        std::fs::read_to_string(file).is_ok_and(|text| text.contains("arke-packages"))
+        std::fs::read_to_string(file)
+            .is_ok_and(|text| text.contains("ArchasFileManager") || text.contains("arke-packages"))
     };
     let any_in = |dir: &str| {
         std::fs::read_dir(root.join(dir))
@@ -1625,7 +1627,7 @@ mod tests {
         );
         assert_eq!(
             pm(
-                r"C:\Users\me\AppData\Local\Microsoft\WinGet\Packages\Koimsurai.Arke_x\arke.exe",
+                r"C:\Users\me\AppData\Local\Microsoft\WinGet\Packages\nguyenmanhmhs-sketch.ArchasFileManager_x\arke.exe",
                 &[]
             ),
             Some(PackageManager::Winget)
@@ -1842,22 +1844,29 @@ mod tests {
     #[ignore = "network"]
     fn live_channels() {
         let json = crate::platform::http::get_text(
-            "https://api.github.com/repos/Koimsurai/Arke/releases?per_page=30",
+            "https://api.github.com/repos/nguyenmanhmhs-sketch/ArchasFileManager/releases?per_page=30",
             &["Accept: application/vnd.github+json"],
         )
         .unwrap();
-        let feed =
-            crate::platform::http::get_text("https://github.com/Koimsurai/Arke/releases.atom", &[])
-                .unwrap();
+        let feed = crate::platform::http::get_text(
+            "https://github.com/nguyenmanhmhs-sketch/ArchasFileManager/releases.atom",
+            &[],
+        )
+        .unwrap();
         for (current, channel) in [
             (v("0.3.0"), Channel::Stable),
             (v("0.3.0"), Channel::Rc),
             (v("0.5.2"), Channel::Stable),
         ] {
             let api = pick_for(&json, channel, &current, "-setup.exe").unwrap();
-            let from_feed =
-                pick_from_feed_for(&feed, "Koimsurai/Arke", channel, &current, "-setup.exe")
-                    .unwrap();
+            let from_feed = pick_from_feed_for(
+                &feed,
+                "nguyenmanhmhs-sketch/ArchasFileManager",
+                channel,
+                &current,
+                "-setup.exe",
+            )
+            .unwrap();
             assert_eq!(
                 (&from_feed.version, &from_feed.exe_url, &from_feed.sha_url),
                 (&api.version, &api.exe_url, &api.sha_url),
@@ -1868,7 +1877,7 @@ mod tests {
         assert!(pick(&json, Channel::Stable, &v("0.3.0")).is_none_or(|r| !r.version.contains('-')));
         let latest = pick_from_feed_for(
             &feed,
-            "Koimsurai/Arke",
+            "nguyenmanhmhs-sketch/ArchasFileManager",
             Channel::Stable,
             &v("0.5.2"),
             ".exe",
@@ -1887,7 +1896,7 @@ mod tests {
     fn live_download_through_a_proxy() {
         let proxy = std::env::var("ARKE_TEST_PROXY").expect("ARKE_TEST_PROXY=host:port");
         crate::update_route::set(&proxy);
-        let url = "https://github.com/Koimsurai/Arke/releases/download/v0.8.1/ArchasFileManager-0.8.1-setup.exe";
+        let url = "https://github.com/nguyenmanhmhs-sketch/ArchasFileManager/releases/download/v0.8.1/ArchasFileManager-0.8.1-setup.exe";
         let tmp_dir = tempfile::tempdir().unwrap();
         let path = tmp_dir.path().join("arke-live-route.exe");
         let mut file = std::fs::OpenOptions::new()
@@ -2188,7 +2197,7 @@ mod tests {
         );
         assert!(!has_repository(PackageManager::Pacman, root));
         assert!(!has_repository(PackageManager::Apt, root));
-        let site = "https://koimsurai.github.io/arke-packages";
+        let site = "https://nguyenmanhmhs-sketch.github.io/ArchasFileManager";
         write(
             "etc/apt/sources.list.d/arke.sources",
             &format!("URIs: {site}/deb\n"),

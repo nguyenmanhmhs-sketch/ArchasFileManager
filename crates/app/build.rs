@@ -292,7 +292,7 @@ fn main() {
     {
         println!(
             "cargo::error=Arke builds for Windows only for now. See \"Will there be a Linux or \
-             macOS version?\" in the README: https://github.com/Koimsurai/Arke#faq"
+             macOS version?\" in the README: https://github.com/nguyenmanhmhs-sketch/ArchasFileManager#faq"
         );
         return;
     }

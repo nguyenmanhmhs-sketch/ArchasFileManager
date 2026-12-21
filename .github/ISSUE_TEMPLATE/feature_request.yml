@@ -8,9 +8,9 @@ body:
         **Already suggested?** Give it a 👍 and add your situation there instead of opening a new one; that's how I see how many people want it. **One request per issue.**
         **已经有人提过？** 请按 👍，并在那里补充你的情况，不要再开新的，这样我才知道有多少人需要。**一个 issue 只写一个建议。**
 
-        **Interface or design idea?** Please read [About UI and design suggestions](https://github.com/Koimsurai/Arke/discussions/620) first. / **界面或设计建议？** 请先看 [界面和设计建议](https://github.com/Koimsurai/Arke/discussions/620)。
+        **Interface or design idea?** Please read [About UI and design suggestions](https://github.com/nguyenmanhmhs-sketch/ArchasFileManager/discussions/620) first. / **界面或设计建议？** 请先看 [界面和设计建议](https://github.com/nguyenmanhmhs-sketch/ArchasFileManager/discussions/620)。
 
-        **Open/Save dialogs in other apps?** See [#1288](https://github.com/Koimsurai/Arke/discussions/1288). / **其他程序的「打开／保存」对话框？** 请看 [#1288](https://github.com/Koimsurai/Arke/discussions/1288)。
+        **Open/Save dialogs in other apps?** See [#1288](https://github.com/nguyenmanhmhs-sketch/ArchasFileManager/discussions/1288). / **其他程序的「打开／保存」对话框？** 请看 [#1288](https://github.com/nguyenmanhmhs-sketch/ArchasFileManager/discussions/1288)。
   - type: textarea
     id: problem
     attributes:
@@ -44,5 +44,5 @@ body:
           required: true
         - label: This issue has only one request. I'll open another one for anything else. / 这里只写了一个建议，其他的我会另外开 issue。
           required: true
-        - label: I read [What Arke won't do](https://github.com/Koimsurai/Arke#what-arke-wont-do). / 我看过 [Arke 不做的事](https://github.com/Koimsurai/Arke#what-arke-wont-do)。
+        - label: I read [What Arke won't do](https://github.com/nguyenmanhmhs-sketch/ArchasFileManager#what-arke-wont-do). / 我看过 [Arke 不做的事](https://github.com/nguyenmanhmhs-sketch/ArchasFileManager#what-arke-wont-do)。
           required: true

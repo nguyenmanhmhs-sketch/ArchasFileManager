@@ -141,8 +141,8 @@ Source: "{#SourceProxyDll}"; DestDir: "{app}"; DestName: "arke-dialog-proxy.dll"
 [Icons]
 ; The installed copy's AppUserModelID (`crates/platform/src/windows/app_id.rs`): pinned from
 ; these, Arke shares the taskbar button of its windows (#589).
-Name: "{autoprograms}\ArchasFileManager"; Filename: "{app}\arke.exe"; AppUserModelID: "Koimsurai.Arke"
-Name: "{autodesktop}\ArchasFileManager"; Filename: "{app}\arke.exe"; AppUserModelID: "Koimsurai.Arke"; Tasks: desktopicon
+Name: "{autoprograms}\ArchasFileManager"; Filename: "{app}\arke.exe"; AppUserModelID: "ArchasFileManager.App"
+Name: "{autodesktop}\ArchasFileManager"; Filename: "{app}\arke.exe"; AppUserModelID: "ArchasFileManager.App"; Tasks: desktopicon
 
 [Registry]
 ; All users only (#451): "Open folders in Arke" points folders at Arke's COM class from HKCU, but a

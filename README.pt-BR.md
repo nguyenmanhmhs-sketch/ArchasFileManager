@@ -197,8 +197,8 @@ correções de texto também são bem-vindas como [issues](https://github.com/ng
 ## Apoiar o ArchasFileManager
 
 O ArchasFileManager é gratuito e de código aberto, não tem versão paga, e todos os recursos são para todos. Se quiser
-agradecer, você pode fazer isso pelo [Ko-fi](https://ko-fi.com/koimsurai) ou pelo
-[爱发电 (Afdian)](https://afdian.com/a/koimsurai), que aceita WeChat Pay e Alipay. O dinheiro vai apenas para as ferramentas de IA usadas no desenvolvimento do ArchasFileManager e para máquinas
+agradecer, você pode fazer isso pelo [Ko-fi](https://github.com/nguyenmanhmhs-sketch/ArchasFileManager) ou pelo
+[爱发电 (Afdian)](https://github.com/nguyenmanhmhs-sketch/ArchasFileManager), que aceita WeChat Pay e Alipay. O dinheiro vai apenas para as ferramentas de IA usadas no desenvolvimento do ArchasFileManager e para máquinas
 de teste. Ele não desbloqueia nada, e não contribuir não é problema nenhum.
 
 ## Compilar a partir do código-fonte
@@ -218,7 +218,7 @@ O [CONTRIBUTING.md](CONTRIBUTING.md) (em inglês) traz as convenções e o proce
 Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by
 [SignPath Foundation](https://signpath.org/) (assinatura de código gratuita da SignPath.io,
 certificado emitido pela SignPath Foundation). Commits, revisão e aprovação:
-[Koimsurai](https://github.com/Koimsurai). Só são assinados os exe que o fluxo de publicação deste
+[nguyenmanhmhs-sketch](https://github.com/nguyenmanhmhs-sketch). Só são assinados os exe que o fluxo de publicação deste
 repositório no GitHub Actions compila a partir de um commit com tag, e cada versão é aprovada
 manualmente antes de ser assinada.
 

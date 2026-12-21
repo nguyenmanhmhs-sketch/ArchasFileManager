@@ -3620,17 +3620,17 @@ settings.service_outdated:
   ko: "다른 버전의 Arke로 설치되어 이 버전의 개선 사항이 반영되지 않습니다. 업데이트하여 맞추세요. 관리자 승인이 필요합니다."
   th: "ติดตั้งไว้กับ ArchasFileManager คนละเวอร์ชัน จึงไม่ได้รับการปรับปรุงของเวอร์ชันนี้ อัปเดตให้ตรงกัน ต้องได้รับอนุมัติจากผู้ดูแลระบบ"
 settings.service_from_config:
-  en: "On NixOS, your system's configuration turns this on: import the NixOS module of ArchasFileManager's flake (github:Koimsurai/arke-packages) and set programs.arke.searchService.enable = true."
-  zh-TW: "在 NixOS 上，這要在系統設定裡開啟：匯入 ArchasFileManager 的 flake（github:Koimsurai/arke-packages）的 NixOS 模組，並設定 programs.arke.searchService.enable = true。"
-  zh-CN: "在 NixOS 上，这要在系统配置里开启：导入 ArchasFileManager 的 flake（github:Koimsurai/arke-packages）的 NixOS 模块，并设置 programs.arke.searchService.enable = true。"
-  de: "Unter NixOS schaltet die Systemkonfiguration dies ein: Importieren Sie das NixOS-Modul von Arkes Flake (github:Koimsurai/arke-packages) und setzen Sie programs.arke.searchService.enable = true."
-  es: "En NixOS, esto se activa en la configuración del sistema: importe el módulo de NixOS del flake de ArchasFileManager (github:Koimsurai/arke-packages) y establezca programs.arke.searchService.enable = true."
-  pt-BR: "No NixOS, isto é ativado na configuração do sistema: importe o módulo NixOS do flake do ArchasFileManager (github:Koimsurai/arke-packages) e defina programs.arke.searchService.enable = true."
-  ja: "NixOS では、システムの設定でオンにします。ArchasFileManager の flake（github:Koimsurai/arke-packages）の NixOS モジュールをインポートし、programs.arke.searchService.enable = true を設定してください。"
-  ru: "В NixOS это включается в конфигурации системы: импортируйте модуль NixOS из flake ArchasFileManager (github:Koimsurai/arke-packages) и задайте programs.arke.searchService.enable = true."
-  fr: "Sous NixOS, cela s'active dans la configuration du système : importez le module NixOS du flake d'ArchasFileManager (github:Koimsurai/arke-packages) et définissez programs.arke.searchService.enable = true."
-  ko: "NixOS에서는 시스템 구성에서 켭니다. ArchasFileManager flake(github:Koimsurai/arke-packages)의 NixOS 모듈을 가져오고 programs.arke.searchService.enable = true로 설정하세요."
-  th: "บน NixOS การตั้งค่าระบบของคุณเป็นตัวเปิดใช้สิ่งนี้: นำเข้าโมดูล NixOS จาก flake ของ ArchasFileManager (github:Koimsurai/arke-packages) และตั้งค่า programs.arke.searchService.enable = true"
+  en: "On NixOS, your system's configuration turns this on: import the NixOS module of ArchasFileManager's flake (github:nguyenmanhmhs-sketch/ArchasFileManager) and set programs.arke.searchService.enable = true."
+  zh-TW: "在 NixOS 上，這要在系統設定裡開啟：匯入 ArchasFileManager 的 flake（github:nguyenmanhmhs-sketch/ArchasFileManager）的 NixOS 模組，並設定 programs.arke.searchService.enable = true。"
+  zh-CN: "在 NixOS 上，这要在系统配置里开启：导入 ArchasFileManager 的 flake（github:nguyenmanhmhs-sketch/ArchasFileManager）的 NixOS 模块，并设置 programs.arke.searchService.enable = true。"
+  de: "Unter NixOS schaltet die Systemkonfiguration dies ein: Importieren Sie das NixOS-Modul von Arkes Flake (github:nguyenmanhmhs-sketch/ArchasFileManager) und setzen Sie programs.arke.searchService.enable = true."
+  es: "En NixOS, esto se activa en la configuración del sistema: importe el módulo de NixOS del flake de ArchasFileManager (github:nguyenmanhmhs-sketch/ArchasFileManager) y establezca programs.arke.searchService.enable = true."
+  pt-BR: "No NixOS, isto é ativado na configuração do sistema: importe o módulo NixOS do flake do ArchasFileManager (github:nguyenmanhmhs-sketch/ArchasFileManager) e defina programs.arke.searchService.enable = true."
+  ja: "NixOS では、システムの設定でオンにします。ArchasFileManager の flake（github:nguyenmanhmhs-sketch/ArchasFileManager）の NixOS モジュールをインポートし、programs.arke.searchService.enable = true を設定してください。"
+  ru: "В NixOS это включается в конфигурации системы: импортируйте модуль NixOS из flake ArchasFileManager (github:nguyenmanhmhs-sketch/ArchasFileManager) и задайте programs.arke.searchService.enable = true."
+  fr: "Sous NixOS, cela s'active dans la configuration du système : importez le module NixOS du flake d'ArchasFileManager (github:nguyenmanhmhs-sketch/ArchasFileManager) et définissez programs.arke.searchService.enable = true."
+  ko: "NixOS에서는 시스템 구성에서 켭니다. ArchasFileManager flake(github:nguyenmanhmhs-sketch/ArchasFileManager)의 NixOS 모듈을 가져오고 programs.arke.searchService.enable = true로 설정하세요."
+  th: "บน NixOS การตั้งค่าระบบของคุณเป็นตัวเปิดใช้สิ่งนี้: นำเข้าโมดูล NixOS จาก flake ของ ArchasFileManager (github:nguyenmanhmhs-sketch/ArchasFileManager) และตั้งค่า programs.arke.searchService.enable = true"
 settings.service_by_config:
   en: Set in your system's configuration
   zh-TW: 由系統設定決定

@@ -390,15 +390,21 @@ mod tests {
         };
         assert_eq!(
             h.menu_file(),
-            Path::new("/h/.local/share/applications/io.github.koimsurai.Arke.desktop")
+            Path::new(
+                "/h/.local/share/applications/io.github.nguyenmanhmhs_sketch.ArchasFileManager.desktop"
+            )
         );
         assert_eq!(
             h.autostart_file(),
-            Path::new("/h/.config/autostart/io.github.koimsurai.Arke.desktop")
+            Path::new(
+                "/h/.config/autostart/io.github.nguyenmanhmhs_sketch.ArchasFileManager.desktop"
+            )
         );
         assert_eq!(
             h.icon_file(128),
-            Path::new("/h/.local/share/icons/hicolor/128x128/apps/io.github.koimsurai.Arke.png")
+            Path::new(
+                "/h/.local/share/icons/hicolor/128x128/apps/io.github.nguyenmanhmhs_sketch.ArchasFileManager.png"
+            )
         );
     }
 
@@ -446,12 +452,14 @@ mod tests {
         assert!(text.contains("\nGenericName=File Manager\nGenericName[de]=Dateimanager\n"));
         assert!(text.contains("\nComment=Browse files\nComment[de]=Dateien\\\\Ordner\n"));
         assert!(text.contains("\nExec=\"/opt/Arke App/arke\" %U\n"));
-        assert!(text.contains("\nIcon=io.github.koimsurai.Arke\n"));
+        assert!(text.contains("\nIcon=io.github.nguyenmanhmhs_sketch.ArchasFileManager\n"));
         assert!(text.contains("\nTerminal=false\n"));
         assert!(text.contains("\nCategories=System;FileTools;FileManager;\n"));
         assert!(text.contains("\nMimeType=inode/directory;\n"));
         assert!(text.contains("\nStartupNotify=true\n"));
-        assert!(text.contains("\nStartupWMClass=io.github.koimsurai.Arke\n"));
+        assert!(
+            text.contains("\nStartupWMClass=io.github.nguyenmanhmhs_sketch.ArchasFileManager\n")
+        );
         assert!(text.contains("\nActions=new-window;\n"));
         assert!(text.contains("\n[Desktop Action new-window]\n"));
         assert!(text.contains("\nExec=\"/opt/Arke App/arke\" --new-window %U\n"));

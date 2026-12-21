@@ -200,8 +200,8 @@ ArchasFileManager работает и в Linux, пока как предвари
 ## Поддержать ArchasFileManager
 
 ArchasFileManager бесплатен, его код открыт, платной версии нет, и все функции доступны всем. Если хотите сказать
-спасибо, это можно сделать на [Ko-fi](https://ko-fi.com/koimsurai) или на
-[爱发电 (Afdian)](https://afdian.com/a/koimsurai), где принимают WeChat Pay и Alipay.
+спасибо, это можно сделать на [Ko-fi](https://github.com/nguyenmanhmhs-sketch/ArchasFileManager) или на
+[爱发电 (Afdian)](https://github.com/nguyenmanhmhs-sketch/ArchasFileManager), где принимают WeChat Pay и Alipay.
 Деньги идут только на ИИ-инструменты для разработки ArchasFileManager и на компьютеры для тестирования. Они ничего не
 открывают, и не поддерживать деньгами совершенно нормально.
 
@@ -221,7 +221,7 @@ cargo nextest run --workspace  # tests
 
 Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by
 [SignPath Foundation](https://signpath.org/) (бесплатная подпись кода от SignPath.io, сертификат
-выдан SignPath Foundation). Коммиты, ревью и утверждение: [Koimsurai](https://github.com/Koimsurai).
+выдан SignPath Foundation). Коммиты, ревью и утверждение: [nguyenmanhmhs-sketch](https://github.com/nguyenmanhmhs-sketch).
 Подписываются только exe, собранные процессом выпуска этого репозитория на GitHub Actions из коммита
 с тегом, и каждый выпуск перед подписью утверждается вручную.
 

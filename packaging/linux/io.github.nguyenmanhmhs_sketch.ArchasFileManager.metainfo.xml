@@ -2,7 +2,7 @@
 <!-- What software centers (GNOME Software, KDE Discover) show for Arke. bundle.sh fills in
      the release (@VERSION@, @DATE@) and puts it in /usr/share/metainfo of the packages. -->
 <component type="desktop-application">
-  <id>io.github.koimsurai.Arke</id>
+  <id>io.github.nguyenmanhmhs_sketch.ArchasFileManager</id>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>AGPL-3.0-only</project_license>
 
@@ -27,7 +27,7 @@
     </ul>
   </description>
 
-  <launchable type="desktop-id">io.github.koimsurai.Arke.desktop</launchable>
+  <launchable type="desktop-id">io.github.nguyenmanhmhs_sketch.ArchasFileManager.desktop</launchable>
   <provides>
     <binary>arke</binary>
   </provides>

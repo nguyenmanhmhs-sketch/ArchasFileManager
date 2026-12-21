@@ -1,7 +1,7 @@
 #!/bin/sh
 # Installs Arke for the current user, without root:
 #
-#   curl -fsSL https://github.com/Koimsurai/Arke/releases/latest/download/install.sh | sh
+#   curl -fsSL https://github.com/nguyenmanhmhs-sketch/ArchasFileManager/releases/latest/download/install.sh | sh
 #
 # - the program in ~/.local/arke.app, started by ~/.local/bin/arke
 # - Arke in the application menu: its entry and icons under ~/.local/share
@@ -12,9 +12,9 @@
 # Or, with --package, for the whole system through its package manager (apt, dnf, zypper or
 # pacman, with sudo), which then keeps Arke up to date:
 #
-#   curl -fsSL https://github.com/Koimsurai/Arke/releases/latest/download/install.sh | sh -s -- --package
+#   curl -fsSL https://github.com/nguyenmanhmhs-sketch/ArchasFileManager/releases/latest/download/install.sh | sh -s -- --package
 #
-# That adds Arke's signed package repository (github.com/Koimsurai/arke-packages), trusting its
+# That adds Arke's signed package repository (github.com/nguyenmanhmhs-sketch/ArchasFileManager), trusting its
 # key only if it is the one named below, and installs the package `arke`.
 #
 # ARKE_VERSION=0.13.0-rc.1  install that release instead of the newest one with Linux files
@@ -26,10 +26,10 @@
 # Modelled on Zed's script/install.sh.
 set -eu
 
-repo=Koimsurai/Arke
-app_id=io.github.koimsurai.Arke
-packages_site=https://koimsurai.github.io/arke-packages
-# The key the package repositories are signed with (Koimsurai/arke-packages' README), and the
+repo=nguyenmanhmhs-sketch/ArchasFileManager
+app_id=io.github.nguyenmanhmhs_sketch.ArchasFileManager
+packages_site=https://nguyenmanhmhs-sketch.github.io/ArchasFileManager
+# The key the package repositories are signed with (nguyenmanhmhs-sketch/ArchasFileManager' README), and the
 # SHA-256 of its file there (arke-packages.asc), checked before the key is trusted.
 packages_key=2FFEA06ABAA89FB7BBD3D4A1279086394A167098
 packages_key_sha256=429e128ad2ec9f062f946633089797b7e72fe87c088e31dcec64c68c1cf578b2

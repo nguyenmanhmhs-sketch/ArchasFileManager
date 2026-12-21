@@ -48,8 +48,8 @@ pub mod xdg;
 
 /// Arke's application id (reverse DNS, as freedesktop.org names apps): its windows' app id on
 /// Wayland and the name of its desktop entry, [`DESKTOP_ID`].
-pub const APP_ID: &str = "io.github.koimsurai.Arke";
+pub const APP_ID: &str = "io.github.nguyenmanhmhs_sketch.ArchasFileManager";
 
-/// Arke's desktop file id: its entry in `~/.local/share/applications`, which `mimeapps.list`
-/// names when Arke opens folders (`folder_handler.rs`).
-pub const DESKTOP_ID: &str = "io.github.koimsurai.Arke.desktop";
+/// ArchasFileManager's desktop file id: its entry in `~/.local/share/applications`, which `mimeapps.list`
+/// names when ArchasFileManager opens folders (`folder_handler.rs`).
+pub const DESKTOP_ID: &str = "io.github.nguyenmanhmhs_sketch.ArchasFileManager.desktop";

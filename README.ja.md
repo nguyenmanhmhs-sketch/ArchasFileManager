@@ -155,7 +155,7 @@ Linux は[プレビュー版](#linux-プレビュー版)があります。macOS 
 
 ## ArchasFileManager を支援する
 
-ArchasFileManager は無料のオープンソースで、有料版はなく、すべての機能を誰でも使えます。感謝の気持ちを伝えたい方は、[Ko-fi](https://ko-fi.com/koimsurai) または[爱发电（Afdian）](https://afdian.com/a/koimsurai)（WeChat Pay、Alipay）から支援できます。いただいたお金は、開発に使う AI ツールとテスト用のマシンにだけ使います。支援しても特別な機能は増えませんし、支援しなくてもまったく問題ありません。
+ArchasFileManager は無料のオープンソースで、有料版はなく、すべての機能を誰でも使えます。感謝の気持ちを伝えたい方は、[Ko-fi](https://github.com/nguyenmanhmhs-sketch/ArchasFileManager) または[爱发电（Afdian）](https://github.com/nguyenmanhmhs-sketch/ArchasFileManager)（WeChat Pay、Alipay）から支援できます。いただいたお金は、開発に使う AI ツールとテスト用のマシンにだけ使います。支援しても特別な機能は増えませんし、支援しなくてもまったく問題ありません。
 
 ## ソースからビルド
 
@@ -171,7 +171,7 @@ cargo nextest run --workspace  # tests
 ## コード署名ポリシー
 
 Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by
-[SignPath Foundation](https://signpath.org/)（SignPath.io による無償のコード署名、証明書は SignPath Foundation が発行）。コミット、レビュー、承認：[Koimsurai](https://github.com/Koimsurai)。署名されるのは、このリポジトリの GitHub Actions のリリースワークフローがタグ付きコミットからビルドした exe だけで、各リリースは署名前に手作業で承認されます。
+[SignPath Foundation](https://signpath.org/)（SignPath.io による無償のコード署名、証明書は SignPath Foundation が発行）。コミット、レビュー、承認：[nguyenmanhmhs-sketch](https://github.com/nguyenmanhmhs-sketch)。署名されるのは、このリポジトリの GitHub Actions のリリースワークフローがタグ付きコミットからビルドした exe だけで、各リリースは署名前に手作業で承認されます。
 
 ## プライバシー
 

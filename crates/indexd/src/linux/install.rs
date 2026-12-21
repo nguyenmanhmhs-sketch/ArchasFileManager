@@ -43,7 +43,7 @@ pub(crate) fn unit(program: &Path, prefix: Option<&str>) -> String {
         "\
 [Unit]
 Description=Arke index service: keeps whole-computer search up to date
-Documentation=https://github.com/Koimsurai/Arke/blob/main/docs/change-journal.md
+Documentation=https://github.com/nguyenmanhmhs-sketch/ArchasFileManager/blob/main/docs/change-journal.md
 After=local-fs.target
 # Arke removed without removing the service first (packages run no scripts): nothing to start.
 ConditionPathExists={program}
@@ -157,7 +157,7 @@ fn not_nixos() -> io::Result<()> {
         Err(io::Error::new(
             io::ErrorKind::Unsupported,
             "on NixOS, turn the service on in the system's configuration: \
-             programs.arke.searchService.enable = true; from github:Koimsurai/arke-packages \
+             programs.arke.searchService.enable = true; from github:nguyenmanhmhs-sketch/ArchasFileManager \
              (see its README)",
         ))
     } else {

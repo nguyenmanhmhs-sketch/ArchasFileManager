@@ -32,7 +32,7 @@ use rust_i18n::t;
 use crate::shell::{FileOp, ItemFailure, OpOutcome, OpProgress, SettledOp, ShellError};
 
 /// `arke --polkit-policy`: prints the polkit action the packages install
-/// (`/usr/share/polkit-1/actions/io.github.koimsurai.Arke.policy`), in every language Arke has.
+/// (`/usr/share/polkit-1/actions/io.github.nguyenmanhmhs_sketch.ArchasFileManager.policy`), in every language Arke has.
 pub(super) const POLICY_ARG: &str = "--polkit-policy";
 
 /// Where `pkexec` is: the system's own, never one found on the `PATH`. NixOS keeps its setuid

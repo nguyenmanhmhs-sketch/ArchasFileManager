@@ -205,8 +205,8 @@ sous forme de [tickets](https://github.com/nguyenmanhmhs-sketch/ArchasFileManage
 ## Soutenir ArchasFileManager
 
 ArchasFileManager est gratuit et open source, sans version payante, et toutes les fonctionnalités sont pour tout le
-monde. Pour dire merci, vous pouvez passer par [Ko-fi](https://ko-fi.com/koimsurai) ou par
-[爱发电 (Afdian)](https://afdian.com/a/koimsurai), qui accepte WeChat Pay et Alipay. L'argent sert uniquement aux outils d'IA utilisés pour développer ArchasFileManager et aux
+monde. Pour dire merci, vous pouvez passer par [Ko-fi](https://github.com/nguyenmanhmhs-sketch/ArchasFileManager) ou par
+[爱发电 (Afdian)](https://github.com/nguyenmanhmhs-sketch/ArchasFileManager), qui accepte WeChat Pay et Alipay. L'argent sert uniquement aux outils d'IA utilisés pour développer ArchasFileManager et aux
 machines de test. Il ne débloque rien, et ne rien donner ne pose aucun problème.
 
 ## Compiler depuis les sources
@@ -226,7 +226,7 @@ cargo nextest run --workspace  # tests
 Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by
 [SignPath Foundation](https://signpath.org/) (signature de code gratuite fournie par SignPath.io,
 certificat délivré par la SignPath Foundation). Commits, relecture et approbation :
-[Koimsurai](https://github.com/Koimsurai). Seuls les exe compilés par le workflow de publication de ce
+[nguyenmanhmhs-sketch](https://github.com/nguyenmanhmhs-sketch). Seuls les exe compilés par le workflow de publication de ce
 dépôt sur GitHub Actions à partir d'un commit étiqueté sont signés, et chaque version est approuvée à
 la main avant d'être signée.
 

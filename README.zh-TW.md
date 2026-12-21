@@ -165,7 +165,7 @@ Linux 已經有[預覽版](#linux-預覽版)。macOS 版會晚一點：第一輪
 
 ## 支持 ArchasFileManager
 
-ArchasFileManager 免費、開源，沒有付費版，所有功能每個人都能用。如果想表達感謝，可以透過[愛發電](https://afdian.com/a/koimsurai)（微信支付、支付寶）或 [Ko-fi](https://ko-fi.com/koimsurai) 支持。收到的錢只會花在開發用的 AI 工具和測試用的機器上。贊助不會解鎖任何東西，不贊助也完全沒關係。
+ArchasFileManager 免費、開源，沒有付費版，所有功能每個人都能用。如果想表達感謝，可以透過[愛發電](https://github.com/nguyenmanhmhs-sketch/ArchasFileManager)（微信支付、支付寶）或 [Ko-fi](https://github.com/nguyenmanhmhs-sketch/ArchasFileManager) 支持。收到的錢只會花在開發用的 AI 工具和測試用的機器上。贊助不會解鎖任何東西，不贊助也完全沒關係。
 
 ## 從原始碼建置
 
@@ -181,7 +181,7 @@ cargo nextest run --workspace  # 測試
 ## 程式碼簽章政策
 
 Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by
-[SignPath Foundation](https://signpath.org/)（由 SignPath.io 免費提供程式碼簽章，憑證由 SignPath Foundation 核發）。提交、審查與核准：[Koimsurai](https://github.com/Koimsurai)。只有本 repo 的 GitHub Actions 發版流程從 tag 建置出的 exe 會被簽章，而且每個版本簽章前都經過人工核准。
+[SignPath Foundation](https://signpath.org/)（由 SignPath.io 免費提供程式碼簽章，憑證由 SignPath Foundation 核發）。提交、審查與核准：[nguyenmanhmhs-sketch](https://github.com/nguyenmanhmhs-sketch)。只有本 repo 的 GitHub Actions 發版流程從 tag 建置出的 exe 會被簽章，而且每個版本簽章前都經過人工核准。
 
 ## 隱私
 

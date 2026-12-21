@@ -2,6 +2,12 @@
 
 由 `cargo xtask version` 根据 `.changeset/` 中的文件生成；英文版是 [CHANGELOG.md](CHANGELOG.md)。
 
+## 0.13.12 (2026-12-21)
+
+### 变更
+
+- 将剩余的作者／应用标识、链接、Windows `AppUserModelID`、Linux `APP_ID`、polkit／密钥环 schema、打包元数据、README 与 Issue 模板全部更新为 `nguyenmanhmhs-sketch` / `ArchasFileManager`（保留版权声明与现有设置目录，升级不丢失设置）
+
 ## 0.13.11 (2026-12-21)
 
 ### 修复
