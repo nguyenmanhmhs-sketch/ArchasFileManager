@@ -2,6 +2,15 @@
 
 由 `cargo xtask version` 根据 `.changeset/` 中的文件生成；英文版是 [CHANGELOG.md](CHANGELOG.md)。
 
+## 0.13.9 (2026-12-21)
+
+### 新功能
+
+- 默认启用 **替换 Windows 打开／保存对话框（实验性）**（升级时通过 `SETTINGS_VERSION = 4` 自动应用），并在缺少 `arke-dialog-proxy.dll` 时显示提示
+- **更新** 标题栏的 **重启此应用以更新** 可直接点击重启，并避免与重启 Windows 混淆
+- 将反馈电子邮件更新为 `nguyenmanh.mhs@gmail.com` 并新增 **发送电子邮件** 按钮
+- 在右上角新增动态爱心赞赏按钮与 VietQR 赞赏卡片（支持复制账号及不再显示）
+
 ## 0.13.8 (2026-12-18)
 
 ### 新功能

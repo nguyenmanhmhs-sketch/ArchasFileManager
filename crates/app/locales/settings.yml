@@ -5510,6 +5510,18 @@ settings.replace_dialogs_desc:
   fr: "Enregistre arke-dialog-proxy.dll dans votre profil Windows pour ouvrir directement ArchasFileManager. Les applications en bac à sable ou 32 bits reviennent aux dialogues Windows (Ctrl+G reste disponible) ; un antivirus peut signaler le détournement COM."
   ko: "Windows 사용자 프로필에 arke-dialog-proxy.dll을 등록해 앱에서 ArchasFileManager를 직접 엽니다. 샌드박스 또는 32비트 앱은 Windows 기본 대화 상자로 돌아갑니다(Ctrl+G는 계속 작동). 백신 프로그램이 COM 하이재킹으로 감지할 수 있습니다."
   th: "ลงทะเบียน arke-dialog-proxy.dll ในโปรไฟล์ผู้ใช้ Windows เพื่อให้แอปเปิด ArchasFileManager โดยตรง แอปแบบแซนด์บ็อกซ์หรือ 32 บิตจะกลับไปใช้หน้าต่างของ Windows (Ctrl+G ยังใช้ได้) โปรแกรมป้องกันไวรัสอาจแจ้งเตือนเรื่อง COM hijacking"
+settings.replace_dialogs_missing:
+  en: "arke-dialog-proxy.dll was not found beside arke.exe. Install from setup.exe to replace Windows Open/Save dialogs (Ctrl+G still works in portable mode)."
+  zh-TW: "在 arke.exe 旁找不到 arke-dialog-proxy.dll。請使用 setup.exe 安裝以取代 Windows 開啟／儲存對話方塊（可攜版仍可使用 Ctrl+G）。"
+  zh-CN: "在 arke.exe 旁未找到 arke-dialog-proxy.dll。请使用 setup.exe 安装以替换 Windows 打开／保存对话框（便携版仍可使用 Ctrl+G）。"
+  de: "arke-dialog-proxy.dll wurde nicht neben arke.exe gefunden. Installieren Sie mit setup.exe, um Windows-Dialoge zu ersetzen (Strg+G funktioniert portabel)."
+  es: "No se encontró arke-dialog-proxy.dll junto a arke.exe. Instale con setup.exe para reemplazar los diálogos de Windows (Ctrl+G sigue funcionando en modo portátil)."
+  pt-BR: "arke-dialog-proxy.dll não foi encontrado ao lado de arke.exe. Instale com setup.exe para substituir as caixas do Windows (Ctrl+G continua funcionando no modo portátil)."
+  ja: "arke.exe の隣に arke-dialog-proxy.dll が見つかりません。Windows ダイアログを置き換えるには setup.exe からインストールしてください（ポータブル版でも Ctrl+G は利用できます）。"
+  ru: "arke-dialog-proxy.dll не найден рядом с arke.exe. Установите через setup.exe, чтобы заменить диалоги Windows (в портативном режиме работает Ctrl+G)."
+  fr: "arke-dialog-proxy.dll est introuvable à côté de arke.exe. Installez avec setup.exe pour remplacer les boîtes Windows (Ctrl+G fonctionne en mode portable)."
+  ko: "arke.exe 옆에서 arke-dialog-proxy.dll을 찾을 수 없습니다. Windows 대화 상자를 대체하려면 setup.exe로 설치하세요(포터블 모드에서도 Ctrl+G 사용 가능)."
+  th: "ไม่พบ arke-dialog-proxy.dll ข้าง arke.exe กรุณาติดตั้งจาก setup.exe เพื่อแทนที่หน้าต่าง Windows (โหมดพกพายังใช้ Ctrl+G ได้)"
 donate.title:
   en: Support the author
   zh-TW: "支持作者"

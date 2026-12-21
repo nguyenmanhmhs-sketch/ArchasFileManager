@@ -10,6 +10,11 @@ pub(crate) use arke_platform::windows::dialog_jump::{
 };
 
 #[cfg(windows)]
+pub(crate) fn dialog_proxy_available() -> bool {
+    arke_platform::windows::dialog_proxy::available()
+}
+
+#[cfg(windows)]
 pub(crate) fn dialog_proxy_registered() -> bool {
     arke_platform::windows::dialog_proxy::is_registered()
 }
@@ -22,6 +27,11 @@ pub(crate) fn set_dialog_proxy(on: bool) -> Result<(), String> {
         arke_platform::windows::dialog_proxy::unregister()
     };
     res.map_err(|e| e.to_string())
+}
+
+#[cfg(not(windows))]
+pub(crate) const fn dialog_proxy_available() -> bool {
+    false
 }
 
 #[cfg(not(windows))]

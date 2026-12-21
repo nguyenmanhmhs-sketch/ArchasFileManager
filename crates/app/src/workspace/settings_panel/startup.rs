@@ -45,10 +45,18 @@ pub(super) fn quick_jump(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyEle
 }
 
 pub(super) fn replace_dialogs(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElement {
+    let desc = if cfg!(windows)
+        && p.s.replace_file_dialogs
+        && !crate::platform::sys::dialog_proxy_available()
+    {
+        t!("settings.replace_dialogs_missing")
+    } else {
+        t!("settings.replace_dialogs_desc")
+    };
     card(
         Icon::Explorer,
         t!("settings.replace_dialogs"),
-        Some(t!("settings.replace_dialogs_desc")),
+        Some(desc),
         switch("replace-dialogs", p.s.replace_file_dialogs, |st| {
             st.replace_file_dialogs = !st.replace_file_dialogs;
         }),

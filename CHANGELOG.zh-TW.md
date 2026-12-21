@@ -2,6 +2,15 @@
 
 由 `cargo xtask version` 從 `.changeset/` 的檔案產生；英文版是 [CHANGELOG.md](CHANGELOG.md)。
 
+## 0.13.9 (2026-12-21)
+
+### 新功能
+
+- 預設啟用 **取代 Windows 開啟／儲存對話方塊（實驗性）**（升級時透過 `SETTINGS_VERSION = 4` 自動套用），並在找不到 `arke-dialog-proxy.dll` 時顯示提示
+- **更新** 標題列的 **重新啟動此應用程式以更新** 可直接點擊重啟，並避免與重啟 Windows 混淆
+- 將意見回饋電子郵件更新為 `nguyenmanh.mhs@gmail.com` 並新增 **傳送電子郵件** 按鈕
+- 在右上角新增動態愛心贊助按鈕與 VietQR 贊助卡片（支援複製帳號及不再顯示）
+
 ## 0.13.8 (2026-12-18)
 
 ### 新功能
