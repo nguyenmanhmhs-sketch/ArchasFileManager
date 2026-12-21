@@ -67,8 +67,8 @@ mod win {
 
     use parking_lot::Mutex;
     use windows::Win32::Foundation::{
-        BOOL, CLASS_E_CLASSNOTAVAILABLE, E_FAIL, E_INVALIDARG, E_NOTIMPL, E_POINTER,
-        ERROR_CANCELLED, HWND, MAX_PATH, S_FALSE, S_OK,
+        CLASS_E_CLASSNOTAVAILABLE, E_FAIL, E_INVALIDARG, E_NOTIMPL, E_POINTER, ERROR_CANCELLED,
+        HWND, MAX_PATH, S_FALSE, S_OK,
     };
     use windows::Win32::Storage::FileSystem::{FILE_ATTRIBUTE_NORMAL, WIN32_FIND_DATAW};
     use windows::Win32::System::Com::{
@@ -80,17 +80,16 @@ mod win {
     };
     use windows::Win32::UI::Shell::Common::{COMDLG_FILTERSPEC, ITEMIDLIST};
     use windows::Win32::UI::Shell::{
-        CLSID_FileOpenDialog, CLSID_FileSaveDialog, FDAP, FDE_OVERWRITE_RESPONSE,
-        FDE_SHAREVIOLATION_RESPONSE, FILEOPENDIALOGOPTIONS, FOS_ALLOWMULTISELECT, FOS_PICKFOLDERS,
-        IFileDialog, IFileDialog_Impl, IFileDialogEvents, IFileOpenDialog, IFileOpenDialog_Impl,
-        IFileSaveDialog, IFileSaveDialog_Impl, IFileSystemBindData, IFileSystemBindData_Impl,
-        IModalWindow, IModalWindow_Impl, IShellItem, IShellItemArray, IShellItemFilter,
-        PropertiesSystem::IPropertyStore, PropertiesSystem::IPropertyStoreChangeArray,
-        SHCreateItemFromParsingName, SHCreateShellItemArrayFromIDLists, SHGetIDListFromObject,
-        SIGDN_FILESYSPATH, STR_FILE_SYS_BIND_DATA,
+        FDAP, FILEOPENDIALOGOPTIONS, FOS_ALLOWMULTISELECT, FOS_PICKFOLDERS, FileOpenDialog,
+        FileSaveDialog, IFileDialog, IFileDialog_Impl, IFileDialogEvents, IFileOpenDialog,
+        IFileOpenDialog_Impl, IFileSaveDialog, IFileSaveDialog_Impl, IFileSystemBindData,
+        IFileSystemBindData_Impl, IModalWindow, IModalWindow_Impl, IShellItem, IShellItemArray,
+        IShellItemFilter, PropertiesSystem::IPropertyStore, SHCreateItemFromParsingName,
+        SHCreateShellItemArrayFromIDLists, SHGetIDListFromObject, SIGDN_FILESYSPATH,
+        STR_FILE_SYS_BIND_DATA,
     };
     use windows::core::{
-        GUID, HRESULT, HSTRING, IUnknown, Interface as _, PCWSTR, PWSTR, Ref, implement,
+        BOOL, GUID, HRESULT, HSTRING, IUnknown, Interface as _, PCWSTR, PWSTR, Ref, implement,
     };
 
     use super::{
@@ -250,9 +249,9 @@ mod win {
 
     fn create_system_dialog(is_save: bool) -> windows::core::Result<IFileDialog> {
         let clsid = if is_save {
-            CLSID_FileSaveDialog
+            FileSaveDialog
         } else {
-            CLSID_FileOpenDialog
+            FileOpenDialog
         };
         let mut factory_ptr: *mut c_void = std::ptr::null_mut();
         let hr = system_comdlg_get_class_object(
@@ -437,7 +436,7 @@ mod win {
             let inner = create_system_dialog(is_save)?;
             self.state.lock().replay_onto(&inner);
             // SAFETY: inner is a valid native IFileDialog.
-            let res = unsafe { inner.Show(hwndowner) };
+            let res = unsafe { inner.Show(Some(hwndowner)) };
             self.state.lock().fallback_inner = Some(inner);
             res
         }
@@ -727,9 +726,9 @@ mod win {
         }
         // SAFETY: rclsid is non-null.
         let clsid = unsafe { *rclsid };
-        let is_save = if clsid == CLSID_FileOpenDialog {
+        let is_save = if clsid == FileOpenDialog {
             false
-        } else if clsid == CLSID_FileSaveDialog {
+        } else if clsid == FileSaveDialog {
             true
         } else {
             return CLASS_E_CLASSNOTAVAILABLE;
