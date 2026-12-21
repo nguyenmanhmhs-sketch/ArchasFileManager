@@ -1238,6 +1238,33 @@ fn build_setup(
 /// Packages release builds as dist/arke-<version>[-arm64].exe and, with Inno Setup, the
 /// installers, each with a .sha256, plus release notes. Returns (version, file paths). On Linux
 /// it builds for this machine's architecture and packages with [`package_linux`] instead.
+fn build_dialog_proxy(
+    cargo: &str,
+    profile: &str,
+    arches: &[Arch],
+    target_dir: &Path,
+) -> Result<()> {
+    let mut proxy_cmd = Command::new(cargo);
+    proxy_cmd.args([
+        "build",
+        "--profile",
+        profile,
+        "-p",
+        "arke-dialog-proxy",
+        "--lib",
+    ]);
+    for arch in arches {
+        proxy_cmd.args(["--target", arch.target]);
+    }
+    let proxy_status = proxy_cmd
+        .env("CARGO_TARGET_DIR", target_dir)
+        .current_dir(root())
+        .status()
+        .with_context(|| format!("running {cargo} build for arke-dialog-proxy"))?;
+    ensure!(proxy_status.success(), "arke-dialog-proxy build failed");
+    Ok(())
+}
+
 fn copy_dialog_proxy_dll(
     target_dir: &Path,
     arch: Arch,
@@ -1248,12 +1275,15 @@ fn copy_dialog_proxy_dll(
         .join(arch.target)
         .join(profile)
         .join("arke_dialog_proxy.dll");
-    if !built_dll.is_file() {
-        return Ok(None);
-    }
+    ensure!(
+        built_dll.is_file(),
+        "expected {} to be built",
+        built_dll.display()
+    );
     let proxy_out = dist.join("arke-dialog-proxy.dll");
     std::fs::copy(&built_dll, &proxy_out)
         .with_context(|| format!("copying {} to {}", built_dll.display(), proxy_out.display()))?;
+    println!("done: {}", proxy_out.display());
     Ok(Some(proxy_out))
 }
 
@@ -1292,8 +1322,6 @@ fn cmd_build(args: &[String]) -> Result<(String, Vec<PathBuf>)> {
     // next to `arke` (crates/video-host).
     if linux {
         command.args(["-p", "arke-video-host", "--bin", "arke-video-host"]);
-    } else {
-        command.args(["-p", "arke-dialog-proxy"]);
     }
     for arch in &arches {
         command.args(["--target", arch.target]);
@@ -1308,6 +1336,9 @@ fn cmd_build(args: &[String]) -> Result<(String, Vec<PathBuf>)> {
         .status()
         .with_context(|| format!("running {cargo} build"))?;
     ensure!(status.success(), "build failed");
+    if !linux {
+        build_dialog_proxy(&cargo, profile, &arches, &target_dir)?;
+    }
     let dist = root().join(if fast { "dist-fast" } else { "dist" });
     std::fs::create_dir_all(&dist).with_context(|| format!("creating {}", dist.display()))?;
     let mut packaged = Vec::new();

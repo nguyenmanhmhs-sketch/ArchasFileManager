@@ -2,6 +2,12 @@
 
 由 `cargo xtask version` 從 `.changeset/` 的檔案產生；英文版是 [CHANGELOG.md](CHANGELOG.md)。
 
+## 0.13.10 (2026-12-21)
+
+### 修正
+
+- 獨立建置 `arke-dialog-proxy.dll`（`--lib`），確保 `setup.exe` 正確打包 COM 代理 DLL 以取代 Windows 開啟／儲存對話方塊
+
 ## 0.13.9 (2026-12-21)
 
 ### 新功能
