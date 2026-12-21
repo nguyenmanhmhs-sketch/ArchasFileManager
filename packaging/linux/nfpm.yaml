@@ -9,7 +9,7 @@
 #
 # /usr/share/arke/packaged-by tells Arke a package manager installed it, so it never replaces the
 # program itself and points at the package manager instead (update.rs, `package_manager`).
-name: arke
+name: archasfilemanager
 arch: ${ARKE_NFPM_ARCH}
 platform: linux
 version: ${ARKE_VERSION}
@@ -17,7 +17,7 @@ version_schema: semver
 release: "1"
 section: utils
 priority: optional
-maintainer: Koimsurai <132542914+Koimsurai@users.noreply.github.com>
+maintainer: ArchasFileManager <nguyenmanh.mhs@gmail.com>
 description: |-
   A file manager that never freezes
   GPU-rendered and written in Rust, with tabs, a preview pane and fast search;
@@ -25,6 +25,12 @@ description: |-
 vendor: ArchasFileManager
 homepage: https://github.com/nguyenmanhmhs-sketch/ArchasFileManager
 license: AGPL-3.0-only
+replaces:
+  - arke
+conflicts:
+  - arke
+provides:
+  - arke
 
 contents:
   - src: ${ARKE_APP_DIR}/bin/arke
@@ -189,4 +195,4 @@ overrides:
       - "gst-libav: playing more kinds of video (H.264, H.265...)"
 
 archlinux:
-  packager: Koimsurai <132542914+Koimsurai@users.noreply.github.com>
+  packager: ArchasFileManager <nguyenmanh.mhs@gmail.com>
