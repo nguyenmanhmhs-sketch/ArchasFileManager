@@ -2,6 +2,18 @@
 
 由 `cargo xtask version` 從 `.changeset/` 的檔案產生；英文版是 [CHANGELOG.md](CHANGELOG.md)。
 
+## 0.13.11 (2026-12-21)
+
+### 修正
+
+- 儲存／開啟對話方塊的 **檔案名稱** 現在會直接填入並選取建議檔名，不再只是提示文字，按下 **儲存** 即可立即儲存
+- 避免 **存檔類型** 重複顯示副檔名（例如顯示 `PDF (*.pdf)` 而非 `PDF (*.pdf) (*.pdf)`）
+- 將 Linux `.deb` 套件名稱更新為 `archasfilemanager`，維護者更新為 `ArchasFileManager <nguyenmanh.mhs@gmail.com>`
+
+### 新功能
+
+- 在左側欄底部新增可摺疊的 **瀏覽紀錄** 群組，快速回到最近造訪的資料夾
+
 ## 0.13.10 (2026-12-21)
 
 ### 修正

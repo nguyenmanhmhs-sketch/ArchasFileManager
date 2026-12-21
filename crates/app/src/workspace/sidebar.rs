@@ -435,6 +435,8 @@ pub(crate) struct Sidebar {
     pub(super) favorite_drag: super::tabdrag::FavoriteDrag,
     /// The shelf's items are shown in the sidebar.
     pub(super) shelf_open: bool,
+    /// Whether the bottom History group is collapsed.
+    pub(super) history_collapsed: std::cell::Cell<bool>,
     /// Ctrl+B or the button just expanded the sidebar: it slides out from the column of icons
     /// (see `Sidebar::render_full_sidebar`).
     pub(super) expand_cue: crate::motion::Cue,
@@ -551,6 +553,7 @@ impl Sidebar {
             places_divider: None,
             favorite_drag: super::tabdrag::FavoriteDrag::default(),
             shelf_open: false,
+            history_collapsed: std::cell::Cell::new(false),
             expand_cue: crate::motion::Cue::default(),
             places_scroll: ScrollHandle::new(),
             tabs_scroll: ScrollHandle::new(),

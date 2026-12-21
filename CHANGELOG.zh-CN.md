@@ -2,6 +2,18 @@
 
 由 `cargo xtask version` 根据 `.changeset/` 中的文件生成；英文版是 [CHANGELOG.md](CHANGELOG.md)。
 
+## 0.13.11 (2026-12-21)
+
+### 修复
+
+- 保存／打开对话框的 **文件名** 现在会直接填入并选中建议文件名，不再只是占位提示文字，点击 **保存** 即可立即保存
+- 避免 **保存类型** 重复显示扩展名（例如显示 `PDF (*.pdf)` 而非 `PDF (*.pdf) (*.pdf)`）
+- 将 Linux `.deb` 包名更新为 `archasfilemanager`，维护者更新为 `ArchasFileManager <nguyenmanh.mhs@gmail.com>`
+
+### 新功能
+
+- 在左侧栏底部新增可折叠的 **历史记录** 分组，快速回到最近访问的文件夹
+
 ## 0.13.10 (2026-12-21)
 
 ### 修复

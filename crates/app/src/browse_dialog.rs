@@ -39,15 +39,31 @@ pub(crate) struct FileFilter {
 
 impl FileFilter {
     pub(crate) fn label(&self) -> String {
+        let name = self.name.trim();
+        let name_lower = name.to_lowercase();
         if self.extensions.is_empty() || self.extensions.iter().any(|e| e == "*") {
-            format!("{} (*.*)", self.name)
+            if name_lower.contains("(*.*)") || name_lower.contains("*.*") {
+                name.to_owned()
+            } else {
+                format!("{name} (*.*)")
+            }
         } else {
             let exts: Vec<String> = self
                 .extensions
                 .iter()
                 .map(|e| format!("*.{}", e.trim_start_matches('.')))
                 .collect();
-            format!("{} ({})", self.name, exts.join("; "))
+            let pattern = exts.join("; ");
+            let already_has_ext = exts.iter().all(|e| {
+                let el = e.to_lowercase();
+                let bare = el.trim_start_matches("*.").to_owned();
+                name_lower.contains(&el) || name_lower.contains(&format!("({bare})"))
+            });
+            if already_has_ext {
+                name.to_owned()
+            } else {
+                format!("{name} ({pattern})")
+            }
         }
     }
 
@@ -204,7 +220,14 @@ impl BrowseDialogFooter {
         cx: &mut Context<Self>,
     ) -> Self {
         let initial_name = request.default_name.clone().unwrap_or_default();
-        let name_input = cx.new(|cx| TextInput::new(initial_name, cx));
+        let name_input = cx.new(|cx| {
+            let mut input = TextInput::new(t!("browse_dialog.file_name").into_owned(), cx);
+            if !initial_name.is_empty() {
+                input.set_text(&initial_name, cx);
+                input.select_all_text(cx);
+            }
+            input
+        });
         let input_sub = cx.subscribe_in(&name_input, window, Self::on_input);
         let focus = name_input.focus_handle(cx);
         if matches!(request.mode, BrowseMode::Save) {
@@ -462,5 +485,29 @@ mod tests {
         assert!(flac.matches(Path::new("song.FLAC"), false));
         assert!(!flac.matches(Path::new("song.mp3"), false));
         assert!(flac.matches(Path::new("Subfolder"), true));
+    }
+
+    #[test]
+    fn file_filter_label_avoids_duplicate_extension() {
+        let pdf = FileFilter {
+            name: "PDF (*.pdf)".into(),
+            extensions: vec!["pdf".into()],
+        };
+        assert_eq!(pdf.label(), "PDF (*.pdf)");
+        let docx = FileFilter {
+            name: "CHITUP Văn bản (DOCX)".into(),
+            extensions: vec!["docx".into()],
+        };
+        assert_eq!(docx.label(), "CHITUP Văn bản (DOCX)");
+        let flac = FileFilter {
+            name: "FLAC Audio".into(),
+            extensions: vec!["flac".into()],
+        };
+        assert_eq!(flac.label(), "FLAC Audio (*.flac)");
+        let all = FileFilter {
+            name: "All Files (*.*)".into(),
+            extensions: vec!["*".into()],
+        };
+        assert_eq!(all.label(), "All Files (*.*)");
     }
 }

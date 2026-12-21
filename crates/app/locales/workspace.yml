@@ -30,6 +30,18 @@ sidebar.bookmarks:
   fr: "Favoris"
   ko: "북마크"
   th: "บุ๊กมาร์ก"
+sidebar.history:
+  en: History
+  zh-TW: 瀏覽紀錄
+  zh-CN: 历史记录
+  de: Verlauf
+  es: Historial
+  pt-BR: Histórico
+  ja: 履歴
+  ru: "История"
+  fr: "Historique"
+  ko: "방문 기록"
+  th: "ประวัติ"
 sidebar.new_group:
   en: New bookmark group
   zh-TW: 新增書籤群組

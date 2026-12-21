@@ -3,6 +3,7 @@
 //! the user arranged (`layout.rs`); sections moved after the tabs are drawn below them, in a list
 //! of their own.
 
+use std::path::PathBuf;
 use std::rc::Rc;
 use std::sync::Arc;
 
@@ -12,9 +13,9 @@ use gpui::{
 };
 use rust_i18n::t;
 
-use super::Sidebar;
 use super::sections::{section_id, section_label, section_rule};
 use super::tabs::tab_layout_button;
+use super::{Sidebar, SidebarEvent};
 use crate::a11y::A11yExt as _;
 use crate::assets::Icon;
 use crate::explorer::drop_policy::Target as DropTarget;
@@ -380,6 +381,7 @@ impl Sidebar {
                 last = Some(*section);
             }
         }
+        self.render_history_section(current, last.is_some(), &mut items, cx);
         // Under the favorites, rows move with them: a row more or less in the list moves them all.
         if let Some(end) = pins_end
             && self.favorite_drag.rows.wanted()
@@ -408,6 +410,135 @@ impl Sidebar {
                 .collect();
         }
         items
+    }
+
+    /// Collapsible History section at the bottom of the sidebar listing recently visited folders.
+    fn render_history_section(
+        &self,
+        current: Option<&std::path::Path>,
+        rule: bool,
+        out: &mut Vec<AnyElement>,
+        cx: &mut Context<Self>,
+    ) {
+        let recent: Vec<PathBuf> = SettingsStore::global(cx)
+            .read(cx)
+            .settings
+            .recent
+            .iter()
+            .take(10)
+            .cloned()
+            .collect();
+        if recent.is_empty() {
+            return;
+        }
+        let collapsed = self.history_collapsed.get();
+        if rule {
+            out.push(section_rule("history-header"));
+        }
+        let glyph = gpui::svg()
+            .path(Icon::ChevronRight.path())
+            .size(theme::icon_sm())
+            .text_color(theme::text_subtle())
+            .with_transformation(gpui::Transformation::rotate(gpui::percentage(
+                if collapsed { 0.0 } else { 0.25 },
+            )));
+        let header = div()
+            .id("history-header")
+            .debug_selector(|| "history-header".to_owned())
+            .a11y_button(t!("sidebar.history").into_owned())
+            .relative()
+            .flex()
+            .flex_none()
+            .items_center()
+            .rounded(theme::r_8())
+            .cursor_pointer()
+            .hover(|s| s.bg(theme::wash()))
+            .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                this.history_collapsed.set(!this.history_collapsed.get());
+                cx.notify();
+            }))
+            .child(
+                div()
+                    .flex_1()
+                    .min_w_0()
+                    .flex()
+                    .items_center()
+                    .child(section_label(
+                        "history-header",
+                        Icon::History,
+                        t!("sidebar.history"),
+                    ))
+                    .child(div().flex_none().pr(theme::s_8()).child(glyph)),
+            )
+            .into_any_element();
+        out.push(header);
+        if collapsed {
+            return;
+        }
+        for (ix, path) in recent.into_iter().enumerate() {
+            out.push(Self::history_row(ix, path, current, cx));
+        }
+    }
+
+    fn history_row(
+        ix: usize,
+        path: PathBuf,
+        current: Option<&std::path::Path>,
+        cx: &mut Context<Self>,
+    ) -> AnyElement {
+        let full = path.display().to_string();
+        let name = path
+            .file_name()
+            .and_then(|n| n.to_str())
+            .filter(|n| !n.is_empty())
+            .map_or_else(|| full.clone(), str::to_owned);
+        let active = current.is_some_and(|c| arke_core::path::same(c, &path));
+        div()
+            .id(("history-item", ix))
+            .debug_selector(move || format!("history-item-{ix}"))
+            .a11y_button(name.clone())
+            .h(theme::h_row_side())
+            .px(theme::s_8())
+            .rounded(theme::r_8())
+            .flex()
+            .flex_none()
+            .items_center()
+            .gap(theme::s_8())
+            .cursor_pointer()
+            .when(active, |d| d.bg(theme::wash_strong()))
+            .hover(|s| s.bg(theme::wash()))
+            .tooltip(crate::workspace::tooltip(full))
+            .on_click(cx.listener(move |_, ev: &ClickEvent, _, cx| {
+                cx.emit(SidebarEvent::Open {
+                    path: path.clone(),
+                    modifiers: ev.modifiers(),
+                });
+            }))
+            .child(
+                gpui::svg()
+                    .path(Icon::Folder.path())
+                    .flex_none()
+                    .size(theme::icon_sm())
+                    .text_color(if active {
+                        theme::text()
+                    } else {
+                        theme::text_subtle()
+                    }),
+            )
+            .child(
+                div()
+                    .flex_1()
+                    .min_w_0()
+                    .truncate()
+                    .text_size(theme::fs_13())
+                    .text_color(if active {
+                        theme::text()
+                    } else {
+                        theme::text_muted()
+                    })
+                    .child(name),
+            )
+            .into_any_element()
     }
 
     /// The tabs' heading: its title and the saved workspace's name, New tab, the workspaces and
