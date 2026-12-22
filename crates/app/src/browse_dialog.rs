@@ -183,6 +183,86 @@ pub(crate) fn resolve_paths(
     }
 }
 
+/// File in the roaming folder storing the most recently visited/used directory so subsequent
+/// Open/Save dialogs open there instead of an arbitrary app default (e.g. Zalo).
+const LAST_DIR_FILE: &str = "last_dialog_dir.txt";
+
+fn last_dir_file() -> Option<PathBuf> {
+    crate::platform::paths::roaming_file(LAST_DIR_FILE)
+}
+
+fn read_last_dir_from(file: &Path) -> Option<PathBuf> {
+    let text = std::fs::read_to_string(file).ok()?;
+    let trimmed = text.trim();
+    (!trimmed.is_empty()).then(|| PathBuf::from(trimmed))
+}
+
+fn write_last_dir_to(file: &Path, dir: &Path) -> std::io::Result<()> {
+    let Some(text) = dir.to_str() else {
+        return Ok(());
+    };
+    if text.trim().is_empty() {
+        return Ok(());
+    }
+    if let Some(parent) = file.parent() {
+        std::fs::create_dir_all(parent)?;
+    }
+    let tmp = file.with_extension("txt.tmp");
+    arke_core::fs::replace_file(file, &tmp, text.as_bytes())
+}
+
+/// Persists `dir` atomically to `last_dialog_dir.txt` so separate `--browse-dialog` processes see
+/// it immediately without waiting for `settings.json` debounce or risking cross-process overwrites.
+pub(crate) fn remember_last_dir(dir: &Path) {
+    if cfg!(test) || !dir.is_dir() {
+        return;
+    }
+    if let Some(file) = last_dir_file() {
+        let _ = write_last_dir_to(&file, dir);
+    }
+}
+
+/// Chooses the opening folder for an Open/Save dialog: saved last directory first, then
+/// `settings.recent`, then the caller's `requested` folder, and finally the current directory.
+pub(crate) fn resolve_initial_dir(
+    saved: Option<PathBuf>,
+    recent: Option<PathBuf>,
+    requested: Option<PathBuf>,
+) -> PathBuf {
+    saved
+        .filter(|p| p.is_dir())
+        .or_else(|| recent.filter(|p| p.is_dir()))
+        .or_else(|| requested.filter(|p| p.is_dir()))
+        .unwrap_or_else(|| std::env::current_dir().unwrap_or_default())
+}
+
+/// Resolves the opening folder for a live Open/Save dialog using the persisted roaming file.
+pub(crate) fn resolve_dialog_initial_dir(
+    recent: Option<PathBuf>,
+    requested: Option<PathBuf>,
+) -> PathBuf {
+    let saved = if cfg!(test) {
+        None
+    } else {
+        last_dir_file().and_then(|f| read_last_dir_from(&f))
+    };
+    resolve_initial_dir(saved, recent, requested)
+}
+
+fn dir_to_remember(mode: BrowseMode, current_dir: &Path, paths: &[PathBuf]) -> PathBuf {
+    if let Some(first) = paths.first() {
+        if matches!(mode, BrowseMode::PickFolder) && first.is_dir() {
+            return first.clone();
+        }
+        if let Some(parent) = first.parent()
+            && parent.is_dir()
+        {
+            return parent.to_path_buf();
+        }
+    }
+    current_dir.to_path_buf()
+}
+
 #[derive(Clone, Debug)]
 pub(crate) enum BrowseDialogEvent {
     Done,
@@ -320,6 +400,10 @@ impl BrowseDialogFooter {
             return;
         }
         self.done = true;
+        if let Some(chosen) = paths.as_deref() {
+            let dir = dir_to_remember(self.request.mode, &self.current_dir, chosen);
+            remember_last_dir(&dir);
+        }
         let reply = BrowseDialogReply {
             paths,
             filter_index: self.filter_index,
@@ -673,5 +757,80 @@ mod tests {
         let short = compact_filter_label(long);
         assert!(short.ends_with('…'));
         assert_eq!(short.chars().count(), 48);
+    }
+
+    #[test]
+    fn resolve_initial_dir_prefers_saved_then_recent_then_requested() {
+        let saved = tempfile::tempdir().expect("saved dir");
+        let recent = tempfile::tempdir().expect("recent dir");
+        let requested = tempfile::tempdir().expect("requested dir");
+        let missing = PathBuf::from("/definitely/missing/archas_dialog_dir");
+
+        assert_eq!(
+            resolve_initial_dir(
+                Some(saved.path().to_path_buf()),
+                Some(recent.path().to_path_buf()),
+                Some(requested.path().to_path_buf()),
+            ),
+            saved.path()
+        );
+        assert_eq!(
+            resolve_initial_dir(
+                Some(missing.clone()),
+                Some(recent.path().to_path_buf()),
+                Some(requested.path().to_path_buf()),
+            ),
+            recent.path()
+        );
+        assert_eq!(
+            resolve_initial_dir(
+                Some(missing.clone()),
+                Some(missing),
+                Some(requested.path().to_path_buf()),
+            ),
+            requested.path()
+        );
+    }
+
+    #[test]
+    fn last_dir_round_trips_atomically() {
+        let root = tempfile::tempdir().expect("temp root");
+        let state_file = root.path().join("nested").join(LAST_DIR_FILE);
+        let chosen = root.path().join("work");
+        std::fs::create_dir_all(&chosen).expect("create chosen dir");
+
+        write_last_dir_to(&state_file, &chosen).expect("write last dir");
+        assert_eq!(read_last_dir_from(&state_file), Some(chosen));
+    }
+
+    #[test]
+    fn dir_to_remember_handles_save_absolute_path_and_pick_folder() {
+        let current = tempfile::tempdir().expect("current dir");
+        let other = tempfile::tempdir().expect("other dir");
+
+        assert_eq!(
+            dir_to_remember(
+                BrowseMode::Save,
+                current.path(),
+                &[other.path().join("report.docx")],
+            ),
+            other.path()
+        );
+        assert_eq!(
+            dir_to_remember(
+                BrowseMode::PickFolder,
+                current.path(),
+                &[other.path().to_path_buf()],
+            ),
+            other.path()
+        );
+        assert_eq!(
+            dir_to_remember(
+                BrowseMode::Save,
+                current.path(),
+                &[PathBuf::from("/definitely/missing/file.docx")],
+            ),
+            current.path()
+        );
     }
 }

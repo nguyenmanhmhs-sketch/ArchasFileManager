@@ -115,6 +115,9 @@ impl Workspace {
         }
         self.history_landed(source.entity_id(), kind, cx);
         crate::search_history::SearchHistory::record(path, true, cx);
+        if kind != NavKind::Refresh && self.browse_dialog.is_none() {
+            crate::browse_dialog::remember_last_dir(path);
+        }
         SettingsStore::global(cx).update(cx, |s, cx| {
             s.update(
                 |st| {

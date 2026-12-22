@@ -387,11 +387,14 @@ pub(crate) fn open_browse_dialog_window(
     request: crate::browse_dialog::BrowseDialogRequest,
     on_done: crate::browse_dialog::BrowseDone,
 ) -> Option<gpui::WindowHandle<Workspace>> {
-    let initial_dir = request
-        .initial_dir
-        .clone()
-        .filter(|p| p.is_dir())
-        .unwrap_or_else(|| std::env::current_dir().unwrap_or_default());
+    let recent = settings::SettingsStore::global(cx)
+        .read(cx)
+        .settings
+        .recent
+        .first()
+        .cloned();
+    let initial_dir =
+        crate::browse_dialog::resolve_dialog_initial_dir(recent, request.initial_dir.clone());
     let start = WindowStart {
         path: initial_dir,
         default: false,
