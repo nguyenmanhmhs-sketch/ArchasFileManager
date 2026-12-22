@@ -193,6 +193,7 @@ pub(crate) type BrowseDone = Rc<dyn Fn(BrowseDialogReply, &mut App)>;
 pub(crate) struct BrowseDialogFooter {
     request: BrowseDialogRequest,
     filter_index: usize,
+    filter_menu_open: bool,
     name_input: Entity<TextInput>,
     confirm_overwrite: Option<PathBuf>,
     current_dir: PathBuf,
@@ -236,6 +237,7 @@ impl BrowseDialogFooter {
         Self {
             request,
             filter_index: 0,
+            filter_menu_open: false,
             name_input,
             confirm_overwrite: None,
             current_dir: initial_dir,
@@ -272,11 +274,17 @@ impl BrowseDialogFooter {
         self.request.filters.get(self.filter_index)
     }
 
-    fn cycle_filter(&mut self, cx: &mut Context<Self>) {
-        if self.request.filters.len() > 1 {
-            self.filter_index = (self.filter_index + 1) % self.request.filters.len();
-            cx.notify();
+    fn toggle_filter_menu(&mut self, cx: &mut Context<Self>) {
+        self.filter_menu_open = !self.filter_menu_open;
+        cx.notify();
+    }
+
+    fn select_filter(&mut self, ix: usize, cx: &mut Context<Self>) {
+        if ix < self.request.filters.len() {
+            self.filter_index = ix;
         }
+        self.filter_menu_open = false;
+        cx.notify();
     }
 
     fn on_input(
@@ -288,7 +296,14 @@ impl BrowseDialogFooter {
     ) {
         match event {
             InputEvent::Confirm => self.submit(window, cx),
-            InputEvent::Cancel => self.cancel(window, cx),
+            InputEvent::Cancel => {
+                if self.filter_menu_open {
+                    self.filter_menu_open = false;
+                    cx.notify();
+                } else {
+                    self.cancel(window, cx);
+                }
+            }
             InputEvent::Changed => {
                 if self.confirm_overwrite.take().is_some() {
                     cx.notify();
@@ -402,7 +417,7 @@ impl BrowseDialogFooter {
                         Button::new("browse-filter", filter_short)
                             .variant(ButtonVariant::Standard)
                             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
-                                this.cycle_filter(cx);
+                                this.toggle_filter_menu(cx);
                             })),
                     ),
             )
@@ -430,10 +445,97 @@ impl BrowseDialogFooter {
     }
 }
 
+impl BrowseDialogFooter {
+    fn filter_menu(&self, cx: &mut Context<Self>) -> Option<gpui::AnyElement> {
+        if !self.filter_menu_open {
+            return None;
+        }
+        let entries: Vec<String> = if self.request.filters.is_empty() {
+            vec!["All Files (*.*)".to_owned()]
+        } else {
+            self.request.filters.iter().map(FileFilter::label).collect()
+        };
+        let rows = entries.into_iter().enumerate().map(|(ix, label)| {
+            let active = ix == self.filter_index;
+            let short = compact_filter_label(&label);
+            div()
+                .id(("browse-filter-opt", ix))
+                .debug_selector(move || format!("browse-filter-opt-{ix}"))
+                .w_full()
+                .px(theme::s_12())
+                .py(theme::s_8())
+                .rounded(theme::r_4())
+                .flex()
+                .items_center()
+                .gap(theme::s_8())
+                .cursor_pointer()
+                .when(active, |d| d.bg(theme::signal_tint()))
+                .hover(|s| s.bg(theme::wash()))
+                .tooltip(crate::workspace::tooltip(label))
+                .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                    this.select_filter(ix, cx);
+                }))
+                .child(
+                    div()
+                        .w(theme::icon_sm())
+                        .flex_none()
+                        .flex()
+                        .items_center()
+                        .justify_center()
+                        .when(active, |d| {
+                            d.child(
+                                gpui::svg()
+                                    .path(crate::assets::Icon::Check.path())
+                                    .size(theme::icon_sm())
+                                    .text_color(theme::signal()),
+                            )
+                        }),
+                )
+                .child(
+                    div()
+                        .flex_1()
+                        .min_w_0()
+                        .truncate()
+                        .text_size(theme::fs_13())
+                        .text_color(if active {
+                            theme::text()
+                        } else {
+                            theme::text_muted()
+                        })
+                        .child(short),
+                )
+        });
+        Some(
+            div()
+                .id("browse-filter-menu")
+                .occlude()
+                .absolute()
+                .left(theme::scaled_px(132.))
+                .bottom_full()
+                .mb(theme::s_4())
+                .w(theme::scaled_px(420.))
+                .max_h(theme::scaled_px(260.))
+                .overflow_y_scroll()
+                .p(theme::s_4())
+                .rounded(theme::r_8())
+                .bg(theme::overlay())
+                .border_1()
+                .border_color(theme::line())
+                .shadow(theme::elev_float())
+                .flex()
+                .flex_col()
+                .gap(theme::s_2())
+                .children(rows)
+                .into_any_element(),
+        )
+    }
+}
+
 impl Render for BrowseDialogFooter {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         div()
             .id("browse-dialog-footer")
+            .relative()
             .flex_none()
             .w_full()
             .bg(theme::surface())
@@ -476,6 +578,7 @@ impl Render for BrowseDialogFooter {
                     ))),
             )
             .child(self.filter_and_actions(cx))
+            .children(self.filter_menu(cx))
     }
 }
 
