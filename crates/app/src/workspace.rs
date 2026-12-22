@@ -787,6 +787,25 @@ impl Workspace {
         let footer = cx.new(|cx| {
             crate::browse_dialog::BrowseDialogFooter::new(request, initial_dir, on_done, window, cx)
         });
+        cx.subscribe(&footer, |this, _, event, cx| match event {
+            crate::browse_dialog::BrowseDialogEvent::Done => {}
+            crate::browse_dialog::BrowseDialogEvent::RevealFile(path) => {
+                if let (Some(dir), Some(name)) = (path.parent(), path.file_name()) {
+                    let dir = dir.to_path_buf();
+                    let name = Arc::from(name.to_string_lossy().as_ref());
+                    this.active_view().clone().update(cx, |v, cx| {
+                        v.navigate_selecting(dir, arke_core::NavKind::New, Some(name), cx);
+                    });
+                }
+            }
+            crate::browse_dialog::BrowseDialogEvent::OpenFolder(dir) => {
+                let dir = dir.clone();
+                this.active_view().clone().update(cx, |v, cx| {
+                    v.navigate(dir, arke_core::NavKind::New, cx);
+                });
+            }
+        })
+        .detach();
         self.active_view().read(cx).browse_mode.set(true);
         self.browse_dialog = Some(footer);
         cx.notify();

@@ -125,6 +125,16 @@ pub(crate) fn write_stdout_reply(reply: &BrowseDialogReply) {
     }
 }
 
+/// Trims surrounding whitespace and matching double quotes (e.g. from Windows "Copy as path").
+pub(crate) fn clean_input_path(raw: &str) -> &str {
+    let trimmed = raw.trim();
+    if trimmed.len() >= 2 && trimmed.starts_with('"') && trimmed.ends_with('"') {
+        trimmed[1..trimmed.len() - 1].trim()
+    } else {
+        trimmed
+    }
+}
+
 /// Resolves the final path(s) from `current_dir`, typed `file_name`, `selected` items, and active
 /// `filter` for `mode`.
 pub(crate) fn resolve_paths(
@@ -134,7 +144,7 @@ pub(crate) fn resolve_paths(
     selected: &[PathBuf],
     filter: Option<&FileFilter>,
 ) -> Option<Vec<PathBuf>> {
-    let trimmed = file_name.trim();
+    let trimmed = clean_input_path(file_name);
     match mode {
         BrowseMode::PickFolder => {
             if let Some(dir) = selected.first().filter(|p| p.is_dir()) {
@@ -150,7 +160,6 @@ pub(crate) fn resolve_paths(
                 Some(vec![current_dir.to_path_buf()])
             }
         }
-        BrowseMode::OpenMulti if selected.len() > 1 => Some(selected.to_vec()),
         BrowseMode::Open | BrowseMode::OpenMulti => {
             if trimmed.is_empty() {
                 (!selected.is_empty()).then(|| selected.to_vec())
@@ -266,6 +275,8 @@ fn dir_to_remember(mode: BrowseMode, current_dir: &Path, paths: &[PathBuf]) -> P
 #[derive(Clone, Debug)]
 pub(crate) enum BrowseDialogEvent {
     Done,
+    RevealFile(PathBuf),
+    OpenFolder(PathBuf),
 }
 
 pub(crate) type BrowseDone = Rc<dyn Fn(BrowseDialogReply, &mut App)>;
@@ -278,6 +289,7 @@ pub(crate) struct BrowseDialogFooter {
     confirm_overwrite: Option<PathBuf>,
     current_dir: PathBuf,
     selected: Vec<PathBuf>,
+    last_revealed: Option<PathBuf>,
     done: bool,
     on_done: BrowseDone,
     focus: FocusHandle,
@@ -311,7 +323,10 @@ impl BrowseDialogFooter {
         });
         let input_sub = cx.subscribe_in(&name_input, window, Self::on_input);
         let focus = name_input.focus_handle(cx);
-        if matches!(request.mode, BrowseMode::Save) {
+        if matches!(
+            request.mode,
+            BrowseMode::Save | BrowseMode::Open | BrowseMode::OpenMulti
+        ) {
             window.focus(&focus, cx);
         }
         Self {
@@ -322,6 +337,7 @@ impl BrowseDialogFooter {
             confirm_overwrite: None,
             current_dir: initial_dir,
             selected: Vec::new(),
+            last_revealed: None,
             done: false,
             on_done,
             focus,
@@ -391,6 +407,18 @@ impl BrowseDialogFooter {
                 if self.confirm_overwrite.take().is_some() {
                     cx.notify();
                 }
+                if matches!(self.request.mode, BrowseMode::Open | BrowseMode::OpenMulti) {
+                    let raw = self.name_input.read(cx).text().to_owned();
+                    let cleaned = clean_input_path(&raw);
+                    let candidate = Path::new(cleaned);
+                    if candidate.is_absolute()
+                        && candidate.is_file()
+                        && self.last_revealed.as_deref() != Some(candidate)
+                    {
+                        self.last_revealed = Some(candidate.to_path_buf());
+                        cx.emit(BrowseDialogEvent::RevealFile(candidate.to_path_buf()));
+                    }
+                }
             }
         }
     }
@@ -450,6 +478,17 @@ impl BrowseDialogFooter {
             window.focus(&self.name_input.focus_handle(cx), cx);
             return;
         };
+        if matches!(self.request.mode, BrowseMode::Open | BrowseMode::OpenMulti)
+            && let [only] = paths.as_slice()
+            && only.is_dir()
+        {
+            let folder = only.clone();
+            self.name_input
+                .update(cx, |input, cx| input.set_text("", cx));
+            self.last_revealed = None;
+            cx.emit(BrowseDialogEvent::OpenFolder(folder));
+            return;
+        }
         if matches!(self.request.mode, BrowseMode::Save)
             && let Some(target) = paths.first()
             && target.exists()
@@ -710,8 +749,35 @@ mod tests {
             Some(vec![dir.join("a.flac"), dir.join("b.flac")])
         );
         assert_eq!(
-            resolve_paths(BrowseMode::PickFolder, dir, "", &[], None),
+            resolve_paths(BrowseMode::PickFolder, dir, "", &[], None,),
             Some(vec![dir.to_path_buf()])
+        );
+    }
+
+    #[test]
+    fn clean_input_path_strips_surrounding_quotes_and_whitespace() {
+        assert_eq!(
+            clean_input_path("  \"/tmp/test/song.flac\"  "),
+            "/tmp/test/song.flac"
+        );
+        assert_eq!(clean_input_path("  song.flac "), "song.flac");
+        assert_eq!(clean_input_path("\"\""), "");
+        assert_eq!(clean_input_path("\""), "\"");
+    }
+
+    #[test]
+    fn resolve_paths_prefers_pasted_quoted_path_over_selection() {
+        let dir = Path::new("/tmp/test");
+        let pasted = "/tmp/other/upload.png";
+        assert_eq!(
+            resolve_paths(
+                BrowseMode::OpenMulti,
+                dir,
+                &format!("\"{pasted}\""),
+                &[dir.join("a.png"), dir.join("b.png")],
+                None,
+            ),
+            Some(vec![PathBuf::from(pasted)])
         );
     }
 
