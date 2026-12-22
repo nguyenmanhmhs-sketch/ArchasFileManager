@@ -691,6 +691,8 @@ pub(crate) enum ExplorerEvent {
     ArchivePassword(crate::archive_password::PasswordAsk),
     /// Open the Share dialog for these selected targets.
     Share(Vec<(PathBuf, bool)>),
+    /// A file was double-clicked / activated while in `--browse-dialog` mode.
+    PickFile(PathBuf),
     /// Moved to another folder (recorded in Recent).
     /// Arrived at a folder; `stepped` when the history recorded a step back to where it was.
     /// `kind` is how it got there (a history menu jump moves the timeline only once it lands).
@@ -958,6 +960,9 @@ impl RowFold {
 pub(crate) struct Explorer {
     pub(crate) services: Services,
     events_tx: flume::Sender<AppEvent>,
+    /// When true (window opened as a File Open/Save dialog), double-clicking a file emits
+    /// [`ExplorerEvent::PickFile`] instead of launching it externally.
+    pub(crate) browse_mode: std::cell::Cell<bool>,
     dir_service: DirService,
     /// The search below this folder or across the PC (`search.rs` keeps it).
     pub(crate) search: search::Search,
@@ -1382,6 +1387,7 @@ impl Explorer {
         let mut this = Self {
             services,
             events_tx,
+            browse_mode: std::cell::Cell::new(false),
             dir_service,
             search: search::Search::new(search),
             model: None,

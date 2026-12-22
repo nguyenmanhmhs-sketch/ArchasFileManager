@@ -223,6 +223,11 @@ impl Workspace {
             ExplorerEvent::Share(targets) => {
                 self.open_share_dialog(source, targets.clone(), window, cx);
             }
+            ExplorerEvent::PickFile(path) => {
+                if let Some(footer) = self.browse_dialog.clone() {
+                    footer.update(cx, |f, cx| f.pick_and_submit(path.clone(), window, cx));
+                }
+            }
             ExplorerEvent::NetLogin(path) => {
                 // The pane that asked (`locate` found it at tab_ix, pane_ix) reopens the path.
                 let view = Some(source.clone());

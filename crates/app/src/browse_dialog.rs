@@ -311,6 +311,27 @@ impl BrowseDialogFooter {
         window.remove_window();
     }
 
+    /// Selects `path` (e.g. from double-clicking a file in the list) and submits the dialog.
+    pub(crate) fn pick_and_submit(
+        &mut self,
+        path: PathBuf,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if let Some(parent) = path.parent() {
+            self.current_dir = parent.to_path_buf();
+        }
+        self.selected = vec![path.clone()];
+        self.confirm_overwrite = None;
+        if let Some(name) = path.file_name().and_then(|n| n.to_str())
+            && !matches!(self.request.mode, BrowseMode::PickFolder)
+        {
+            self.name_input
+                .update(cx, |input, cx| input.set_text(name, cx));
+        }
+        self.submit(window, cx);
+    }
+
     pub(crate) fn cancel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.finish(None, window, cx);
     }
@@ -346,19 +367,71 @@ impl BrowseDialogFooter {
             BrowseMode::Open | BrowseMode::OpenMulti => t!("browse_dialog.open").into_owned(),
         }
     }
-}
 
-impl Render for BrowseDialogFooter {
-    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn filter_and_actions(&self, cx: &mut Context<Self>) -> gpui::Div {
         let filter_label = self
             .active_filter()
             .map_or_else(|| "All Files (*.*)".to_owned(), FileFilter::label);
+        let filter_short = compact_filter_label(&filter_label);
         let type_title = if matches!(self.request.mode, BrowseMode::Save) {
             t!("browse_dialog.save_as_type").into_owned()
         } else {
             t!("browse_dialog.files_of_type").into_owned()
         };
+        div()
+            .flex()
+            .items_center()
+            .gap(theme::s_8())
+            .child(
+                div()
+                    .w(theme::scaled_px(108.))
+                    .flex_none()
+                    .text_size(theme::fs_13())
+                    .text_color(theme::text_muted())
+                    .child(type_title),
+            )
+            .child(
+                div()
+                    .id("browse-filter-wrap")
+                    .flex_1()
+                    .min_w_0()
+                    .overflow_hidden()
+                    .flex()
+                    .tooltip(crate::workspace::tooltip(filter_label))
+                    .child(
+                        Button::new("browse-filter", filter_short)
+                            .variant(ButtonVariant::Standard)
+                            .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                                this.cycle_filter(cx);
+                            })),
+                    ),
+            )
+            .child(
+                div()
+                    .flex_none()
+                    .flex()
+                    .items_center()
+                    .gap(theme::s_8())
+                    .child(
+                        Button::new("browse-submit", self.primary_label())
+                            .variant(ButtonVariant::Primary)
+                            .on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
+                                this.submit(window, cx);
+                            })),
+                    )
+                    .child(
+                        Button::new("browse-cancel", t!("confirm.cancel").into_owned())
+                            .variant(ButtonVariant::Standard)
+                            .on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
+                                this.cancel(window, cx);
+                            })),
+                    ),
+            )
+    }
+}
 
+impl Render for BrowseDialogFooter {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         div()
             .id("browse-dialog-footer")
             .flex_none()
@@ -402,43 +475,19 @@ impl Render for BrowseDialogFooter {
                         cx,
                     ))),
             )
-            .child(
-                div()
-                    .flex()
-                    .items_center()
-                    .gap(theme::s_8())
-                    .child(
-                        div()
-                            .w(theme::scaled_px(108.))
-                            .flex_none()
-                            .text_size(theme::fs_13())
-                            .text_color(theme::text_muted())
-                            .child(type_title),
-                    )
-                    .child(
-                        Button::new("browse-filter", filter_label)
-                            .variant(ButtonVariant::Standard)
-                            .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
-                                this.cycle_filter(cx);
-                            })),
-                    )
-                    .child(div().flex_1())
-                    .child(
-                        Button::new("browse-submit", self.primary_label())
-                            .variant(ButtonVariant::Primary)
-                            .on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
-                                this.submit(window, cx);
-                            })),
-                    )
-                    .child(
-                        Button::new("browse-cancel", t!("confirm.cancel").into_owned())
-                            .variant(ButtonVariant::Standard)
-                            .on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
-                                this.cancel(window, cx);
-                            })),
-                    ),
-            )
+            .child(self.filter_and_actions(cx))
     }
+}
+
+/// Shortens overly long file filter labels (e.g. apps passing 30+ extensions) so the
+/// Open/Save and Cancel buttons never overflow off the right edge of the dialog.
+fn compact_filter_label(label: &str) -> String {
+    const MAX_CHARS: usize = 48;
+    if label.chars().count() <= MAX_CHARS {
+        return label.to_owned();
+    }
+    let prefix: String = label.chars().take(MAX_CHARS - 1).collect();
+    format!("{prefix}…")
 }
 
 #[cfg(test)]
@@ -509,5 +558,14 @@ mod tests {
             extensions: vec!["*".into()],
         };
         assert_eq!(all.label(), "All Files (*.*)");
+    }
+
+    #[test]
+    fn compact_filter_label_truncates_long_lists() {
+        assert_eq!(compact_filter_label("PDF (*.pdf)"), "PDF (*.pdf)");
+        let long = "All readable files (*.vectorcraft; *.drawcraft; *.svg; *.svgz; *.pdf; *.ai; *.png; *.jpg)";
+        let short = compact_filter_label(long);
+        assert!(short.ends_with('…'));
+        assert_eq!(short.chars().count(), 48);
     }
 }

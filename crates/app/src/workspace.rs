@@ -787,6 +787,7 @@ impl Workspace {
         let footer = cx.new(|cx| {
             crate::browse_dialog::BrowseDialogFooter::new(request, initial_dir, on_done, window, cx)
         });
+        self.active_view().read(cx).browse_mode.set(true);
         self.browse_dialog = Some(footer);
         cx.notify();
     }

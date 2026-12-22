@@ -741,6 +741,8 @@ impl Explorer {
         }
         if is_dir {
             self.navigate(path, NavKind::New, cx);
+        } else if self.browse_mode.get() {
+            cx.emit(ExplorerEvent::PickFile(path));
         } else {
             self.open_file(path, cx);
         }
