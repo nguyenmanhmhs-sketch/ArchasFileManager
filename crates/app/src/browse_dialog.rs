@@ -252,14 +252,17 @@ impl BrowseDialogFooter {
     pub(crate) fn sync_location(
         &mut self,
         dir: PathBuf,
-        selected: Vec<PathBuf>,
+        selected: Vec<(PathBuf, bool)>,
         cx: &mut Context<Self>,
     ) {
         self.current_dir = dir;
-        if selected != self.selected {
-            self.selected = selected;
+        let paths: Vec<PathBuf> = selected.iter().map(|(p, _)| p.clone()).collect();
+        if paths != self.selected {
+            self.selected = paths;
             self.confirm_overwrite = None;
-            if let [single] = self.selected.as_slice()
+            // Only overwrite the File name box when a single FILE (not a folder) is selected,
+            // so navigating between parent/child folders preserves the suggested save filename.
+            if let [(single, false)] = selected.as_slice()
                 && let Some(name) = single.file_name().and_then(|n| n.to_str())
                 && !matches!(self.request.mode, BrowseMode::PickFolder)
             {

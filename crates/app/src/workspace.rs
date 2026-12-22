@@ -799,7 +799,7 @@ impl Workspace {
         let footer = self.browse_dialog.as_ref()?.clone();
         let view = self.active_view().read(cx);
         if let Some(dir) = view.current_path().map(Path::to_path_buf) {
-            let selected = view.menu_targets().into_iter().map(|(p, _)| p).collect();
+            let selected = view.menu_targets();
             footer.update(cx, |f, cx| f.sync_location(dir, selected, cx));
         }
         Some(footer)
