@@ -65,7 +65,7 @@ jobs:
           else
             gh release create "$TAG" \
               --draft \
-              --target "$TAG" \
+              --verify-tag \
               --title "ArchasFileManager v${VERSION}" \
               --notes-file release-notes.md
           fi
