@@ -1,6 +1,17 @@
 name: build-linux
 
 on:
+  workflow_call:
+    inputs:
+      profile:
+        type: string
+        default: release
+      arch:
+        type: string
+        default: x86_64
+      publish_release:
+        type: boolean
+        default: true
   workflow_dispatch:
     inputs:
       profile:
