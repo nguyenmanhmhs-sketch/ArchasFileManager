@@ -1380,7 +1380,7 @@ impl Default for Settings {
             show_thumbnails: true,
             network_thumbnails: false,
             sort_by: SortBy::Modified,
-            sort_descending: false,
+            sort_descending: true,
             folders: FolderOrder::default(),
             default_view: ViewMode::default(),
             default_icon_size: IconSize::default(),
@@ -2435,7 +2435,7 @@ fn parse_settings(bytes: &[u8], path: &Path) -> Option<Settings> {
 /// Schema version of the settings file, written in it as `version`. A file without one is version
 /// 0: written by 0.11.0 or earlier, or by any version that doesn't know the key and so drops it.
 /// Raising it means adding the step to [`MIGRATIONS`].
-const SETTINGS_VERSION: u32 = 4;
+const SETTINGS_VERSION: u32 = 5;
 
 /// The migrations, in order: `MIGRATIONS[n]` brings a version-n file to version n + 1. Each gets
 /// the file's bytes (without a BOM) for keys that are no longer fields.
@@ -2444,6 +2444,7 @@ const MIGRATIONS: [fn(&mut Settings, &[u8]); SETTINGS_VERSION as usize] = [
     Settings::migrate_to_2,
     Settings::migrate_to_3,
     Settings::migrate_to_4,
+    Settings::migrate_to_5,
 ];
 
 /// Reads a settings file's contents (without a BOM): the fields, leniently, then the migrations
@@ -2573,6 +2574,14 @@ impl Settings {
     /// `arke-dialog-proxy.dll` beside `arke.exe`, bundled by `setup.exe`).
     fn migrate_to_4(&mut self, _bytes: &[u8]) {
         self.replace_file_dialogs = true;
+    }
+
+    /// Version 4 to 5: default Date modified sort to Descending (newest first) so recently
+    /// modified folders and files appear at the top (folders remain above files).
+    fn migrate_to_5(&mut self, _bytes: &[u8]) {
+        if self.sort_by == SortBy::Modified {
+            self.sort_descending = true;
+        }
     }
 
     /// Settings from before 0.7 kept one window's tabs (`session`) and the last placement: they
