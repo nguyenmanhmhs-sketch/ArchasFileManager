@@ -823,10 +823,28 @@ pub(crate) fn redo_of(op: &FileOp, undo: &Undo) -> Option<FileOp> {
         Undo::PutBack(items) => items.iter().map(|i| i.parent.join(&i.name)).collect(),
         Undo::Remove(_) => Vec::new(),
     };
+    // Looked up once per source, in a set: in the list, recycling 20,000 files held the UI thread
+    // for 8 s when it ended (20,000 × 20,000 path comparisons).
+    let mut reached_set: std::collections::HashSet<&Path> =
+        done.iter().map(PathBuf::as_path).collect();
+    // A folder merged into one of its name was moved item by item, each into a folder of its own:
+    // the folder moves again as a whole, or its items would all land in the destination itself.
+    if matches!(op, FileOp::Move { .. }) {
+        let mut folders: std::collections::HashSet<&Path> = std::collections::HashSet::new();
+        for item in &done {
+            for folder in item.ancestors().skip(1) {
+                if !folders.insert(folder) {
+                    // So are the folders around it.
+                    break;
+                }
+            }
+        }
+        reached_set.extend(folders);
+    }
     let reached = |sources: &[PathBuf]| -> Vec<PathBuf> {
         let kept: Vec<PathBuf> = sources
             .iter()
-            .filter(|s| done.contains(s))
+            .filter(|s| reached_set.contains(s.as_path()))
             .cloned()
             .collect();
         if kept.is_empty() { done.clone() } else { kept }
