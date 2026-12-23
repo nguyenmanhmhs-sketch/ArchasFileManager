@@ -2,6 +2,12 @@
 
 由 `cargo xtask version` 從 `.changeset/` 的檔案產生；英文版是 [CHANGELOG.md](CHANGELOG.md)。
 
+## 0.13.25 (2026-12-23)
+
+### 改進
+
+- **更整潔的 OTA 簽章託管**：將 `.minisig` 檔案發布至獨立的 `ota-signatures` 分支（`signatures/v<version>/...`），更新程式會優先從該處讀取簽章（並自動備援舊版 Release 資產）。此過渡版本暫時保留 Release 上的 `.minisig` 供舊版順利升級，後續版本即可完全隱藏
+
 ## 0.13.24 (2026-12-23)
 
 ### 改進

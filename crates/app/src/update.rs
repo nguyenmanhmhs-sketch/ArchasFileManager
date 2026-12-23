@@ -337,6 +337,18 @@ fn release_has_asset(json: &str, version: &str, asset: &str) -> bool {
     })
 }
 
+/// Dedicated branch holding `.minisig` files outside public GitHub Release Assets.
+const SIGNATURES_BRANCH: &str = "ota-signatures";
+
+fn branch_signature_url(repo: &str, version: &str, exe_name: &str) -> Option<String> {
+    if repo.is_empty() || version.is_empty() || exe_name.is_empty() {
+        return None;
+    }
+    Some(format!(
+        "https://raw.githubusercontent.com/{repo}/{SIGNATURES_BRANCH}/signatures/v{version}/{exe_name}.minisig"
+    ))
+}
+
 /// Release asset name of the notes Arke shows about `version` (`cargo xtask publish` signs it).
 fn notes_asset(version: &str) -> String {
     format!("arke-{version}-notes.md")
@@ -590,10 +602,24 @@ pub(crate) fn download_to(
             }
         }
         // Nothing is installed without Arke's signature for this very file and version.
-        let signature = if direct {
-            signature_direct(&release.sig_url)?
-        } else {
-            signature_at(&release.sig_url)?
+        // Prefer the dedicated `ota-signatures` branch (keeps public Releases free of `.minisig`
+        // clutter), falling back to the legacy release asset URL for older versions.
+        let fetch_sig = |url: &str| {
+            if direct {
+                signature_direct(url)
+            } else {
+                signature_at(url)
+            }
+        };
+        let signature = match branch_signature_url(
+            build_info::RELEASES_REPO,
+            &release.version,
+            &release.exe_name,
+        )
+        .and_then(|url| fetch_sig(&url).ok())
+        {
+            Some(sig) => sig,
+            None => fetch_sig(&release.sig_url)?,
         };
         let bytes = std::fs::read(&part)?;
         match crate::update_sig::verify(&bytes, &signature, &release.exe_name, &release.version) {

@@ -100,13 +100,60 @@ jobs:
     needs: [prepare, windows, linux]
     runs-on: ubuntu-latest
     steps:
+      - name: Download built artifacts for signatures
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: built-artifacts
+
+      - name: Publish OTA signatures to ota-signatures branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+        run: |
+          mapfile -t sigs < <(find built-artifacts -type f -name '*.minisig' | sort)
+          if [ "${#sigs[@]}" -eq 0 ]; then
+            echo "No .minisig files found; skipping ota-signatures update."
+            exit 0
+          fi
+          rm -rf sig-repo && mkdir -p sig-repo
+          cd sig-repo
+          git init
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          remote_url="https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
+          git remote add origin "$remote_url"
+          if git ls-remote --exit-code --heads origin ota-signatures >/dev/null 2>&1; then
+            git fetch --depth=1 origin ota-signatures
+            git checkout -B ota-signatures origin/ota-signatures
+          else
+            git checkout --orphan ota-signatures
+          fi
+          mkdir -p "signatures/${TAG}"
+          for s in "${sigs[@]}"; do
+            cp "../$s" "signatures/${TAG}/$(basename "$s")"
+          done
+          git add "signatures/${TAG}"
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(ota): add signatures for ${TAG}"
+            git push origin ota-signatures
+          fi
+
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
           TAG: ${{ needs.prepare.outputs.tag }}
           VERSION: ${{ needs.prepare.outputs.version }}
+          # Transition release v0.13.25 keeps .minisig on the Release so <= v0.13.24 installs
+          # can OTA-upgrade smoothly. Set to "false" starting from v0.13.26 to leave only .exe/.deb!
+          KEEP_RELEASE_MINISIG: "true"
         run: |
+          if [ "$KEEP_RELEASE_MINISIG" != "true" ]; then
+            for asset in $(gh release view "$TAG" --json assets --jq '.assets[].name | select(endswith(".minisig"))'); do
+              gh release delete-asset "$TAG" "$asset" --yes
+            done
+          fi
           gh release edit "$TAG" \
             --draft=false \
             --latest \
