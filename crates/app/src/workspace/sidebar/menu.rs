@@ -417,6 +417,26 @@ fn menu_detail(action: &SidebarAction) -> Option<SharedString> {
     }
 }
 
+/// Whether the favorite `path` is the location the pane failed to open (its error page says
+/// "not found" and the like). That is known from the pane's own background listing, so nothing
+/// here touches the disk; a favorite not opened since it broke keeps its whole menu.
+fn folder_is_gone(path: &Path, failed: Option<&crate::explorer::FailedNav>) -> bool {
+    failed.is_some_and(|failed| arke_core::path::same(&failed.path, path))
+}
+
+/// The rows of a favorite's menu that still make sense with its folder gone: taking it off the
+/// favorites, where it sits, its name, and copying its path.
+const fn works_without_folder(action: &SidebarAction) -> bool {
+    matches!(
+        action,
+        SidebarAction::TogglePin(_)
+            | SidebarAction::MoveToList(_)
+            | SidebarAction::MoveToTiles(_)
+            | SidebarAction::RenameFavorite(_)
+            | SidebarAction::CopyPath(_)
+    )
+}
+
 impl Workspace {
     /// The menu of a favorite in the sidebar, on a tile or in the list.
     pub(super) fn favorite_menu(&self, path: &Path, cx: &mut Context<Self>) -> Vec<SidebarRow> {
@@ -636,6 +656,11 @@ impl Workspace {
                 t!("menu.more_options"),
                 SidebarAction::MoreOptions(place),
             ));
+        }
+        // A favorite whose folder is gone (renamed or deleted elsewhere) keeps the rows that don't
+        // need the folder, so it can still be taken off the list.
+        if favorite && folder_is_gone(path, view.failed.as_ref()) {
+            items.retain(|(_, action)| works_without_folder(action));
         }
         items
     }
@@ -1497,5 +1522,48 @@ impl Workspace {
             ));
         }
         items
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_favorite_is_gone_when_the_pane_failed_to_open_it() {
+        let failed = crate::explorer::FailedNav {
+            path: PathBuf::from("renamed"),
+            reason: "not found".into(),
+        };
+        assert!(folder_is_gone(Path::new("renamed"), Some(&failed)));
+        assert!(!folder_is_gone(Path::new("here"), Some(&failed)));
+        assert!(!folder_is_gone(Path::new("renamed"), None));
+    }
+
+    #[test]
+    fn a_missing_folders_favorite_keeps_only_what_needs_no_folder() {
+        let path = || PathBuf::from("gone");
+        for keeps in [
+            SidebarAction::TogglePin(path()),
+            SidebarAction::MoveToList(path()),
+            SidebarAction::MoveToTiles(path()),
+            SidebarAction::RenameFavorite(path()),
+            SidebarAction::CopyPath(path()),
+        ] {
+            assert!(works_without_folder(&keeps));
+        }
+        for needs in [
+            SidebarAction::OpenInNewTab(path()),
+            SidebarAction::OpenInNewWindow(path()),
+            SidebarAction::OpenInSplit(path()),
+            SidebarAction::OpenTerminal(path()),
+            SidebarAction::OpenInExplorer(path()),
+            SidebarAction::PasteInto(path()),
+            SidebarAction::CopyItem(path()),
+            SidebarAction::Properties(path(), true),
+            SidebarAction::MoreOptions(path()),
+        ] {
+            assert!(!works_without_folder(&needs));
+        }
     }
 }

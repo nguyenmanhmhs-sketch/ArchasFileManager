@@ -140,6 +140,11 @@ where
     pub fn workers(&self) -> usize {
         self.shared.state.lock().workers
     }
+
+    /// Items currently being worked on by worker threads.
+    pub fn in_flight(&self) -> Vec<K> {
+        self.shared.state.lock().in_flight.iter().cloned().collect()
+    }
 }
 
 impl<K> Drop for Loader<K> {

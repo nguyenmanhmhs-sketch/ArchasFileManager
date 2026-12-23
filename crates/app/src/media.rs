@@ -694,6 +694,10 @@ pub(crate) struct MediaStore {
     pdfs: Loader<MediaKey>,
     folder_pictures: Loader<MediaKey>,
     devices: Loader<MediaKey>,
+    /// Icons to read again ([`MediaStore::reread_icons`]), each shown as it was until then. True
+    /// for one that was being read at the time: that read may have seen the files as they were
+    /// before, so its answer doesn't count.
+    stale_icons: HashMap<MediaKey, bool>,
     /// Compressed thumbnails were decoded on the UI thread this frame (eviction is due after it).
     decoded_in_frame: bool,
     /// The loaders are told what is wanted at the end of the next frame even if it didn't change
@@ -1509,6 +1513,7 @@ impl MediaStore {
             pdfs,
             folder_pictures,
             devices,
+            stale_icons: HashMap::new(),
             decoded_in_frame: false,
             resend: false,
             local_disk: HashMap::new(),
@@ -1533,7 +1538,7 @@ impl MediaStore {
                 match key.kind {
                     MediaKind::Thumbnail | MediaKind::Preview => self.thumbs.acknowledge(&key),
                     MediaKind::SystemIcon | MediaKind::FolderIcon | MediaKind::AppBadge => {
-                        self.icons.acknowledge(&key);
+                        self.icon_read(&key, cx);
                     }
                     MediaKind::Video => self.videos.acknowledge(&key),
                     MediaKind::Cloud => self.clouds.acknowledge(&key),
@@ -1556,7 +1561,7 @@ impl MediaStore {
                 }
             }
             MediaEvent::Known(key, kind) => {
-                self.icons.acknowledge(&key);
+                self.icon_read(&key, cx);
                 self.known.insert(key.path.clone(), kind);
                 // No picture: not asked again until evicted, like a folder with no custom icon.
                 self.insert(key, None);
@@ -1611,6 +1616,54 @@ impl MediaStore {
             && preview
         {
             PREVIEW_IMAGES.lock().remove(&unused.id);
+        }
+    }
+
+    /// Reads every icon again that comes from a file or from Windows' settings, as each is next
+    /// wanted (the ones on screen right away): what they are made of can change without the item
+    /// they belong to changing. A folder keeps its date when its `desktop.ini` or the `.ico` that
+    /// names is written over, so an icon read too early, or not there yet, stayed as it was until
+    /// Arke was started again (#2364). What is shown stays until the new icon comes.
+    pub(crate) fn reread_icons(cx: &mut App) {
+        let Some(store) = Self::existing(cx) else {
+            return;
+        };
+        store.update(cx, |store, cx| {
+            let icon = |key: &MediaKey| {
+                matches!(
+                    key.kind,
+                    MediaKind::SystemIcon | MediaKind::FolderIcon | MediaKind::AppBadge
+                )
+            };
+            store.stale_icons = store
+                .decoded
+                .keys()
+                .filter(|key| icon(key))
+                .map(|key| (key.clone(), false))
+                .chain(store.icons.in_flight().into_iter().map(|key| (key, true)))
+                .collect();
+            if !store.stale_icons.is_empty() {
+                store.resend = true;
+                store.open_frame(cx);
+            }
+        });
+    }
+
+    /// The loader's answer for the icon `key` came, for the caller to take in. The one it replaces
+    /// ([`Self::reread_icons`]) goes; one the loader was reading when the icons were to be read
+    /// again is asked for once more.
+    fn icon_read(&mut self, key: &MediaKey, cx: &mut Context<Self>) {
+        self.icons.acknowledge(key);
+        let Some(read_before) = self.stale_icons.remove(key) else {
+            return;
+        };
+        if let Some(old) = self.decoded.remove(key) {
+            free_image(old, cx);
+        }
+        if read_before {
+            self.stale_icons.insert(key.clone(), false);
+            self.resend = true;
+            self.open_frame(cx);
         }
     }
 
@@ -1962,7 +2015,7 @@ impl MediaStore {
         let mut clouds = Vec::new();
         let (mut pdfs, mut folders, mut devices) = (Vec::new(), Vec::new(), Vec::new());
         for key in &keys {
-            if self.decoded.contains(key) {
+            if self.decoded.contains(key) && !self.stale_icons.contains_key(key) {
                 continue;
             }
             match key.kind {
