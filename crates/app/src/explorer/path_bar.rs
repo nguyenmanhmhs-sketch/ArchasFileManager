@@ -1044,7 +1044,7 @@ impl Explorer {
             let state = self.search_box_state(window, cx);
             let width = self.path_bar.slot.get();
             self.sync_search_placeholder(width, window, cx);
-            self.render_filter_box(state, width, true, window, cx)
+            self.render_filter_box(state, width, true, false, window, cx)
                 .into_any_element()
         } else {
             self.render_path_bar(compact, window, cx)

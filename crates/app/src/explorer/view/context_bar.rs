@@ -56,6 +56,7 @@ impl Explorer {
         state: layout::SearchBox,
         width: Pixels,
         in_path: bool,
+        show_advanced: bool,
         window: &Window,
         cx: &mut Context<Self>,
     ) -> impl IntoElement {
@@ -182,7 +183,7 @@ impl Explorer {
                     .when(!in_path, |d| d.flex_none().w(width).min_w(theme::h_ctl()))
                     .child(filter_box),
             )
-            .when(!collapsed && !in_path, |d| {
+            .when(show_advanced && !collapsed && !in_path, |d| {
                 d.child(self.advanced_search_button("search-advanced", cx))
             })
     }

@@ -336,18 +336,33 @@ impl Explorer {
             + theme::s_8()
     }
 
+    /// Reserved width for the `Advanced` button and its gap next to the title bar search box.
+    fn advanced_button_reserve(window: &Window) -> Pixels {
+        text_width(
+            &t!("search.advanced"),
+            theme::fs_14(),
+            gpui::FontWeight::MEDIUM,
+            window,
+        ) + theme::s_12() * 2.
+            + theme::s_4()
+            + px(4.)
+    }
+
     /// The search box's width for `state` (`content`: what its text needs) in the title row as
-    /// laid out last, easing toward it when the state changes.
+    /// laid out last, easing toward it when the state changes. `reserved` is space kept inside
+    /// `title.middle` for the `Advanced` button so it never overlaps the caption buttons.
     fn search_box_width(
         &mut self,
         state: SearchBox,
         content: Pixels,
         title: &TitleLayout,
+        reserved: Pixels,
         window: &Window,
     ) -> Pixels {
         let row = title.row.get().size.width;
+        let middle = (title.middle.get().size.width - reserved).max(px(0.));
         let rest = (row * SEARCH_SHARE).clamp(search_rest_min(), search_rest_max());
-        let target = layout::search_width(title.middle.get().size.width, state, rest, content);
+        let target = layout::search_width(middle, state, rest, content);
         let now = Instant::now();
         if let Some((last, drawn)) = self.top_row.last
             && last != state
@@ -430,14 +445,25 @@ impl Explorer {
     ) -> AnyElement {
         let state = self.search_box_state(window, cx);
         let content = self.search_content_width(window, cx);
-        let width = self.search_box_width(state, content, title, window);
-        self.sync_search_placeholder(width, window, cx);
-        // Centered on the row, kept between the buttons on either side.
+        let adv_w = Self::advanced_button_reserve(window);
         let row = title.row.get();
         let middle = title.middle.get();
+        // Hide the Advanced button when the window gets too narrow so it never collides with the
+        // caption buttons (Minimize / Maximize / Close).
+        let show_advanced =
+            middle.size.width <= px(0.) || middle.size.width >= layout::search_min() + adv_w;
+        let reserved = if show_advanced && middle.size.width > px(0.) {
+            adv_w
+        } else {
+            px(0.)
+        };
+        let width = self.search_box_width(state, content, title, reserved, window);
+        let total_w = width + if show_advanced { adv_w } else { px(0.) };
+        self.sync_search_placeholder(width, window, cx);
+        // Centered on the row, kept between the buttons on either side.
         let lead = (row.size.width > px(0.) && middle.size.width > px(0.)).then(|| {
-            let centered = row.left() + (row.size.width - width) / 2.;
-            let last = (middle.right() - width).max(middle.left());
+            let centered = row.left() + (row.size.width - total_w) / 2.;
+            let last = (middle.right() - total_w).max(middle.left());
             centered.clamp(middle.left(), last) - middle.left()
         });
         // Where the pages put their search box in their own title row (`title_search_place`).
@@ -459,13 +485,14 @@ impl Explorer {
                 .flex_1()
                 .min_w_0()
                 .h_full()
+                .overflow_hidden()
                 .items_center()
                 .child(measure(&title.middle))
                 .child(match lead {
                     Some(lead) => Self::title_drag("search-lead", cx).w(lead),
                     None => Self::title_drag("search-lead", cx).flex_1(),
                 })
-                .child(self.render_search(state, width, window, cx))
+                .child(self.render_search(state, width, show_advanced, window, cx))
                 .child(Self::title_drag("search-trail", cx).flex_1())
                 .into_any_element(),
         );
@@ -524,6 +551,7 @@ impl Explorer {
         &mut self,
         state: SearchBox,
         width: Pixels,
+        show_advanced: bool,
         window: &Window,
         cx: &mut Context<Self>,
     ) -> AnyElement {
@@ -532,7 +560,7 @@ impl Explorer {
             .key_context("Explorer")
             .map(|d| Self::root_actions(d, cx))
             .flex_none()
-            .child(self.render_filter_box(state, width, false, window, cx))
+            .child(self.render_filter_box(state, width, false, show_advanced, window, cx))
             .into_any_element()
     }
 
