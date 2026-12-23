@@ -2,6 +2,14 @@
 
 由 `cargo xtask version` 根据 `.changeset/` 中的文件生成；英文版是 [CHANGELOG.md](CHANGELOG.md)。
 
+## 0.13.18 (2026-12-23)
+
+### 改进
+
+- 为 `arke-dialog-proxy` 新增诊断日志（`%LOCALAPPDATA%\Arke\dialog-proxy.log`，上限 256 KiB，并回退到 `%TEMP%`），方便快速排查特定应用退回 Windows 原生对话框的原因
+- 为 `ProxyFileDialog` 补齐 `IFileDialog2` 与 `IFileDialogCustomize` 接口，提升对 Win32、Chromium／WebView2 与 Rust 应用的兼容性
+- 新增 32 位（`i686-pc-windows-msvc`）`arke-dialog-proxy-x86.dll` 构建、打包与 `HKCU\Software\Classes\WOW6432Node\CLSID` 注册，使 32 位 Windows 应用也能使用 ArchasFileManager 对话框
+
 ## 0.13.17 (2026-12-22)
 
 ### 改进

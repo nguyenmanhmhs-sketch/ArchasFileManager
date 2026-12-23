@@ -60,10 +60,13 @@ fn parse_filter_extensions(spec: &str) -> Vec<String> {
 #[cfg(windows)]
 mod win {
     use core::ffi::c_void;
+    use std::collections::HashMap;
+    use std::fs::OpenOptions;
     use std::io::{BufRead as _, BufReader, Write as _};
     use std::path::{Path, PathBuf};
     use std::process::{Command, Stdio};
     use std::sync::atomic::{AtomicUsize, Ordering};
+    use std::time::{SystemTime, UNIX_EPOCH};
 
     use parking_lot::Mutex;
     use windows::Win32::Foundation::{
@@ -80,11 +83,13 @@ mod win {
     };
     use windows::Win32::UI::Shell::Common::{COMDLG_FILTERSPEC, ITEMIDLIST};
     use windows::Win32::UI::Shell::{
-        FDAP, FILEOPENDIALOGOPTIONS, FOS_ALLOWMULTISELECT, FOS_PICKFOLDERS, FileOpenDialog,
-        FileSaveDialog, IFileDialog, IFileDialog_Impl, IFileDialogEvents, IFileOpenDialog,
-        IFileOpenDialog_Impl, IFileSaveDialog, IFileSaveDialog_Impl, IFileSystemBindData,
-        IFileSystemBindData_Impl, IModalWindow, IModalWindow_Impl, IShellItem, IShellItemArray,
-        IShellItemFilter, PropertiesSystem::IPropertyStore, SHCreateItemFromParsingName,
+        CDCONTROLSTATEF, CDCS_ENABLEDVISIBLE, FDAP, FILEOPENDIALOGOPTIONS, FOS_ALLOWMULTISELECT,
+        FOS_PICKFOLDERS, FileOpenDialog, FileSaveDialog, IFileDialog, IFileDialog_Impl,
+        IFileDialog2, IFileDialog2_Impl, IFileDialogCustomize, IFileDialogCustomize_Impl,
+        IFileDialogEvents, IFileOpenDialog, IFileOpenDialog_Impl, IFileSaveDialog,
+        IFileSaveDialog_Impl, IFileSystemBindData, IFileSystemBindData_Impl, IModalWindow,
+        IModalWindow_Impl, IShellItem, IShellItemArray, IShellItemFilter,
+        PropertiesSystem::IPropertyStore, SHCreateItemFromParsingName,
         SHCreateShellItemArrayFromIDLists, SHGetIDListFromObject, SIGDN_FILESYSPATH,
         STR_FILE_SYS_BIND_DATA,
     };
@@ -204,17 +209,74 @@ mod win {
         path.parent().map(Path::to_path_buf)
     }
 
-    fn host_is_arke_exe() -> bool {
+    const DIAG_LOG_MAX_BYTES: u64 = 256 * 1024;
+
+    #[cfg(target_arch = "x86")]
+    const ARCH_LABEL: &str = "x86";
+    #[cfg(target_arch = "x86_64")]
+    const ARCH_LABEL: &str = "x64";
+    #[cfg(target_arch = "aarch64")]
+    const ARCH_LABEL: &str = "arm64";
+    #[cfg(not(any(target_arch = "x86", target_arch = "x86_64", target_arch = "aarch64")))]
+    const ARCH_LABEL: &str = "other";
+
+    fn host_exe_path() -> Option<PathBuf> {
         let mut buf = vec![0u16; MAX_PATH as usize];
         // SAFETY: None queries the current process executable path.
         let len = unsafe { GetModuleFileNameW(None, &mut buf) } as usize;
         if len == 0 {
-            return false;
+            return None;
         }
-        let exe = PathBuf::from(String::from_utf16_lossy(&buf[..len]));
-        exe.file_name()
-            .and_then(|n| n.to_str())
-            .is_some_and(|n| n.eq_ignore_ascii_case("arke.exe"))
+        Some(PathBuf::from(String::from_utf16_lossy(&buf[..len])))
+    }
+
+    fn host_is_arke_exe() -> bool {
+        host_exe_path().is_some_and(|exe| {
+            exe.file_name()
+                .and_then(|n| n.to_str())
+                .is_some_and(|n| n.eq_ignore_ascii_case("arke.exe"))
+        })
+    }
+
+    fn diag_log_candidates() -> Vec<PathBuf> {
+        let mut paths = Vec::new();
+        if let Some(local) = std::env::var_os("LOCALAPPDATA") {
+            paths.push(PathBuf::from(local).join("Arke").join("dialog-proxy.log"));
+        }
+        if let Some(temp) = std::env::var_os("TEMP") {
+            paths.push(PathBuf::from(temp).join("arke-dialog-proxy.log"));
+        }
+        paths
+    }
+
+    fn diag_log(event: &str, detail: &str) {
+        let ts = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map_or(0, |d| d.as_secs());
+        let pid = std::process::id();
+        let host = host_exe_path().map_or_else(
+            || "<unknown>".to_owned(),
+            |p| p.to_string_lossy().into_owned(),
+        );
+        let line =
+            format!("[{ts}] pid={pid} arch={ARCH_LABEL} host=\"{host}\" {event}: {detail}\n");
+        for path in diag_log_candidates() {
+            if let Some(parent) = path.parent() {
+                let _ = std::fs::create_dir_all(parent);
+            }
+            let truncate = std::fs::metadata(&path).is_ok_and(|m| m.len() >= DIAG_LOG_MAX_BYTES);
+            let opened = OpenOptions::new()
+                .create(true)
+                .write(true)
+                .append(!truncate)
+                .truncate(truncate)
+                .open(&path);
+            if let Ok(mut file) = opened
+                && file.write_all(line.as_bytes()).is_ok()
+            {
+                return;
+            }
+        }
     }
 
     fn system_comdlg_get_class_object(
@@ -280,6 +342,12 @@ mod win {
         results: Vec<PathBuf>,
         selected_filter_index: usize,
         fallback_inner: Option<IFileDialog>,
+        custom_checks: HashMap<u32, bool>,
+        custom_edits: HashMap<u32, String>,
+        custom_selected: HashMap<u32, u32>,
+        custom_states: HashMap<u32, CDCONTROLSTATEF>,
+        custom_item_states: HashMap<(u32, u32), CDCONTROLSTATEF>,
+        custom_items: HashMap<u32, Vec<u32>>,
     }
 
     impl DialogState {
@@ -361,19 +429,20 @@ mod win {
         }
     }
 
-    fn run_arke_browse_dialog(req: &BrowseDialogRequest) -> Option<BrowseDialogReply> {
-        let exe = current_dll_dir()?.join("arke.exe");
+    fn run_arke_browse_dialog(req: &BrowseDialogRequest) -> Result<BrowseDialogReply, String> {
+        let dir = current_dll_dir().ok_or_else(|| "cannot_resolve_dll_dir".to_owned())?;
+        let exe = dir.join("arke.exe");
         if !exe.is_file() {
-            return None;
+            return Err(format!("missing_exe({})", exe.display()));
         }
-        let json = serde_json::to_string(req).ok()?;
-        let mut child = Command::new(exe)
+        let json = serde_json::to_string(req).map_err(|e| format!("serialize_err({e})"))?;
+        let mut child = Command::new(&exe)
             .arg("--browse-dialog")
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::null())
             .spawn()
-            .ok()?;
+            .map_err(|e| format!("spawn_err({e})"))?;
         if let Some(mut stdin) = child.stdin.take() {
             let _ = writeln!(stdin, "{json}");
         }
@@ -381,14 +450,21 @@ mod win {
         if let Some(stdout) = child.stdout.take() {
             let _ = BufReader::new(stdout).read_line(&mut line);
         }
-        let status = child.wait().ok()?;
+        let status = child.wait().map_err(|e| format!("wait_err({e})"))?;
         if !status.success() {
-            return None;
+            return Err(format!("exit_status({status})"));
         }
-        serde_json::from_str::<BrowseDialogReply>(line.trim()).ok()
+        serde_json::from_str::<BrowseDialogReply>(line.trim()).map_err(|e| format!("bad_json({e})"))
     }
 
-    #[implement(IModalWindow, IFileDialog, IFileOpenDialog, IFileSaveDialog)]
+    #[implement(
+        IModalWindow,
+        IFileDialog,
+        IFileDialog2,
+        IFileOpenDialog,
+        IFileSaveDialog,
+        IFileDialogCustomize
+    )]
     struct ProxyFileDialog {
         state: Mutex<DialogState>,
     }
@@ -420,16 +496,35 @@ mod win {
                 st.fallback_inner = None;
                 st.to_request()
             };
-            if let Some(reply) = run_arke_browse_dialog(&req) {
-                let mut st = self.state.lock();
-                st.selected_filter_index = reply.filter_index;
-                return match reply.paths {
-                    Some(paths) if !paths.is_empty() => {
-                        st.results = paths;
-                        Ok(())
-                    }
-                    _ => Err(ERROR_CANCELLED.into()),
-                };
+            diag_log(
+                "Show",
+                &format!(
+                    "mode={:?} initial_dir={:?} default_name={:?} filters={}",
+                    req.mode,
+                    req.initial_dir,
+                    req.default_name,
+                    req.filters.len()
+                ),
+            );
+            match run_arke_browse_dialog(&req) {
+                Ok(reply) => {
+                    let mut st = self.state.lock();
+                    st.selected_filter_index = reply.filter_index;
+                    return match reply.paths {
+                        Some(paths) if !paths.is_empty() => {
+                            diag_log("ShowResult", &format!("ok count={}", paths.len()));
+                            st.results = paths;
+                            Ok(())
+                        }
+                        _ => {
+                            diag_log("ShowResult", "cancelled");
+                            Err(ERROR_CANCELLED.into())
+                        }
+                    };
+                }
+                Err(reason) => {
+                    diag_log("ShowFallback", &reason);
+                }
             }
             // Fallback to native System32 comdlg32.dll if arke.exe cannot be spawned.
             let is_save = self.state.lock().is_save;
@@ -601,6 +696,231 @@ mod win {
         }
     }
 
+    impl IFileDialog2_Impl for ProxyFileDialog_Impl {
+        fn SetCancelButtonLabel(&self, _: &PCWSTR) -> windows::core::Result<()> {
+            Ok(())
+        }
+
+        fn SetNavigationRoot(&self, psi: Ref<'_, IShellItem>) -> windows::core::Result<()> {
+            if let Some(item) = psi.as_ref()
+                && let Some(path) = shell_item_path(item)
+            {
+                diag_log("SetNavigationRoot", &format!("{path:?}"));
+                let mut st = self.state.lock();
+                if st.default_folder.is_none() {
+                    st.default_folder = Some(path);
+                }
+            }
+            Ok(())
+        }
+    }
+
+    impl IFileDialogCustomize_Impl for ProxyFileDialog_Impl {
+        fn EnableOpenDropDown(&self, _: u32) -> windows::core::Result<()> {
+            Ok(())
+        }
+
+        fn AddMenu(&self, dwidctl: u32, _: &PCWSTR) -> windows::core::Result<()> {
+            self.state.lock().custom_items.entry(dwidctl).or_default();
+            Ok(())
+        }
+
+        fn AddPushButton(&self, _: u32, _: &PCWSTR) -> windows::core::Result<()> {
+            Ok(())
+        }
+
+        fn AddComboBox(&self, dwidctl: u32) -> windows::core::Result<()> {
+            self.state.lock().custom_items.entry(dwidctl).or_default();
+            Ok(())
+        }
+
+        fn AddRadioButtonList(&self, dwidctl: u32) -> windows::core::Result<()> {
+            self.state.lock().custom_items.entry(dwidctl).or_default();
+            Ok(())
+        }
+
+        fn AddCheckButton(
+            &self,
+            dwidctl: u32,
+            _: &PCWSTR,
+            bchecked: BOOL,
+        ) -> windows::core::Result<()> {
+            self.state
+                .lock()
+                .custom_checks
+                .insert(dwidctl, bchecked.as_bool());
+            Ok(())
+        }
+
+        fn AddEditBox(&self, dwidctl: u32, psztext: &PCWSTR) -> windows::core::Result<()> {
+            self.state
+                .lock()
+                .custom_edits
+                .insert(dwidctl, ptr_to_string(*psztext).unwrap_or_default());
+            Ok(())
+        }
+
+        fn AddSeparator(&self, _: u32) -> windows::core::Result<()> {
+            Ok(())
+        }
+
+        fn AddText(&self, _: u32, _: &PCWSTR) -> windows::core::Result<()> {
+            Ok(())
+        }
+
+        fn SetControlLabel(&self, _: u32, _: &PCWSTR) -> windows::core::Result<()> {
+            Ok(())
+        }
+
+        fn GetControlState(&self, dwidctl: u32) -> windows::core::Result<CDCONTROLSTATEF> {
+            Ok(self
+                .state
+                .lock()
+                .custom_states
+                .get(&dwidctl)
+                .copied()
+                .unwrap_or(CDCS_ENABLEDVISIBLE))
+        }
+
+        fn SetControlState(
+            &self,
+            dwidctl: u32,
+            dwstate: CDCONTROLSTATEF,
+        ) -> windows::core::Result<()> {
+            self.state.lock().custom_states.insert(dwidctl, dwstate);
+            Ok(())
+        }
+
+        fn GetEditBoxText(&self, dwidctl: u32) -> windows::core::Result<*mut u16> {
+            let text = self
+                .state
+                .lock()
+                .custom_edits
+                .get(&dwidctl)
+                .cloned()
+                .unwrap_or_default();
+            alloc_pwstr(&text).map(|p| p.0)
+        }
+
+        fn SetEditBoxText(&self, dwidctl: u32, psztext: &PCWSTR) -> windows::core::Result<()> {
+            self.state
+                .lock()
+                .custom_edits
+                .insert(dwidctl, ptr_to_string(*psztext).unwrap_or_default());
+            Ok(())
+        }
+
+        fn GetCheckButtonState(&self, dwidctl: u32) -> windows::core::Result<BOOL> {
+            let checked = self
+                .state
+                .lock()
+                .custom_checks
+                .get(&dwidctl)
+                .copied()
+                .unwrap_or(false);
+            Ok(BOOL::from(checked))
+        }
+
+        fn SetCheckButtonState(&self, dwidctl: u32, bchecked: BOOL) -> windows::core::Result<()> {
+            self.state
+                .lock()
+                .custom_checks
+                .insert(dwidctl, bchecked.as_bool());
+            Ok(())
+        }
+
+        fn AddControlItem(
+            &self,
+            dwidctl: u32,
+            dwiditem: u32,
+            _: &PCWSTR,
+        ) -> windows::core::Result<()> {
+            let mut st = self.state.lock();
+            st.custom_items.entry(dwidctl).or_default().push(dwiditem);
+            st.custom_selected.entry(dwidctl).or_insert(dwiditem);
+            Ok(())
+        }
+
+        fn RemoveControlItem(&self, dwidctl: u32, dwiditem: u32) -> windows::core::Result<()> {
+            let mut st = self.state.lock();
+            if let Some(items) = st.custom_items.get_mut(&dwidctl) {
+                items.retain(|&id| id != dwiditem);
+            }
+            if st.custom_selected.get(&dwidctl) == Some(&dwiditem) {
+                st.custom_selected.remove(&dwidctl);
+            }
+            st.custom_item_states.remove(&(dwidctl, dwiditem));
+            Ok(())
+        }
+
+        fn RemoveAllControlItems(&self, dwidctl: u32) -> windows::core::Result<()> {
+            let mut st = self.state.lock();
+            if let Some(items) = st.custom_items.get_mut(&dwidctl) {
+                items.clear();
+            }
+            st.custom_selected.remove(&dwidctl);
+            st.custom_item_states.retain(|&(c, _), _| c != dwidctl);
+            Ok(())
+        }
+
+        fn GetControlItemState(
+            &self,
+            dwidctl: u32,
+            dwiditem: u32,
+        ) -> windows::core::Result<CDCONTROLSTATEF> {
+            Ok(self
+                .state
+                .lock()
+                .custom_item_states
+                .get(&(dwidctl, dwiditem))
+                .copied()
+                .unwrap_or(CDCS_ENABLEDVISIBLE))
+        }
+
+        fn SetControlItemState(
+            &self,
+            dwidctl: u32,
+            dwiditem: u32,
+            dwstate: CDCONTROLSTATEF,
+        ) -> windows::core::Result<()> {
+            self.state
+                .lock()
+                .custom_item_states
+                .insert((dwidctl, dwiditem), dwstate);
+            Ok(())
+        }
+
+        fn GetSelectedControlItem(&self, dwidctl: u32) -> windows::core::Result<u32> {
+            self.state
+                .lock()
+                .custom_selected
+                .get(&dwidctl)
+                .copied()
+                .ok_or_else(|| E_FAIL.into())
+        }
+
+        fn SetSelectedControlItem(&self, dwidctl: u32, dwiditem: u32) -> windows::core::Result<()> {
+            self.state.lock().custom_selected.insert(dwidctl, dwiditem);
+            Ok(())
+        }
+
+        fn StartVisualGroup(&self, _: u32, _: &PCWSTR) -> windows::core::Result<()> {
+            Ok(())
+        }
+
+        fn EndVisualGroup(&self) -> windows::core::Result<()> {
+            Ok(())
+        }
+
+        fn MakeProminent(&self, _: u32) -> windows::core::Result<()> {
+            Ok(())
+        }
+
+        fn SetControlItemText(&self, _: u32, _: u32, _: &PCWSTR) -> windows::core::Result<()> {
+            Ok(())
+        }
+    }
+
     impl IFileOpenDialog_Impl for ProxyFileDialog_Impl {
         fn GetResults(&self) -> windows::core::Result<IShellItemArray> {
             let st = self.state.lock();
@@ -697,7 +1017,18 @@ mod win {
             }
             let obj: IUnknown = ProxyFileDialog::new(self.is_save).into();
             // SAFETY: COM guarantees riid and ppvobject are valid out pointers.
-            unsafe { obj.query(riid, ppvobject) }.ok()
+            let hr = unsafe { obj.query(riid, ppvobject) };
+            // SAFETY: COM guarantees riid is non-null when querying.
+            let riid_dbg = if riid.is_null() {
+                "<null>".to_owned()
+            } else {
+                format!("{:?}", unsafe { *riid })
+            };
+            diag_log(
+                "CreateInstance",
+                &format!("is_save={} riid={riid_dbg} hr=0x{:08x}", self.is_save, hr.0),
+            );
+            hr.ok()
         }
 
         fn LockServer(&self, flock: BOOL) -> windows::core::Result<()> {
@@ -721,11 +1052,23 @@ mod win {
         }
         // SAFETY: ppv is non-null.
         unsafe { *ppv = std::ptr::null_mut() };
-        if host_is_arke_exe() {
-            return system_comdlg_get_class_object(rclsid, riid, ppv);
-        }
+        let is_arke = host_is_arke_exe();
         // SAFETY: rclsid is non-null.
         let clsid = unsafe { *rclsid };
+        let clsid_label = if clsid == FileOpenDialog {
+            "FileOpenDialog"
+        } else if clsid == FileSaveDialog {
+            "FileSaveDialog"
+        } else {
+            "Other"
+        };
+        diag_log(
+            "DllGetClassObject",
+            &format!("clsid={clsid_label} ({clsid:?}) host_is_arke={is_arke}"),
+        );
+        if is_arke {
+            return system_comdlg_get_class_object(rclsid, riid, ppv);
+        }
         let is_save = if clsid == FileOpenDialog {
             false
         } else if clsid == FileSaveDialog {

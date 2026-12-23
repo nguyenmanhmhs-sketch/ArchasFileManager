@@ -137,6 +137,9 @@ Source: "{#SourceExe}"; DestDir: "{app}"; DestName: "arke.exe"; Flags: ignorever
 #ifdef SourceProxyDll
 Source: "{#SourceProxyDll}"; DestDir: "{app}"; DestName: "arke-dialog-proxy.dll"; Flags: ignoreversion
 #endif
+#ifdef SourceProxyDll32
+Source: "{#SourceProxyDll32}"; DestDir: "{app}"; DestName: "arke-dialog-proxy-x86.dll"; Flags: ignoreversion
+#endif
 
 [Icons]
 ; The installed copy's AppUserModelID (`crates/platform/src/windows/app_id.rs`): pinned from

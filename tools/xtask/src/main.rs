@@ -1208,12 +1208,15 @@ fn notes_asset(version: &str, lang: &str) -> String {
 }
 
 /// Builds the installer around `exe` with Inno Setup; returns its path.
+const DIALOG_PROXY_X86_TARGET: &str = "i686-pc-windows-msvc";
+
 fn build_setup(
     iscc: &Path,
     version: &str,
     arch: Arch,
     exe: &Path,
     proxy_dll: Option<&Path>,
+    proxy_dll_x86: Option<&Path>,
     dist: &Path,
 ) -> Result<PathBuf> {
     let mut cmd = Command::new(iscc);
@@ -1223,6 +1226,9 @@ fn build_setup(
         .arg(format!("/DSourceExe={}", exe.display()));
     if let Some(dll) = proxy_dll.filter(|p| p.is_file()) {
         cmd.arg(format!("/DSourceProxyDll={}", dll.display()));
+    }
+    if let Some(dll_x86) = proxy_dll_x86.filter(|p| p.is_file()) {
+        cmd.arg(format!("/DSourceProxyDll32={}", dll_x86.display()));
     }
     let status = cmd
         .arg(format!("/O{}", dist.display()))
@@ -1243,7 +1249,7 @@ fn build_dialog_proxy(
     profile: &str,
     arches: &[Arch],
     target_dir: &Path,
-) -> Result<()> {
+) -> Result<bool> {
     let mut proxy_cmd = Command::new(cargo);
     proxy_cmd.args([
         "build",
@@ -1262,7 +1268,42 @@ fn build_dialog_proxy(
         .status()
         .with_context(|| format!("running {cargo} build for arke-dialog-proxy"))?;
     ensure!(proxy_status.success(), "arke-dialog-proxy build failed");
-    Ok(())
+
+    let wants_x86 = arches.iter().any(|a| a.name == "x64");
+    if !wants_x86 {
+        return Ok(false);
+    }
+    let x86_status = Command::new(cargo)
+        .args([
+            "build",
+            "--profile",
+            profile,
+            "-p",
+            "arke-dialog-proxy",
+            "--lib",
+            "--target",
+            DIALOG_PROXY_X86_TARGET,
+        ])
+        .env("CARGO_TARGET_DIR", target_dir)
+        .current_dir(root())
+        .status();
+    match x86_status {
+        Ok(s) if s.success() => Ok(true),
+        Ok(s) if std::env::var_os("ARKE_REQUIRE_SETUP").is_some() => {
+            bail!("arke-dialog-proxy x86 build failed ({s})")
+        }
+        Ok(s) => {
+            println!("(skipped arke-dialog-proxy-x86.dll: build exited with {s})");
+            Ok(false)
+        }
+        Err(e) if std::env::var_os("ARKE_REQUIRE_SETUP").is_some() => {
+            Err(e).with_context(|| format!("running {cargo} build for arke-dialog-proxy x86"))
+        }
+        Err(e) => {
+            println!("(skipped arke-dialog-proxy-x86.dll: {e})");
+            Ok(false)
+        }
+    }
 }
 
 fn copy_dialog_proxy_dll(
@@ -1285,6 +1326,71 @@ fn copy_dialog_proxy_dll(
         .with_context(|| format!("copying {} to {}", built_dll.display(), proxy_out.display()))?;
     println!("done: {}", proxy_out.display());
     Ok(Some(proxy_out))
+}
+
+fn copy_dialog_proxy_dll_x86(
+    target_dir: &Path,
+    profile: &str,
+    dist: &Path,
+) -> Result<Option<PathBuf>> {
+    let built_dll = target_dir
+        .join(DIALOG_PROXY_X86_TARGET)
+        .join(profile)
+        .join("arke_dialog_proxy.dll");
+    ensure!(
+        built_dll.is_file(),
+        "expected {} to be built",
+        built_dll.display()
+    );
+    let proxy_out = dist.join("arke-dialog-proxy-x86.dll");
+    std::fs::copy(&built_dll, &proxy_out)
+        .with_context(|| format!("copying {} to {}", built_dll.display(), proxy_out.display()))?;
+    println!("done: {}", proxy_out.display());
+    Ok(Some(proxy_out))
+}
+
+fn package_windows_setup(
+    target_dir: &Path,
+    version: &str,
+    arch: Arch,
+    profile: &str,
+    exe: &Path,
+    dist: &Path,
+    built_proxy_x86: bool,
+) -> Result<Option<PathBuf>> {
+    let proxy_dll = copy_dialog_proxy_dll(target_dir, arch, profile, dist)?;
+    let proxy_dll_x86 = if built_proxy_x86 && arch.name == "x64" {
+        copy_dialog_proxy_dll_x86(target_dir, profile, dist)?
+    } else {
+        None
+    };
+    match iscc() {
+        Some(iscc) => {
+            let setup = build_setup(
+                &iscc,
+                version,
+                arch,
+                exe,
+                proxy_dll.as_deref(),
+                proxy_dll_x86.as_deref(),
+                dist,
+            )?;
+            let (hash, len) = write_sha256(&setup)?;
+            println!(
+                "done: {} ({:.1} MB, SHA-256 {hash})",
+                setup.display(),
+                len as f64 / 1_048_576.0
+            );
+            Ok(Some(setup))
+        }
+        None if std::env::var_os("ARKE_REQUIRE_SETUP").is_some() => {
+            bail!("Inno Setup not found (install it or set ISCC)")
+        }
+        None => {
+            println!("(Inno Setup not found: no installer)");
+            Ok(None)
+        }
+    }
 }
 
 fn cmd_build(args: &[String]) -> Result<(String, Vec<PathBuf>)> {
@@ -1336,9 +1442,11 @@ fn cmd_build(args: &[String]) -> Result<(String, Vec<PathBuf>)> {
         .status()
         .with_context(|| format!("running {cargo} build"))?;
     ensure!(status.success(), "build failed");
-    if !linux {
-        build_dialog_proxy(&cargo, profile, &arches, &target_dir)?;
-    }
+    let built_proxy_x86 = if linux {
+        false
+    } else {
+        build_dialog_proxy(&cargo, profile, &arches, &target_dir)?
+    };
     let dist = root().join(if fast { "dist-fast" } else { "dist" });
     std::fs::create_dir_all(&dist).with_context(|| format!("creating {}", dist.display()))?;
     let mut packaged = Vec::new();
@@ -1365,22 +1473,16 @@ fn cmd_build(args: &[String]) -> Result<(String, Vec<PathBuf>)> {
         let built_pdb = built.with_extension("pdb");
         std::fs::copy(&built_pdb, &pdb)
             .with_context(|| format!("copying {} to {}", built_pdb.display(), pdb.display()))?;
-        let proxy_dll = copy_dialog_proxy_dll(&target_dir, arch, profile, &dist)?;
-        match iscc() {
-            Some(iscc) => {
-                let setup = build_setup(&iscc, &version, arch, &exe, proxy_dll.as_deref(), &dist)?;
-                let (hash, len) = write_sha256(&setup)?;
-                println!(
-                    "done: {} ({:.1} MB, SHA-256 {hash})",
-                    setup.display(),
-                    len as f64 / 1_048_576.0
-                );
-                packaged.push(setup);
-            }
-            None if std::env::var_os("ARKE_REQUIRE_SETUP").is_some() => {
-                bail!("Inno Setup not found (install it or set ISCC)")
-            }
-            None => println!("(Inno Setup not found: no installer)"),
+        if let Some(setup) = package_windows_setup(
+            &target_dir,
+            &version,
+            arch,
+            profile,
+            &exe,
+            &dist,
+            built_proxy_x86,
+        )? {
+            packaged.push(setup);
         }
     }
     let notes_path = dist.join(format!("arke-{version}.md"));

@@ -60,6 +60,10 @@ jobs:
         with:
           tool: cargo-about
 
+      - name: Add 32-bit Windows target for dialog-proxy
+        if: inputs.arch == 'x64'
+        run: rustup target add i686-pc-windows-msvc
+
       - name: Add ARM64 target
         if: inputs.arch == 'arm64'
         run: rustup target add aarch64-pc-windows-msvc
