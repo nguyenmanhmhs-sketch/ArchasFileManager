@@ -677,9 +677,38 @@ impl Sidebar {
         ));
         // This PC sets it again where it is drawn.
         self.here_row.set(None);
+        let editing = crate::layout::marks::on();
+        let favorites_hidden = SettingsStore::global(cx)
+            .read(cx)
+            .settings
+            .is_hidden(SidebarSection::Favorites);
+        let sticky_favorites =
+            !editing && !favorites_hidden && runs.above.first() == Some(&Item::Favorites);
+        let above_sections: Vec<Item> = if sticky_favorites {
+            runs.above.iter().copied().skip(1).collect()
+        } else {
+            runs.above.clone()
+        };
+        let pinned_favorites = sticky_favorites.then(|| {
+            let (mut pins, start) = self.render_pins(current.as_deref(), runs.sticky_home, 0, cx);
+            if let Some(start) = start {
+                self.drop_in(SidebarSection::Favorites, &mut pins, start);
+            }
+            div()
+                .id("sidebar-favorites-sticky")
+                .flex_none()
+                .flex()
+                .flex_col()
+                .gap(theme::s_2())
+                .pb(theme::s_2())
+                .max_h(theme::scaled_px(260.))
+                .overflow_y_scroll()
+                .children(pins)
+                .into_any_element()
+        });
         let items = self.place_rows(
-            &runs.above,
-            (false, runs.sticky_home),
+            &above_sections,
+            (false, runs.sticky_home && !sticky_favorites),
             current.as_deref(),
             &places,
             cx,
@@ -789,6 +818,7 @@ impl Sidebar {
                     this.open_sidebar_menu(e.position, items, cx);
                 }),
             )
+            .when_some(pinned_favorites, gpui::ParentElement::child)
             .when(runs.above_drawn, |d| d.child(places_area));
         if horizontal {
             return sidebar;
