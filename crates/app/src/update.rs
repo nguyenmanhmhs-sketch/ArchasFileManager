@@ -285,21 +285,56 @@ pub(crate) fn check(channel: Channel) -> Result<Option<Release>, UpdateError> {
         return Err(UpdateError::NoSource);
     }
     let current = Version::parse(build_info::VERSION).ok_or(UpdateError::BadVersion)?;
-    let found = match routed_text(
+    let (found, check_notes) = match routed_text(
         &format!("https://api.github.com/repos/{repo}/releases?per_page=30"),
         &["Accept: application/vnd.github+json"],
     ) {
-        Ok(json) => pick(&json, channel, &current),
+        Ok(json) => {
+            let release = pick(&json, channel, &current);
+            // Only fetch signed notes if the release JSON actually lists that asset, avoiding
+            // wasted 404 round-trips / timeouts on every update check.
+            let has_notes = release
+                .as_ref()
+                .is_some_and(|r| release_has_asset(&json, &r.version, &notes_asset(&r.version)));
+            (release, has_notes)
+        }
         // The API allows 60 requests an hour per address without signing in, soon used up
         // where many people share one (a school, an office, a café) (#183).
         Err(crate::platform::http::HttpError::Status(403 | 429)) => {
             log::info!("update check: GitHub API limit reached, reading the releases feed");
             let feed = routed_text(&format!("https://github.com/{repo}/releases.atom"), &[])?;
-            pick_from_feed(&feed, repo, channel, &current)
+            (pick_from_feed(&feed, repo, channel, &current), true)
         }
         Err(err) => return Err(err.into()),
     };
-    Ok(found.map(|release| with_signed_notes(release, repo)))
+    Ok(found.map(|mut release| {
+        if check_notes {
+            with_signed_notes(release, repo)
+        } else {
+            release.notes.clear();
+            release
+        }
+    }))
+}
+
+/// Whether the GitHub Releases API JSON for `version` includes an asset named `asset`.
+fn release_has_asset(json: &str, version: &str, asset: &str) -> bool {
+    let Ok(list) = serde_json::from_str::<serde_json::Value>(json) else {
+        return false;
+    };
+    let Some(items) = list.as_array() else {
+        return false;
+    };
+    items.iter().any(|item| {
+        let tag = item["tag_name"]
+            .as_str()
+            .unwrap_or_default()
+            .trim_start_matches('v');
+        tag == version
+            && item["assets"]
+                .as_array()
+                .is_some_and(|assets| assets.iter().any(|a| a["name"].as_str() == Some(asset)))
+    })
 }
 
 /// Release asset name of the notes Arke shows about `version` (`cargo xtask publish` signs it).

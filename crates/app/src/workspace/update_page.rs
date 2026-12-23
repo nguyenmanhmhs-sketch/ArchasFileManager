@@ -2,10 +2,11 @@
 //! Also the "update available" badge on the sidebar Settings entry. Logic lives in `update.rs`.
 
 use std::borrow::Cow;
+use std::time::Duration;
 
 use gpui::{
-    AnimationExt as _, AnyElement, App, ClickEvent, Context, SharedString, Window, div, prelude::*,
-    svg,
+    Animation, AnimationExt as _, AnyElement, App, ClickEvent, Context, SharedString, Window, div,
+    percentage, prelude::*, svg,
 };
 use rust_i18n::t;
 
@@ -34,6 +35,123 @@ fn summary(state: &UpdateState) -> String {
     }
 }
 
+/// Spinning refresh icon shown while checking for updates.
+fn checking_spinner(id: &'static str) -> AnyElement {
+    svg()
+        .path(Icon::Refresh.path())
+        .size(theme::icon_sm())
+        .flex_none()
+        .text_color(theme::signal())
+        .with_animation(
+            id,
+            Animation::new(Duration::from_millis(900)).repeat(),
+            |el, t| el.with_transformation(gpui::Transformation::rotate(percentage(t))),
+        )
+        .into_any_element()
+}
+
+/// Compact indeterminate progress bar shown while checking for updates.
+fn checking_bar(id: &'static str) -> AnyElement {
+    let track = div()
+        .relative()
+        .w_full()
+        .h(theme::s_2())
+        .rounded(theme::r_8())
+        .bg(theme::line())
+        .overflow_hidden();
+    let thumb = div()
+        .absolute()
+        .top_0()
+        .bottom_0()
+        .w(gpui::relative(0.35))
+        .rounded(theme::r_8())
+        .bg(theme::signal())
+        .with_animation(
+            id,
+            Animation::new(Duration::from_millis(1100)).repeat(),
+            |el, t| el.left(gpui::relative(-0.35 + t * 1.35)),
+        );
+    track.child(thumb).into_any_element()
+}
+
+fn update_summary_el(
+    state: &UpdateState,
+    show_status: bool,
+    channel: Channel,
+    cx: &mut Context<SettingsPanel>,
+) -> AnyElement {
+    let checking = matches!(state, UpdateState::Checking);
+    let busy = checking || matches!(state, UpdateState::Downloading(..));
+    let refresh_control: AnyElement = if checking {
+        div()
+            .flex()
+            .items_center()
+            .justify_center()
+            .size(theme::s_24())
+            .child(checking_spinner("update-header-spin"))
+            .into_any_element()
+    } else {
+        crate::components::IconButton::new("update-refresh", Icon::Refresh, t!("update.check"))
+            .size(crate::components::IconButtonSize::Compact)
+            .quiet()
+            .key_stop()
+            .tooltip(crate::workspace::tooltip(t!("update.check").into_owned()))
+            .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                cx.stop_propagation();
+                this.update_revealed = true;
+                if !busy {
+                    update::start_check(channel, cx);
+                }
+                cx.notify();
+            }))
+            .into_any_element()
+    };
+    div()
+        .flex()
+        .items_center()
+        .gap(theme::s_8())
+        .when(show_status, |d| {
+            d.child(if matches!(state, UpdateState::Ready(..)) {
+                button(
+                    "update-header-restart",
+                    t!("update.ready_short"),
+                    true,
+                    |_, _, cx| {
+                        cx.stop_propagation();
+                        crate::update_quiet::restart_now(cx);
+                    },
+                )
+            } else if checking {
+                div()
+                    .flex()
+                    .flex_col()
+                    .items_end()
+                    .gap(theme::s_4())
+                    .min_w(theme::s_32() * 3.)
+                    .child(
+                        div()
+                            .text_size(theme::fs_12())
+                            .text_color(theme::signal())
+                            .child(summary(state)),
+                    )
+                    .child(checking_bar("update-header-bar"))
+                    .into_any_element()
+            } else {
+                div()
+                    .text_size(theme::fs_12())
+                    .text_color(if UpdateState::has_news(cx) {
+                        theme::signal()
+                    } else {
+                        theme::text_muted()
+                    })
+                    .child(summary(state))
+                    .into_any_element()
+            })
+        })
+        .child(refresh_control)
+        .into_any_element()
+}
+
 pub(super) fn update_card(
     s: &Settings,
     open: bool,
@@ -50,50 +168,7 @@ pub(super) fn update_card(
         );
     let spoken = show_status.then(|| summary(&state));
     let channel = s.update_channel();
-    let busy = matches!(state, UpdateState::Checking | UpdateState::Downloading(..));
-    let refresh_btn =
-        crate::components::IconButton::new("update-refresh", Icon::Refresh, t!("update.check"))
-            .size(crate::components::IconButtonSize::Compact)
-            .quiet()
-            .key_stop()
-            .tooltip(crate::workspace::tooltip(t!("update.check").into_owned()))
-            .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
-                cx.stop_propagation();
-                this.update_revealed = true;
-                if !busy {
-                    update::start_check(channel, cx);
-                }
-                cx.notify();
-            }));
-    let summary_el = div()
-        .flex()
-        .items_center()
-        .gap(theme::s_8())
-        .when(show_status, |d| {
-            d.child(if matches!(state, UpdateState::Ready(..)) {
-                button(
-                    "update-header-restart",
-                    t!("update.ready_short"),
-                    true,
-                    |_, _, cx| {
-                        cx.stop_propagation();
-                        crate::update_quiet::restart_now(cx);
-                    },
-                )
-            } else {
-                div()
-                    .text_size(theme::fs_12())
-                    .text_color(if UpdateState::has_news(cx) {
-                        theme::signal()
-                    } else {
-                        theme::text_muted()
-                    })
-                    .child(summary(&state))
-                    .into_any_element()
-            })
-        })
-        .child(refresh_btn)
-        .into_any_element();
+    let summary_el = update_summary_el(&state, show_status, channel, cx);
     let body_state = if show_status {
         &state
     } else {
@@ -272,12 +347,25 @@ fn body(
                 )),
             )
         }
-        UpdateState::Checking => status_line(
-            Icon::Refresh,
-            theme::text_muted(),
-            t!("update.checking").into_owned(),
-            None,
-        ),
+        UpdateState::Checking => div()
+            .flex()
+            .flex_col()
+            .gap(theme::s_6())
+            .child(
+                div()
+                    .flex()
+                    .items_center()
+                    .gap(theme::s_8())
+                    .child(checking_spinner("update-body-spin"))
+                    .child(
+                        div()
+                            .text_size(theme::fs_12())
+                            .text_color(theme::text_muted())
+                            .child(t!("update.checking").into_owned()),
+                    ),
+            )
+            .child(checking_bar("update-body-bar"))
+            .into_any_element(),
         UpdateState::Available(release) => {
             let notes = release.clone();
             let actions = div()

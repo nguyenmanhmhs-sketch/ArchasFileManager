@@ -2,6 +2,13 @@
 
 由 `cargo xtask version` 根据 `.changeset/` 中的文件生成；英文版是 [CHANGELOG.md](CHANGELOG.md)。
 
+## 0.13.22 (2026-12-23)
+
+### 改进
+
+- **检查更新进度与速度**：检查更新时在标题和展开卡片中显示旋转图标与动态进度条，且在发布版本不包含 `arke-<version>-notes.md` 时跳过多余请求，加快检查速度
+- **云盘删除确认**：识别虚拟／云端磁盘（`DriveFS`／`Google Drive`／`WinFsp`／`Dokan`／`rclone` 等）无回收站，删除时仅在 ArchasFileManager 确认一次，不再弹出第二个 Windows“永久删除”窗口
+
 ## 0.13.21 (2026-12-23)
 
 ### 修复

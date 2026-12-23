@@ -70,15 +70,72 @@ pub fn has_recycle_bin(path: &Path) -> bool {
         return false;
     }
     // A subst drive reports the type of the drive under it, but Windows keeps no bin for it.
-    // Nor does a drive where the user (or a policy) turned the Recycle Bin off.
-    let subst = crate::windows::dos_device(char::from(letter)).is_some_and(|d| is_subst_target(&d));
-    !subst && !crate::windows::fast_recycle::recycling_off(Path::new(&root.to_os_string()))
+    // Virtual cloud drives (e.g. Google Drive / WinFsp / Dokan / rclone) also report DRIVE_FIXED
+    // without supporting the Windows Recycle Bin, which would cause a second Windows "permanently
+    // delete" prompt after Archas already asked. Nor does a drive where the user (or a policy)
+    // turned the Recycle Bin off.
+    let device = crate::windows::dos_device(char::from(letter));
+    let fs_name = volume_fs_name(&root);
+    if is_virtual_cloud_drive(device.as_deref(), fs_name.as_deref()) {
+        return false;
+    }
+    !crate::windows::fast_recycle::recycling_off(Path::new(&root.to_os_string()))
+}
+
+fn volume_fs_name(root: &windows::core::HSTRING) -> Option<String> {
+    use windows::Win32::Storage::FileSystem::GetVolumeInformationW;
+    let mut fs_name = [0u16; 32];
+    // SAFETY: root is NUL-terminated; fs_name outlives the call.
+    unsafe { GetVolumeInformationW(root, None, None, None, None, Some(&mut fs_name)) }.ok()?;
+    let end = fs_name
+        .iter()
+        .position(|&c| c == 0)
+        .unwrap_or(fs_name.len());
+    let name = String::from_utf16_lossy(&fs_name[..end]);
+    (!name.is_empty()).then_some(name)
 }
 
 /// A `subst` drive's device is `\??\` plus its folder, where a real volume's is
 /// `\Device\HarddiskVolume3`.
 fn is_subst_target(device: &str) -> bool {
     device.starts_with(r"\??\")
+}
+
+/// True for `subst` drives and virtual/cloud filesystems that report `DRIVE_FIXED` without a
+/// Windows Recycle Bin.
+fn is_virtual_cloud_drive(device: Option<&str>, fs_name: Option<&str>) -> bool {
+    if let Some(dev) = device {
+        if is_subst_target(dev) {
+            return true;
+        }
+        let lower = dev.to_ascii_lowercase();
+        if [
+            "drivefs",
+            "googledrive",
+            "google drive",
+            "winfsp",
+            "dokan",
+            "rclone",
+            "cbfs",
+            "webdav",
+        ]
+        .iter()
+        .any(|needle| lower.contains(needle))
+        {
+            return true;
+        }
+    }
+    if let Some(fs) = fs_name
+        && !fs.is_empty()
+    {
+        let supported = ["NTFS", "ReFS", "exFAT", "FAT32", "FAT"]
+            .iter()
+            .any(|known| fs.eq_ignore_ascii_case(known));
+        if !supported {
+            return true;
+        }
+    }
+    false
 }
 
 /// Items handed to the caller at a time while listing.
@@ -399,6 +456,30 @@ mod tests {
         assert!(!is_subst_target(r"\Device\HarddiskVolume3"));
         assert!(!is_subst_target(
             r"\Device\LanmanRedirector\;Z:0000\server\share"
+        ));
+    }
+
+    #[test]
+    fn virtual_cloud_drives_have_no_recycle_bin() {
+        assert!(is_virtual_cloud_drive(
+            Some(r"\Device\GoogleDriveFS"),
+            Some("FAT32")
+        ));
+        assert!(is_virtual_cloud_drive(
+            Some(r"\Device\WinFsp\rclone"),
+            Some("NTFS")
+        ));
+        assert!(is_virtual_cloud_drive(
+            Some(r"\Device\HarddiskVolume3"),
+            Some("FUSE")
+        ));
+        assert!(!is_virtual_cloud_drive(
+            Some(r"\Device\HarddiskVolume3"),
+            Some("NTFS")
+        ));
+        assert!(!is_virtual_cloud_drive(
+            Some(r"\Device\HarddiskVolume4"),
+            Some("exFAT")
         ));
     }
 
