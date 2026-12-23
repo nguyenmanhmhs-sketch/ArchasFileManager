@@ -20,6 +20,7 @@ const BANK_NAME: &str = "Techcombank";
 const ACCOUNT_DISPLAY: &str = "8971 4978 95";
 const ACCOUNT_RAW: &str = "8971497895";
 const ACCOUNT_OWNER: &str = "NGUYEN TIEN MANH";
+const MOMO_SUBTITLE: &str = "MoMo · VietQR / Napas 247";
 
 static QR_IMAGE: LazyLock<Arc<Image>> = LazyLock::new(|| {
     Arc::new(Image::from_bytes(
@@ -28,11 +29,26 @@ static QR_IMAGE: LazyLock<Arc<Image>> = LazyLock::new(|| {
     ))
 });
 
+static MOMO_QR_IMAGE: LazyLock<Arc<Image>> = LazyLock::new(|| {
+    Arc::new(Image::from_bytes(
+        ImageFormat::Png,
+        include_bytes!("../../assets/brand/donate-momo-qr.png").to_vec(),
+    ))
+});
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(super) enum DonateMethod {
+    #[default]
+    Bank,
+    Momo,
+}
+
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(super) enum DonateState {
     #[default]
     Closed,
     Open {
+        method: DonateMethod,
         copied: bool,
     },
 }
@@ -52,7 +68,10 @@ pub(super) fn heart_button(ws: &Workspace, cx: &mut Context<Workspace>) -> Optio
         .tooltip(super::tooltip(t!("donate.title").into_owned()))
         .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
             this.donate = match this.donate {
-                DonateState::Closed => DonateState::Open { copied: false },
+                DonateState::Closed => DonateState::Open {
+                    method: DonateMethod::Bank,
+                    copied: false,
+                },
                 DonateState::Open { .. } => DonateState::Closed,
             };
             cx.notify();
@@ -78,13 +97,13 @@ pub(super) fn heart_button(ws: &Workspace, cx: &mut Context<Workspace>) -> Optio
 
 /// Floating QR donate popover shown under the top-right corner when [`Workspace::donate`] is open.
 pub(super) fn popover(ws: &Workspace, cx: &mut Context<Workspace>) -> Option<AnyElement> {
-    let DonateState::Open { copied } = ws.donate else {
+    let DonateState::Open { method, copied } = ws.donate else {
         return None;
     };
     if SettingsStore::global(cx).read(cx).settings.donate_hidden {
         return None;
     }
-    let card = popover_card(copied, cx);
+    let card = popover_card(method, copied, cx);
     Some(
         div()
             .id("donate-backdrop")
@@ -146,20 +165,117 @@ fn popover_header(cx: &mut Context<Workspace>) -> AnyElement {
         .into_any_element()
 }
 
-fn popover_card(copied: bool, cx: &mut Context<Workspace>) -> AnyElement {
-    let header = popover_header(cx);
-    let copy_btn = Button::new(
-        "donate-copy-account",
-        if copied {
-            t!("donate.copied").into_owned()
+fn method_switcher(method: DonateMethod, cx: &mut Context<Workspace>) -> AnyElement {
+    let bank_btn = Button::new("donate-method-bank", t!("donate.bank").into_owned())
+        .variant(if method == DonateMethod::Bank {
+            ButtonVariant::Primary
         } else {
-            t!("donate.copy_account").into_owned()
-        },
-    )
-    .variant(ButtonVariant::Standard)
-    .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
-        this.copy_donate_account(cx);
-    }));
+            ButtonVariant::Standard
+        })
+        .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+            if let DonateState::Open { copied, .. } = this.donate {
+                this.donate = DonateState::Open {
+                    method: DonateMethod::Bank,
+                    copied,
+                };
+                cx.notify();
+            }
+        }));
+    let momo_btn = Button::new("donate-method-momo", t!("donate.momo").into_owned())
+        .variant(if method == DonateMethod::Momo {
+            ButtonVariant::Primary
+        } else {
+            ButtonVariant::Standard
+        })
+        .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+            if let DonateState::Open { copied, .. } = this.donate {
+                this.donate = DonateState::Open {
+                    method: DonateMethod::Momo,
+                    copied,
+                };
+                cx.notify();
+            }
+        }));
+    div()
+        .flex()
+        .items_center()
+        .justify_center()
+        .gap(theme::s_8())
+        .child(bank_btn)
+        .child(momo_btn)
+        .into_any_element()
+}
+
+fn method_qr_and_info(method: DonateMethod) -> AnyElement {
+    let (qr_image, qr_w, qr_h, title_line) = match method {
+        DonateMethod::Bank => (
+            QR_IMAGE.clone(),
+            theme::scaled_px(184.),
+            theme::scaled_px(217.),
+            format!("{BANK_NAME} · {ACCOUNT_DISPLAY}"),
+        ),
+        DonateMethod::Momo => (
+            MOMO_QR_IMAGE.clone(),
+            theme::scaled_px(198.),
+            theme::scaled_px(217.),
+            MOMO_SUBTITLE.to_owned(),
+        ),
+    };
+    div()
+        .flex()
+        .flex_col()
+        .gap(theme::s_12())
+        .child(
+            div().w_full().flex().justify_center().child(
+                div()
+                    .p(theme::s_6())
+                    .rounded(theme::r_8())
+                    .bg(theme::surface())
+                    .border_1()
+                    .border_color(theme::line())
+                    .child(img(qr_image).w(qr_w).h(qr_h)),
+            ),
+        )
+        .child(
+            div()
+                .flex()
+                .flex_col()
+                .items_center()
+                .gap(theme::s_2())
+                .child(
+                    div()
+                        .text_size(theme::fs_12())
+                        .font_weight(theme::FW_STRONG)
+                        .text_color(theme::text())
+                        .child(SharedString::from(title_line)),
+                )
+                .child(
+                    div()
+                        .text_size(theme::fs_12())
+                        .text_color(theme::text_muted())
+                        .child(SharedString::from(ACCOUNT_OWNER)),
+                ),
+        )
+        .into_any_element()
+}
+
+fn popover_card(method: DonateMethod, copied: bool, cx: &mut Context<Workspace>) -> AnyElement {
+    let header = popover_header(cx);
+    let switcher = method_switcher(method, cx);
+    let copy_btn = (method == DonateMethod::Bank).then(|| {
+        Button::new(
+            "donate-copy-account",
+            if copied {
+                t!("donate.copied").into_owned()
+            } else {
+                t!("donate.copy_account").into_owned()
+            },
+        )
+        .variant(ButtonVariant::Standard)
+        .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+            this.copy_donate_account(cx);
+        }))
+    });
     let donated_btn = Button::new("donate-donated", t!("donate.donated").into_owned())
         .variant(ButtonVariant::Primary)
         .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -170,8 +286,6 @@ fn popover_card(copied: bool, cx: &mut Context<Workspace>) -> AnyElement {
         .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
             hide_donate(this, cx);
         }));
-    let qr_w = theme::scaled_px(184.);
-    let qr_h = theme::scaled_px(217.);
     div()
         .id("donate-popover")
         .occlude()
@@ -192,40 +306,11 @@ fn popover_card(copied: bool, cx: &mut Context<Workspace>) -> AnyElement {
                 .text_color(theme::text_muted())
                 .child(t!("donate.message").into_owned()),
         )
-        .child(
-            div().w_full().flex().justify_center().child(
-                div()
-                    .p(theme::s_6())
-                    .rounded(theme::r_8())
-                    .bg(theme::surface())
-                    .border_1()
-                    .border_color(theme::line())
-                    .child(img(QR_IMAGE.clone()).w(qr_w).h(qr_h)),
-            ),
-        )
-        .child(
-            div()
-                .flex()
-                .flex_col()
-                .items_center()
-                .gap(theme::s_2())
-                .child(
-                    div()
-                        .text_size(theme::fs_12())
-                        .font_weight(theme::FW_STRONG)
-                        .text_color(theme::text())
-                        .child(SharedString::from(format!(
-                            "{BANK_NAME} · {ACCOUNT_DISPLAY}"
-                        ))),
-                )
-                .child(
-                    div()
-                        .text_size(theme::fs_12())
-                        .text_color(theme::text_muted())
-                        .child(SharedString::from(ACCOUNT_OWNER)),
-                ),
-        )
-        .child(div().flex().justify_center().child(copy_btn))
+        .child(switcher)
+        .child(method_qr_and_info(method))
+        .when_some(copy_btn, |d, btn| {
+            d.child(div().flex().justify_center().child(btn))
+        })
         .child(
             div()
                 .pt(theme::s_4())
@@ -260,8 +345,11 @@ impl Workspace {
         cx.spawn(async move |this, cx| {
             if let Ok(true) = rx.recv_async().await {
                 let _ = this.update(cx, |ws, cx| {
-                    if matches!(ws.donate, DonateState::Open { .. }) {
-                        ws.donate = DonateState::Open { copied: true };
+                    if let DonateState::Open { method, .. } = ws.donate {
+                        ws.donate = DonateState::Open {
+                            method,
+                            copied: true,
+                        };
                     }
                     cx.notify();
                 });

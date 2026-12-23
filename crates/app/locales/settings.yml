@@ -5594,3 +5594,27 @@ donate.hide:
   fr: "Ne plus afficher"
   ko: "다시 표시 안 함"
   th: "ไม่ต้องแสดงอีก"
+donate.bank:
+  en: Bank
+  zh-TW: "銀行轉帳"
+  zh-CN: "银行转账"
+  de: "Bank"
+  es: "Banco"
+  pt-BR: "Banco"
+  ja: "銀行振込"
+  ru: "Банк"
+  fr: "Banque"
+  ko: "계좌이체"
+  th: "ธนาคาร"
+donate.momo:
+  en: MoMo
+  zh-TW: "MoMo"
+  zh-CN: "MoMo"
+  de: "MoMo"
+  es: "MoMo"
+  pt-BR: "MoMo"
+  ja: "MoMo"
+  ru: "MoMo"
+  fr: "MoMo"
+  ko: "MoMo"
+  th: "MoMo"

@@ -715,6 +715,10 @@ const SHARED_STATE: &[(&str, &str)] = &[
         "the donate QR code, decoded once; never changes",
     ),
     (
+        "workspace/donate.rs MOMO_QR_IMAGE",
+        "the MoMo donate QR code, decoded once; never changes",
+    ),
+    (
         "caption.rs CLOSE_EDGE_HOVERED",
         "drawn by Close; a change refreshes the window (`caption.rs`)",
     ),
