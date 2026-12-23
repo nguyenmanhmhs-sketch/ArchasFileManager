@@ -166,9 +166,9 @@ jobs:
           GH_REPO: ${{ github.repository }}
           TAG: ${{ needs.prepare.outputs.tag }}
           VERSION: ${{ needs.prepare.outputs.version }}
-          # Transition release v0.13.25 keeps .minisig on the Release so <= v0.13.24 installs
-          # can OTA-upgrade smoothly. Set to "false" starting from v0.13.26 to leave only .exe/.deb!
-          KEEP_RELEASE_MINISIG: "true"
+          # Transition release v0.13.25 kept .minisig on the Release for <= v0.13.24 installs.
+          # From v0.13.26 onward, .minisig files live exclusively on the ota-signatures branch.
+          KEEP_RELEASE_MINISIG: "false"
         run: |
           if [ "$KEEP_RELEASE_MINISIG" != "true" ]; then
             for asset in $(gh release view "$TAG" --json assets --jq '.assets[].name | select(endswith(".minisig"))'); do

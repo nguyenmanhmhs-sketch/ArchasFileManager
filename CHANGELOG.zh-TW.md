@@ -2,6 +2,15 @@
 
 由 `cargo xtask version` 從 `.changeset/` 的檔案產生；英文版是 [CHANGELOG.md](CHANGELOG.md)。
 
+## 0.13.26 (2026-12-23)
+
+### 改進
+
+- **更流暢的開啟／上傳對話方塊路徑貼上體驗**：貼上完整路徑到「檔案名稱」欄位時不再跳回短檔名，檔案檢查移至背景執行緒並加入 120 ms 防抖，已在相同資料夾時直接原地選取而不重載列表
+- **新增 MoMo 贊助方式**：右上角贊助視窗新增 **Bank / MoMo** 切換按鈕與 MoMo VietQR 付款碼
+- **更整潔的 GitHub Release 頁面**：`.minisig` 簽章檔現僅託管於 `ota-signatures` 分支，公開 Release 資產只保留 `.exe` 與 `.deb`；每個 Release 頁面亦固定顯示產品簡介與 Arke、OneCommander、Windows 檔案總管比較表
+- **更新 README 實機截圖**：將主畫面、雙窗格與相片檢視截圖替換為 ArchasFileManager 實際畫面
+
 ## 0.13.25 (2026-12-23)
 
 ### 改進
