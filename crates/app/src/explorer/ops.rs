@@ -27,6 +27,10 @@ use crate::shell::{
 };
 use crate::text_input::{InputEvent, TextInput};
 
+mod batch_names;
+
+use batch_names::BatchRename;
+
 actions!(
     explorer,
     [
@@ -286,6 +290,41 @@ pub(crate) fn commit_problem(text: &str) -> Option<NameError> {
     clippy::struct_excessive_bools,
     reason = "independent switches for what follows an operation, each read on its own"
 )]
+/// What a rename from the box needs to bring the box back when the system refuses the name, so
+/// the text the user typed is never lost (#2150).
+pub(crate) struct RenameAgain {
+    /// The item the box was on, by the name the list shows.
+    name: Arc<str>,
+    /// What the box held, without the extension it hides.
+    text: String,
+    /// A rename of several items: all of them, in display order, as in [`Renaming::batch`].
+    batch: Vec<Arc<str>>,
+    /// What the rename left selected. The box only comes back while the selection is still
+    /// this: another item picked meanwhile means the user went on to something else.
+    selected: Vec<Arc<str>>,
+}
+
+/// Whether a failed rename is one the user can answer by typing another name. Not when the item
+/// or its place is gone: there is nothing to type into.
+fn name_can_be_retyped(error: &ShellError) -> bool {
+    use arke_core::failure::{FailReason, from_hresult, from_io};
+    let gone = |reason: FailReason| {
+        matches!(
+            reason,
+            FailReason::Gone | FailReason::DriveGone | FailReason::Offline
+        )
+    };
+    match error {
+        ShellError::Items { failed } => {
+            !failed.is_empty() && !failed.iter().all(|f| gone(f.reason))
+        }
+        ShellError::Os(e) | ShellError::Path { source: e, .. } => !gone(from_hresult(e.code())),
+        ShellError::Io(e) => !gone(from_io(e)),
+        _ => false,
+    }
+}
+
+/// A rename of several items, for naming them around what the list doesn't show.
 pub(crate) struct OpFollowUp {
     /// Only apply the actions below if the current folder is still this one.
     dest: Option<PathBuf>,
@@ -336,9 +375,30 @@ pub(crate) struct OpFollowUp {
     /// A new file of a type from a folder's "New" (#735): what it is given once it is made,
     /// before it is renamed (a template's or the registry's bytes, or the shortcut wizard).
     fill: Option<crate::shell::NewFill>,
+    /// A rename of several items, for naming them around what the list doesn't show.
+    batch: Option<Box<BatchRename>>,
+    /// A rename from the box: if it is refused, the box comes back with what was typed.
+    rename_again: Option<Box<RenameAgain>>,
 }
 
 impl OpFollowUp {
+    /// This follow-up of `op` and `op` itself, with the items of a rename of several named around
+    /// what the list doesn't show ([`BatchRename::names_around_unlisted`]). Background thread.
+    fn around_unlisted(mut self, op: FileOp, fs: &dyn arke_core::Fs) -> (Self, FileOp) {
+        let FileOp::RenameMany { items } = &op else {
+            return (self, op);
+        };
+        let Some(batch) = self.batch.take() else {
+            return (self, op);
+        };
+        let Some(names) = batch.names_around_unlisted(fs, items) else {
+            return (self, op);
+        };
+        self.select = batch.rows(&names);
+        let items = batch.renames(&names);
+        (self, FileOp::RenameMany { items })
+    }
+
     /// A paste of `paths`: their names are what to select once it is done, the first (and how
     /// many) what the job is called.
     fn pasting(&mut self, paths: &[PathBuf]) {
@@ -437,6 +497,9 @@ pub(super) struct Awaited {
     create: Option<PendingCreate>,
     /// After delete, wait for the items to disappear, then select the item at the old position.
     reselect: Option<(Vec<Arc<str>>, usize)>,
+    /// A rename the system refused: the box comes back on its item, with the typed text, unless
+    /// the user has gone on to something else (#2150).
+    rename_again: Option<RenameAgain>,
 }
 
 impl Awaited {
@@ -446,6 +509,7 @@ impl Awaited {
             rename_after_compress: None,
             create: None,
             reselect: None,
+            rename_again: None,
         }
     }
 
@@ -733,6 +797,7 @@ impl JobEnv {
         let names = landed(&settled, created);
         (result, undo, false, Some(names), lossy)
     }
+
 
     /// `result` of a settled copy, with the copies read back and compared with their sources
     /// when "Verify after copy" is on: what differs is the result. Background thread.
@@ -2228,6 +2293,8 @@ impl Explorer {
             }
         };
         let mut typed = renaming.input.read(cx).text().to_owned();
+        // What the box held, for bringing it back if the name is refused.
+        let visible = typed.clone();
         // An empty box cancels, whatever extension is hidden; otherwise the hidden extension goes
         // back on, so every check below sees the final full name.
         // Spaces typed at the end of the visible part would end up inside the name (#998); a name
@@ -2277,7 +2344,7 @@ impl Explorer {
             return false;
         };
         if renaming.batch.len() > 1 {
-            self.commit_batch_rename(&dir, &renaming, &new_name, cx);
+            self.commit_batch_rename(&dir, &renaming, &new_name, visible, cx);
             return true;
         }
         // The renamed row keeps its place in the tree.
@@ -2294,10 +2361,17 @@ impl Explorer {
             self.scroll_to_cursor = Some(ScrollStrategy::Nearest);
             vec![new_name_arc]
         };
+        let rename_again = Box::new(RenameAgain {
+            name: Arc::clone(&renaming.name),
+            text: visible,
+            batch: Vec::new(),
+            selected: select.clone(),
+        });
         let follow = OpFollowUp {
             dest: Some(dir.clone()),
             select,
             select_if_still: true,
+            rename_again: Some(rename_again),
             ..OpFollowUp::default()
         };
         let path = dir.join(&*renaming.name);
@@ -2365,19 +2439,27 @@ impl Explorer {
     }
 
     /// Multi-item rename like Explorer: the typed name minus extension becomes the stem, and the
-    /// items keep their own extensions, named as [`batch_names`] says in display order. Runs as
-    /// one operation with a single undo.
+    /// items keep their own extensions, named in display order as `ops/batch_names.rs` says. Runs
+    /// as one operation with a single undo.
     fn commit_batch_rename(
         &mut self,
         dir: &Path,
         renaming: &Renaming,
         typed: &str,
+        visible: String,
         cx: &mut Context<Self>,
     ) {
-        let Some(view) = self.view() else { return };
-        let edited_is_file = view
+        let (Some(view), Some(model)) = (self.view(), self.model.as_ref()) else {
+            return;
+        };
+        let batch: HashSet<&Arc<str>> = renaming.batch.iter().collect();
+        let entries: std::collections::HashMap<&Arc<str>, &arke_core::Entry> = view
             .iter()
-            .find(|e| e.name == renaming.name)
+            .filter(|e| batch.contains(&e.name))
+            .map(|e| (&e.name, e))
+            .collect();
+        let edited_is_file = entries
+            .get(&renaming.name)
             .is_some_and(|e| !e.is_dir_like());
         let stem = if edited_is_file {
             Path::new(typed)
@@ -2386,41 +2468,39 @@ impl Explorer {
         } else {
             typed.to_owned()
         };
-        let picked: Vec<(&Arc<str>, String)> = renaming
-            .batch
+        let picked = renaming.batch.iter().filter_map(|name| {
+            let is_dir = entries.get(name)?.is_dir_like();
+            let ext = (!is_dir)
+                .then(|| Path::new(&**name).extension())
+                .flatten()
+                .map_or_default(|e| format!(".{}", e.to_string_lossy()));
+            Some((Arc::clone(name), ext, is_dir))
+        });
+        let batch = BatchRename::new(dir, stem, picked);
+        // What a filter leaves out of the view is in the way too; items in expanded folders are
+        // only in the view.
+        let nested = view
             .iter()
-            .filter_map(|name| {
-                let entry = view.iter().find(|e| e.name == *name)?;
-                let ext = (!entry.is_dir_like())
-                    .then(|| Path::new(&**name).extension())
-                    .flatten()
-                    .map_or_default(|e| format!(".{}", e.to_string_lossy()));
-                Some((name, ext))
-            })
-            .collect();
-        let exts: Vec<&str> = picked.iter().map(|(_, ext)| ext.as_str()).collect();
-        let items: Vec<(PathBuf, String)> = picked
-            .iter()
-            .zip(batch_names(&stem, &exts))
-            .filter_map(|((name, _), new_name)| {
-                (new_name != arke_core::tree::leaf(name)).then(|| (dir.join(&***name), new_name))
-            })
-            .collect();
+            .filter(|e| arke_core::tree::parent(&e.name).is_some());
+        let listed = model.entries.iter().chain(nested).map(|e| &*e.name);
+        let names = batch.names_among(listed);
+        let items = batch.renames(&names);
         if items.is_empty() {
             return;
         }
-        // Select the new names where the old ones were (nested tree rows stay in their folder).
-        let select: Vec<Arc<str>> = items
-            .iter()
-            .map(|(path, n)| {
-                let old = path.strip_prefix(dir).ok().and_then(Path::to_str);
-                arke_core::tree::join(old.and_then(arke_core::tree::parent), n)
-            })
-            .collect();
+        let select = batch.rows(&names);
         self.selection.select_names(select.clone());
+        let rename_again = Box::new(RenameAgain {
+            name: Arc::clone(&renaming.name),
+            text: visible,
+            batch: renaming.batch.clone(),
+            selected: select.clone(),
+        });
         let follow = OpFollowUp {
             dest: Some(dir.to_path_buf()),
             select,
+            batch: Some(Box::new(batch)),
+            rename_again: Some(rename_again),
             ..OpFollowUp::default()
         };
         self.run_op(FileOp::RenameMany { items }, follow, cx);
@@ -2700,6 +2780,7 @@ impl Explorer {
     /// needs a Window.
     pub(super) fn poll_pending_rename(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.poll_rename_after_compress(window, cx);
+        self.poll_rename_again(window, cx);
         let Some((name, fresh)) = self.awaited.rename_when_appears.clone() else {
             return;
         };
@@ -2709,6 +2790,54 @@ impl Explorer {
         {
             self.awaited.rename_when_appears = None;
             self.start_rename_as(name, fresh, window, cx);
+        }
+    }
+
+    /// A rename the system refused (a name taken, a file in use, not allowed, a bad name): the
+    /// box comes back on that item with what was typed, the caret at its end, and the failure
+    /// notice says why (#2150). Only while the user is where they were: the list still has the
+    /// keyboard, nothing else is being renamed or asked, the folder is the same (going elsewhere
+    /// forgets this) and the selection is what the rename left. Otherwise the notice alone stays.
+    fn poll_rename_again(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(again) = self.awaited.rename_again.take() else {
+            return;
+        };
+        let undisturbed = self.renaming.is_none()
+            && !self.search.mode
+            && !self.confirm_dialog.is_open()
+            && self.admin_ask.is_none()
+            && self.list_focus.is_focused(window)
+            && self.selection.len() == again.selected.len()
+            && again
+                .selected
+                .iter()
+                .all(|name| self.selection.contains(name));
+        if !undisturbed {
+            return;
+        }
+        // Starting a rename clears the failure notice; it stays, since it says why.
+        let notice = (
+            self.error.take(),
+            self.error_action.take(),
+            self.error_failures.take(),
+        );
+        self.start_rename(Arc::clone(&again.name), window, cx);
+        (self.error, self.error_action, self.error_failures) = notice;
+        let Some(renaming) = self.renaming.as_mut() else {
+            return;
+        };
+        renaming.batch = again.batch;
+        let text = again.text;
+        renaming
+            .input
+            .update(cx, |input, cx| input.set_text(text, cx));
+        // `start_rename` selected only the item; a batch keeps its items selected.
+        if !renaming.batch.is_empty() {
+            let batch = renaming.batch.clone();
+            self.selection.select_names(batch);
+            self.cursor = self
+                .view()
+                .and_then(|v| v.iter().position(|e| e.name == again.name));
         }
     }
 
@@ -3133,6 +3262,7 @@ impl Explorer {
         self.notice.text = None;
         let (job, progress) = self.track_op(op.verb(), op.subject(), op.listed(), cx);
         spawn_thread("file-op", move || {
+            let (follow, op) = follow.around_unlisted(op, &*env.fs);
             let (result, undo, _, _, lossy) = env.run(&op, &progress);
             // A new file of a type: given its start before it shows to be renamed (#735).
             if let (Ok(OpOutcome::Done), Some(fill), FileOp::NewFile { parent, name }) =
@@ -3343,6 +3473,7 @@ impl Explorer {
             follow.op.as_deref(),
             Some(FileOp::Delete { recycle: true, .. })
         );
+        let rename_again = follow.rename_again.take();
         // What a failure offers to try again: nothing after running as administrator.
         let failed_op = follow.op.as_deref().filter(|_| !follow.elevated);
         let here = follow.dest.is_none() || follow.dest.as_deref() == self.current_path();
@@ -3417,7 +3548,18 @@ impl Explorer {
                     self.show_op_failure(verb, &rest, failed_op, follow.job, cx);
                 }
             }
-            Err(e) => self.show_op_failure(verb, &e, failed_op, follow.job, cx),
+            Err(e) => {
+                self.show_op_failure(verb, &e, failed_op, follow.job, cx);
+                // The typed name comes back in its box (see `poll_rename_again`), unless it was
+                // sent as administrator or the folder shown is another one by now.
+                if let Some(again) = rename_again
+                    && here
+                    && !follow.elevated
+                    && name_can_be_retyped(&e)
+                {
+                    self.awaited.rename_again = Some(*again);
+                }
+            }
             Ok(OpOutcome::Cancelled) => {
                 self.scroll_to_cursor = None;
                 self.notice.text = Some(t!("ops.cancelled", op = t!(verb)).into_owned());
@@ -3483,30 +3625,7 @@ fn undo_subject(undo: &Undo) -> Option<(String, usize)> {
     Some((first, undo.len()))
 }
 
-/// The names a rename of several items gives them, for `stem` and their extensions (with the
-/// dot; none for a folder), as File Explorer names them (#1173): all `stem` when no two share an
-/// extension, since they can't clash; else every one numbered, from 1 within each extension.
-/// Extensions are told apart as the file system does, ignoring case; folders and files without
-/// one are together, as their names would clash.
-fn batch_names(stem: &str, exts: &[&str]) -> Vec<String> {
-    let keys: Vec<String> = exts.iter().map(|ext| ext.to_lowercase()).collect();
-    let mut counts: std::collections::HashMap<&str, usize> = std::collections::HashMap::new();
-    for key in &keys {
-        *counts.entry(key).or_default() += 1;
-    }
-    let numbered = counts.values().any(|&n| n > 1);
-    let mut taken: std::collections::HashMap<&str, usize> = std::collections::HashMap::new();
-    exts.iter()
-        .zip(&keys)
-        .map(|(ext, key)| {
-            if !numbered {
-                return format!("{stem}{ext}");
-            }
-            let n = taken.entry(key).or_default();
-            *n += 1;
-            format!("{stem} ({n}){ext}")
-        })
-        .collect()
+
 }
 
 /// Whether a path the clipboard lists for a paste isn't there: just a name (a virtual machine's
@@ -3610,28 +3729,6 @@ mod tests {
         assert!(absent(&fs, &dir.path().join("gone.txt")));
         assert!(absent(&fs, Path::new("folder-test")), "just a name");
         assert!(absent(&fs, Path::new("file-test.bin")));
-    }
-
-    /// Checked against File Explorer on Windows 11 (#1173): a.txt, b.docx and c.png renamed to
-    /// "x" become x.txt, x.docx and x.png; a.txt, b.docx, c.txt and d.png become x (1).txt,
-    /// x (1).docx, x (2).txt and x (1).png.
-    #[test]
-    fn several_items_are_named_as_file_explorer_names_them() {
-        assert_eq!(
-            batch_names("x", &[".txt", ".docx", ".png"]),
-            ["x.txt", "x.docx", "x.png"]
-        );
-        assert_eq!(
-            batch_names("x", &[".txt", ".docx", ".txt", ".png"]),
-            ["x (1).txt", "x (1).docx", "x (2).txt", "x (1).png"]
-        );
-        // The same extension in another case, and a folder with a file without one, would clash.
-        assert_eq!(
-            batch_names("x", &[".TXT", ".txt"]),
-            ["x (1).TXT", "x (2).txt"]
-        );
-        assert_eq!(batch_names("x", &["", ""]), ["x (1)", "x (2)"]);
-        assert_eq!(batch_names("x", &["", ".jpg"]), ["x", "x.jpg"]);
     }
 
     #[test]
