@@ -712,6 +712,9 @@ pub(crate) enum ExplorerEvent {
     PageHidden {
         kind: NavKind,
     },
+    /// Refresh was asked (the button, F5, the menu) while the pane is on `page`: the workspace
+    /// refreshes what the tab shows, the page, as well as the folder under it.
+    RefreshPage(NavPage),
     /// Home picked from the path bar's drive menu: the workspace shows the Home page.
     OpenHome,
     /// Up from a drive's root (#878): the workspace shows Home in this tab with the keyboard on
