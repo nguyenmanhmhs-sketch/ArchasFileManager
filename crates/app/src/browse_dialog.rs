@@ -192,32 +192,97 @@ pub(crate) fn resolve_paths(
     }
 }
 
-/// File in the roaming folder storing the most recently visited/used directory so subsequent
-/// Open/Save dialogs open there instead of an arbitrary app default (e.g. Zalo).
+/// File in the roaming folder storing the most recently visited/used directories (newest first,
+/// one per line) so subsequent Open/Save dialogs open at the latest folder and the sidebar History
+/// group includes folders chosen in Browse / Download / Save dialogs across processes.
 const LAST_DIR_FILE: &str = "last_dialog_dir.txt";
+const DIALOG_HISTORY_MAX: usize = 20;
 
 fn last_dir_file() -> Option<PathBuf> {
     crate::platform::paths::roaming_file(LAST_DIR_FILE)
 }
 
+fn read_recent_dirs_from(file: &Path) -> Vec<PathBuf> {
+    let Ok(text) = std::fs::read_to_string(file) else {
+        return Vec::new();
+    };
+    let mut dirs: Vec<PathBuf> = Vec::new();
+    for line in text.lines() {
+        let trimmed = line.trim();
+        if trimmed.is_empty() {
+            continue;
+        }
+        let path = PathBuf::from(trimmed);
+        if !dirs.iter().any(|p| arke_core::path::same(p, &path)) {
+            dirs.push(path);
+        }
+        if dirs.len() >= DIALOG_HISTORY_MAX {
+            break;
+        }
+    }
+    dirs
+}
+
 fn read_last_dir_from(file: &Path) -> Option<PathBuf> {
-    let text = std::fs::read_to_string(file).ok()?;
-    let trimmed = text.trim();
-    (!trimmed.is_empty()).then(|| PathBuf::from(trimmed))
+    read_recent_dirs_from(file).into_iter().next()
 }
 
 fn write_last_dir_to(file: &Path, dir: &Path) -> std::io::Result<()> {
     let Some(text) = dir.to_str() else {
         return Ok(());
     };
-    if text.trim().is_empty() {
+    let trimmed = text.trim();
+    if trimmed.is_empty() {
         return Ok(());
+    }
+    let mut lines: Vec<String> = vec![trimmed.to_owned()];
+    for existing in read_recent_dirs_from(file) {
+        if arke_core::path::same(&existing, dir) {
+            continue;
+        }
+        if let Some(s) = existing.to_str() {
+            let s = s.trim();
+            if !s.is_empty() {
+                lines.push(s.to_owned());
+            }
+        }
+        if lines.len() >= DIALOG_HISTORY_MAX {
+            break;
+        }
     }
     if let Some(parent) = file.parent() {
         std::fs::create_dir_all(parent)?;
     }
+    let content = lines.join("\n");
     let tmp = file.with_extension("txt.tmp");
-    arke_core::fs::replace_file(file, &tmp, text.as_bytes())
+    arke_core::fs::replace_file(file, &tmp, content.as_bytes())
+}
+
+/// Returns recent directories stored in `last_dialog_dir.txt` (newest first). Empty in unit tests.
+pub(crate) fn read_recent_dirs() -> Vec<PathBuf> {
+    if cfg!(test) {
+        return Vec::new();
+    }
+    last_dir_file().map_or_default(|f| read_recent_dirs_from(&f))
+}
+
+/// Merges cross-process dialog history ahead of `settings.recent`, deduplicating paths and
+/// keeping at most `limit` entries.
+pub(crate) fn merge_history_dirs(
+    dialog_dirs: impl IntoIterator<Item = PathBuf>,
+    settings_recent: impl IntoIterator<Item = PathBuf>,
+    limit: usize,
+) -> Vec<PathBuf> {
+    let mut merged: Vec<PathBuf> = Vec::new();
+    for dir in dialog_dirs.into_iter().chain(settings_recent) {
+        if !merged.iter().any(|p| arke_core::path::same(p, &dir)) {
+            merged.push(dir);
+            if merged.len() >= limit {
+                break;
+            }
+        }
+    }
+    merged
 }
 
 /// Persists `dir` atomically to `last_dialog_dir.txt` so separate `--browse-dialog` processes see
@@ -431,6 +496,9 @@ impl BrowseDialogFooter {
         if let Some(chosen) = paths.as_deref() {
             let dir = dir_to_remember(self.request.mode, &self.current_dir, chosen);
             remember_last_dir(&dir);
+            crate::settings::SettingsStore::global(cx).update(cx, |s, cx| {
+                s.update(|st| st.remember(&dir), cx);
+            });
         }
         let reply = BrowseDialogReply {
             paths,
@@ -863,10 +931,33 @@ mod tests {
         let root = tempfile::tempdir().expect("temp root");
         let state_file = root.path().join("nested").join(LAST_DIR_FILE);
         let chosen = root.path().join("work");
+        let second = root.path().join("downloads");
         std::fs::create_dir_all(&chosen).expect("create chosen dir");
+        std::fs::create_dir_all(&second).expect("create second dir");
 
-        write_last_dir_to(&state_file, &chosen).expect("write last dir");
-        assert_eq!(read_last_dir_from(&state_file), Some(chosen));
+        write_last_dir_to(&state_file, &chosen).expect("write first dir");
+        assert_eq!(read_last_dir_from(&state_file), Some(chosen.clone()));
+        write_last_dir_to(&state_file, &second).expect("write second dir");
+        assert_eq!(read_last_dir_from(&state_file), Some(second.clone()));
+        write_last_dir_to(&state_file, &chosen).expect("re-write first dir");
+        assert_eq!(
+            read_recent_dirs_from(&state_file),
+            vec![chosen.clone(), second.clone()]
+        );
+
+        let merged = merge_history_dirs(
+            vec![chosen.clone(), second.clone()],
+            vec![second, root.path().join("other")],
+            10,
+        );
+        assert_eq!(
+            merged,
+            vec![
+                chosen,
+                root.path().join("downloads"),
+                root.path().join("other")
+            ]
+        );
     }
 
     #[test]

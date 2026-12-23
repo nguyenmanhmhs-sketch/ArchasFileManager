@@ -420,14 +420,13 @@ impl Sidebar {
         out: &mut Vec<AnyElement>,
         cx: &mut Context<Self>,
     ) {
-        let recent: Vec<PathBuf> = SettingsStore::global(cx)
-            .read(cx)
-            .settings
-            .recent
-            .iter()
-            .take(10)
-            .cloned()
-            .collect();
+        let settings_recent: Vec<PathBuf> =
+            SettingsStore::global(cx).read(cx).settings.recent.clone();
+        let recent = crate::browse_dialog::merge_history_dirs(
+            crate::browse_dialog::read_recent_dirs(),
+            settings_recent,
+            10,
+        );
         if recent.is_empty() {
             return;
         }
