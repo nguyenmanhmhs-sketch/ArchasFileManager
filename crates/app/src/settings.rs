@@ -812,9 +812,9 @@ pub(crate) struct ColumnViewWidths {
 #[serde(rename_all = "snake_case")]
 pub(crate) enum FolderOrder {
     /// Before files, as in File Explorer: first when ascending, last when descending.
-    #[default]
     First,
     /// Always first: on top in both directions (#499).
+    #[default]
     AlwaysFirst,
     /// Mixed with files.
     Mixed,
@@ -2435,7 +2435,7 @@ fn parse_settings(bytes: &[u8], path: &Path) -> Option<Settings> {
 /// Schema version of the settings file, written in it as `version`. A file without one is version
 /// 0: written by 0.11.0 or earlier, or by any version that doesn't know the key and so drops it.
 /// Raising it means adding the step to [`MIGRATIONS`].
-const SETTINGS_VERSION: u32 = 5;
+const SETTINGS_VERSION: u32 = 6;
 
 /// The migrations, in order: `MIGRATIONS[n]` brings a version-n file to version n + 1. Each gets
 /// the file's bytes (without a BOM) for keys that are no longer fields.
@@ -2445,6 +2445,7 @@ const MIGRATIONS: [fn(&mut Settings, &[u8]); SETTINGS_VERSION as usize] = [
     Settings::migrate_to_3,
     Settings::migrate_to_4,
     Settings::migrate_to_5,
+    Settings::migrate_to_6,
 ];
 
 /// Reads a settings file's contents (without a BOM): the fields, leniently, then the migrations
@@ -2581,6 +2582,14 @@ impl Settings {
     fn migrate_to_5(&mut self, _bytes: &[u8]) {
         if self.sort_by == SortBy::Modified {
             self.sort_descending = true;
+        }
+    }
+
+    /// Version 5 to 6: switch default `FolderOrder::First` to `AlwaysFirst` so folders stay on
+    /// top in both Ascending and Descending sort orders (especially Date modified descending).
+    fn migrate_to_6(&mut self, _bytes: &[u8]) {
+        if self.folders == FolderOrder::First {
+            self.folders = FolderOrder::AlwaysFirst;
         }
     }
 
@@ -2964,7 +2973,7 @@ mod tests {
     fn folder_order_is_read_and_reaches_the_sort_spec() {
         let path = Path::new("settings.json");
         let load = |json: &[u8]| parse_settings(json, path).unwrap();
-        let before = load(br#"{"folders": "first"}"#);
+        let before = load(br#"{"version": 6, "folders": "first"}"#);
         assert_eq!(before.folders, FolderOrder::First);
         let spec = before.default_sort();
         assert!(!spec.mixed && !spec.always_first);
@@ -2975,6 +2984,8 @@ mod tests {
             }
             .folders_lead()
         );
+        let migrated = load(br#"{"version": 5, "folders": "first"}"#);
+        assert_eq!(migrated.folders, FolderOrder::AlwaysFirst);
         let always = load(br#"{"folders": "always_first"}"#);
         assert_eq!(always.folders, FolderOrder::AlwaysFirst);
         let spec = always.default_sort();
@@ -2990,8 +3001,8 @@ mod tests {
         assert!(mixed.default_sort().mixed);
         assert_eq!(
             load(b"{}").folders,
-            FolderOrder::First,
-            "File Explorer's by default"
+            FolderOrder::AlwaysFirst,
+            "folders always stay on top by default"
         );
     }
 
