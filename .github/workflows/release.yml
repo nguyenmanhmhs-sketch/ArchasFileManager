@@ -37,9 +37,17 @@ jobs:
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
-          python3 - "$version" <<'PY' > release-notes.md
+          python3 - "$version" "${{ github.repository }}" <<'PY' > release-notes.md
           import pathlib, re, sys
-          version = sys.argv[1]
+          version, repo = sys.argv[1], sys.argv[2]
+          base = f"https://github.com/{repo}/releases/download/v{version}"
+          print(f"## Downloads (v{version})\n")
+          print("| Platform | Download |")
+          print("| --- | --- |")
+          print(f"| **Windows (Installer — recommended)** | [ArchasFileManager-{version}-setup.exe]({base}/ArchasFileManager-{version}-setup.exe) |")
+          print(f"| **Windows (Portable — no install)** | [ArchasFileManager-{version}-portable.exe]({base}/ArchasFileManager-{version}-portable.exe) |")
+          print(f"| **Linux (Ubuntu / Debian)** | [ArchasFileManager-{version}-linux-x86_64.deb]({base}/ArchasFileManager-{version}-linux-x86_64.deb) |")
+          print("\n> `.minisig` files are digital signatures used by automatic in-app updates (you can ignore them). `Source code` archives are added automatically by GitHub.\n")
           text = pathlib.Path("CHANGELOG.md").read_text(encoding="utf-8")
           pattern = rf"^##\s+{re.escape(version)}(?:\s|\(|$).*?(?=^##\s+|\Z)"
           m = re.search(pattern, text, flags=re.MULTILINE | re.DOTALL)
