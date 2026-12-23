@@ -792,9 +792,11 @@ impl Workspace {
             crate::browse_dialog::BrowseDialogEvent::RevealFile(path) => {
                 if let (Some(dir), Some(name)) = (path.parent(), path.file_name()) {
                     let dir = dir.to_path_buf();
-                    let name = Arc::from(name.to_string_lossy().as_ref());
+                    let name: Arc<str> = Arc::from(name.to_string_lossy().as_ref());
                     this.active_view().clone().update(cx, |v, cx| {
-                        v.navigate_selecting(dir, arke_core::NavKind::New, Some(name), cx);
+                        if !v.select_in_folder(&dir, vec![Arc::clone(&name)], cx) {
+                            v.navigate_selecting(dir, arke_core::NavKind::New, Some(name), cx);
+                        }
                     });
                 }
             }

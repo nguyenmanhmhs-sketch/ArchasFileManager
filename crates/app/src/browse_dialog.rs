@@ -6,6 +6,7 @@
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
+use std::time::Duration;
 
 use gpui::{
     App, ClickEvent, Context, Entity, EventEmitter, FocusHandle, Focusable, Subscription, Window,
@@ -355,6 +356,7 @@ pub(crate) struct BrowseDialogFooter {
     current_dir: PathBuf,
     selected: Vec<PathBuf>,
     last_revealed: Option<PathBuf>,
+    reveal_task: Option<gpui::Task<()>>,
     done: bool,
     on_done: BrowseDone,
     focus: FocusHandle,
@@ -403,6 +405,7 @@ impl BrowseDialogFooter {
             current_dir: initial_dir,
             selected: Vec::new(),
             last_revealed: None,
+            reveal_task: None,
             done: false,
             on_done,
             focus,
@@ -420,17 +423,23 @@ impl BrowseDialogFooter {
         let paths: Vec<PathBuf> = selected.iter().map(|(p, _)| p.clone()).collect();
         if paths != self.selected {
             self.selected = paths;
-            self.confirm_overwrite = None;
+            let cleared_overwrite = self.confirm_overwrite.take().is_some();
             // Only overwrite the File name box when a single FILE (not a folder) is selected,
             // so navigating between parent/child folders preserves the suggested save filename.
+            // Also skip overwriting when the selection matches a path the user just typed/pasted
+            // so the text box does not snap/jump mid-interaction.
             if let [(single, false)] = selected.as_slice()
-                && let Some(name) = single.file_name().and_then(|n| n.to_str())
                 && !matches!(self.request.mode, BrowseMode::PickFolder)
+                && should_sync_file_name(self.last_revealed.as_deref(), single)
+                && let Some(name) = single.file_name().and_then(|n| n.to_str())
             {
+                self.last_revealed = None;
                 self.name_input
                     .update(cx, |input, cx| input.set_text(name, cx));
             }
-            cx.notify();
+            if cleared_overwrite {
+                cx.notify();
+            }
         }
     }
 
@@ -472,16 +481,39 @@ impl BrowseDialogFooter {
                 if self.confirm_overwrite.take().is_some() {
                     cx.notify();
                 }
+                self.reveal_task = None;
                 if matches!(self.request.mode, BrowseMode::Open | BrowseMode::OpenMulti) {
                     let raw = self.name_input.read(cx).text().to_owned();
                     let cleaned = clean_input_path(&raw);
-                    let candidate = Path::new(cleaned);
+                    let candidate = PathBuf::from(cleaned);
                     if candidate.is_absolute()
-                        && candidate.is_file()
-                        && self.last_revealed.as_deref() != Some(candidate)
+                        && !self
+                            .last_revealed
+                            .as_deref()
+                            .is_some_and(|p| arke_core::path::same(p, &candidate))
                     {
-                        self.last_revealed = Some(candidate.to_path_buf());
-                        cx.emit(BrowseDialogEvent::RevealFile(candidate.to_path_buf()));
+                        let check_path = candidate.clone();
+                        self.reveal_task = Some(cx.spawn(async move |this, cx| {
+                            cx.background_executor().timer(REVEAL_DEBOUNCE).await;
+                            let is_file = cx
+                                .background_executor()
+                                .spawn(async move { check_path.is_file() })
+                                .await;
+                            if !is_file {
+                                return;
+                            }
+                            let _ = this.update(cx, |this, cx| {
+                                if this
+                                    .last_revealed
+                                    .as_deref()
+                                    .is_some_and(|p| arke_core::path::same(p, &candidate))
+                                {
+                                    return;
+                                }
+                                this.last_revealed = Some(candidate.clone());
+                                cx.emit(BrowseDialogEvent::RevealFile(candidate));
+                            });
+                        }));
                     }
                 }
             }
@@ -493,6 +525,7 @@ impl BrowseDialogFooter {
             return;
         }
         self.done = true;
+        self.reveal_task = None;
         if let Some(chosen) = paths.as_deref() {
             let dir = dir_to_remember(self.request.mode, &self.current_dir, chosen);
             remember_last_dir(&dir);
@@ -554,6 +587,7 @@ impl BrowseDialogFooter {
             self.name_input
                 .update(cx, |input, cx| input.set_text("", cx));
             self.last_revealed = None;
+            self.reveal_task = None;
             cx.emit(BrowseDialogEvent::OpenFolder(folder));
             return;
         }
@@ -776,6 +810,16 @@ impl Render for BrowseDialogFooter {
     }
 }
 
+/// Delay before auto-revealing a pasted/typed absolute path in the Open dialog, so rapid edits
+/// collapse into a single navigation and the text input stays smooth.
+const REVEAL_DEBOUNCE: Duration = Duration::from_millis(120);
+
+/// Returns `false` when `selected` is the file the user just revealed by typing/pasting its full
+/// path, so `sync_location` does not snap the input back to just the file name.
+fn should_sync_file_name(last_revealed: Option<&Path>, selected: &Path) -> bool {
+    !last_revealed.is_some_and(|p| arke_core::path::same(p, selected))
+}
+
 /// Shortens overly long file filter labels (e.g. apps passing 30+ extensions) so the
 /// Open/Save and Cancel buttons never overflow off the right edge of the dialog.
 fn compact_filter_label(label: &str) -> String {
@@ -989,5 +1033,15 @@ mod tests {
             ),
             current.path()
         );
+    }
+
+    #[test]
+    fn should_sync_file_name_skips_last_revealed_path() {
+        let revealed = Path::new("/tmp/docs/report.pdf");
+        let other = Path::new("/tmp/docs/notes.txt");
+
+        assert!(!should_sync_file_name(Some(revealed), revealed));
+        assert!(should_sync_file_name(Some(revealed), other));
+        assert!(should_sync_file_name(None, revealed));
     }
 }
