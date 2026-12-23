@@ -344,6 +344,8 @@ pub(crate) struct RecycleBin {
     read_at: u64,
 }
 
+type BinWatches = Arc<Mutex<Vec<(PathBuf, Box<dyn Send>)>>>;
+
 /// What follows the bins' folders for changes the page didn't make (File Explorer, another
 /// program, another Arke window): a watch on each drive's bin folder, a count of the changes the
 /// watches heard, and the way to wake the page.
@@ -353,7 +355,7 @@ struct Outside {
     /// The watches by the folder they are on. Armed by the listing thread (arming one is not for
     /// the UI thread), each time the bin is listed, so a drive that got its bin since is followed
     /// too.
-    watches: Arc<Mutex<Vec<(PathBuf, Box<dyn Send>)>>>,
+    watches: BinWatches,
     /// Changes heard so far. A count rather than a flag: a listing is up to date when the count
     /// is what it was when it began.
     heard: Arc<AtomicU64>,
@@ -574,11 +576,11 @@ impl RecycleBin {
     ) -> Self {
         let focus = cx.focus_handle();
         let outside = fs.map(|fs| {
-            let (wake, woke) = flume::unbounded::<()>();
+            let (wake, signal_rx) = flume::unbounded::<()>();
             // Ends with the page: its `Outside` holds the only sender the page has, and the
             // watches (which hold the others) go with it.
             cx.spawn(async move |this, cx| {
-                while woke.recv_async().await.is_ok() {
+                while signal_rx.recv_async().await.is_ok() {
                     if this.update(cx, Self::outside_changed).is_err() {
                         break;
                     }

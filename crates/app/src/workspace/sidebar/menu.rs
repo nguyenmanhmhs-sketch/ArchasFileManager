@@ -1528,6 +1528,7 @@ impl Workspace {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::path::PathBuf;
 
     #[test]
     fn a_favorite_is_gone_when_the_pane_failed_to_open_it() {
@@ -1558,7 +1559,6 @@ mod tests {
             SidebarAction::OpenInSplit(path()),
             SidebarAction::OpenTerminal(path()),
             SidebarAction::OpenInExplorer(path()),
-            SidebarAction::PasteInto(path()),
             SidebarAction::CopyItem(path()),
             SidebarAction::Properties(path(), true),
             SidebarAction::MoreOptions(path()),

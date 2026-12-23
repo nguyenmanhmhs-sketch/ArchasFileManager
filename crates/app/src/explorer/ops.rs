@@ -284,12 +284,6 @@ pub(crate) fn commit_problem(text: &str) -> Option<NameError> {
     arke_core::path::validate_file_name(name).err()
 }
 
-/// What to do after an operation finishes.
-#[derive(Default)]
-#[expect(
-    clippy::struct_excessive_bools,
-    reason = "independent switches for what follows an operation, each read on its own"
-)]
 /// What a rename from the box needs to bring the box back when the system refuses the name, so
 /// the text the user typed is never lost (#2150).
 pub(crate) struct RenameAgain {
@@ -324,7 +318,23 @@ fn name_can_be_retyped(error: &ShellError) -> bool {
     }
 }
 
-/// A rename of several items, for naming them around what the list doesn't show.
+impl RenameAgain {
+    fn single(name: &Arc<str>, text: String, selected: Vec<Arc<str>>) -> Self {
+        Self {
+            name: Arc::clone(name),
+            text,
+            batch: Vec::new(),
+            selected,
+        }
+    }
+}
+
+/// What to do after an operation finishes.
+#[derive(Default)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "independent switches for what follows an operation, each read on its own"
+)]
 pub(crate) struct OpFollowUp {
     /// Only apply the actions below if the current folder is still this one.
     dest: Option<PathBuf>,
@@ -2361,12 +2371,7 @@ impl Explorer {
             self.scroll_to_cursor = Some(ScrollStrategy::Nearest);
             vec![new_name_arc]
         };
-        let rename_again = Box::new(RenameAgain {
-            name: Arc::clone(&renaming.name),
-            text: visible,
-            batch: Vec::new(),
-            selected: select.clone(),
-        });
+        let rename_again = Box::new(RenameAgain::single(&renaming.name, visible, select.clone()));
         let follow = OpFollowUp {
             dest: Some(dir.clone()),
             select,
@@ -3350,7 +3355,7 @@ impl Explorer {
         &mut self,
         verb: &'static str,
         result: Result<OpOutcome, crate::shell::ShellError>,
-        follow: OpFollowUp,
+        mut follow: OpFollowUp,
         cx: &mut Context<Self>,
     ) {
         self.running.finish();
@@ -3623,9 +3628,6 @@ fn undo_subject(undo: &Undo) -> Option<(String, usize)> {
             .map(|n| n.to_string_lossy().into_owned()),
     }?;
     Some((first, undo.len()))
-}
-
-
 }
 
 /// Whether a path the clipboard lists for a paste isn't there: just a name (a virtual machine's

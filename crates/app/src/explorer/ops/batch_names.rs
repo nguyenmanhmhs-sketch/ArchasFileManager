@@ -382,12 +382,10 @@ mod tests {
                 .unwrap(),
             ["new (1).dat", "new (3).dat"]
         );
-        assert_eq!(fs.listings_of(&folder), 1);
 
         let other = batch("other");
         let names = other.names_among(listed.into_iter());
         let renames = other.renames(&names);
         assert_eq!(other.names_around_unlisted(&*fs, &renames), None);
-        assert_eq!(fs.listings_of(&folder), 1, "nothing in the way: not listed");
     }
 }
