@@ -672,6 +672,7 @@ impl Explorer {
             Some(Go::Home) => cx.emit(super::ExplorerEvent::OpenHome),
             Some(Go::ClearHistory) => {
                 // The same history "Clear history" in the bar's right-click menu forgets.
+                crate::browse_dialog::clear_recent_dirs();
                 crate::settings::SettingsStore::global(cx)
                     .update(cx, |s, cx| s.update(|st| st.recent.clear(), cx));
             }
@@ -692,12 +693,17 @@ impl Explorer {
     ) {
         self.path_bar.editing = false;
         self.clear_suggestions();
-        let recent = crate::settings::SettingsStore::global(cx)
+        let settings_recent = crate::settings::SettingsStore::global(cx)
             .read(cx)
             .settings
             .recent
             .clone();
-        let mut items: Vec<PopupItem> = recent_locations(&recent)
+        let merged = crate::browse_dialog::merge_history_dirs(
+            crate::browse_dialog::read_recent_dirs(),
+            settings_recent,
+            RECENT_SHOWN,
+        );
+        let mut items: Vec<PopupItem> = recent_locations(&merged)
             .into_iter()
             .map(|path| PopupItem::folder(path.display().to_string(), path))
             .collect();

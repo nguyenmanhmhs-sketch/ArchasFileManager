@@ -197,7 +197,7 @@ pub(crate) fn resolve_paths(
 /// one per line) so subsequent Open/Save dialogs open at the latest folder and the sidebar History
 /// group includes folders chosen in Browse / Download / Save dialogs across processes.
 const LAST_DIR_FILE: &str = "last_dialog_dir.txt";
-const DIALOG_HISTORY_MAX: usize = 20;
+pub(crate) const DIALOG_HISTORY_MAX: usize = 20;
 
 fn last_dir_file() -> Option<PathBuf> {
     crate::platform::paths::roaming_file(LAST_DIR_FILE)
@@ -255,8 +255,27 @@ fn write_last_dir_to(file: &Path, dir: &Path) -> std::io::Result<()> {
         std::fs::create_dir_all(parent)?;
     }
     let content = lines.join("\n");
-    let tmp = file.with_extension("txt.tmp");
-    arke_core::fs::replace_file(file, &tmp, content.as_bytes())
+    // Per-process temp file so concurrent writes from the main app and `--browse-dialog` never
+    // collide on Windows rename.
+    let tmp = file.with_extension(format!("txt.{}.tmp", std::process::id()));
+    let res = arke_core::fs::replace_file(file, &tmp, content.as_bytes());
+    if res.is_err() {
+        let _ = std::fs::remove_file(&tmp);
+    }
+    res
+}
+
+/// Clears cross-process dialog history (`last_dialog_dir.txt`). No-op in unit tests.
+pub(crate) fn clear_recent_dirs() {
+    if cfg!(test) {
+        return;
+    }
+    if let Some(file) = last_dir_file()
+        && let Err(err) = std::fs::remove_file(&file)
+        && err.kind() != std::io::ErrorKind::NotFound
+    {
+        log::warn!("failed to clear {}: {err}", file.display());
+    }
 }
 
 /// Returns recent directories stored in `last_dialog_dir.txt` (newest first). Empty in unit tests.
@@ -292,8 +311,10 @@ pub(crate) fn remember_last_dir(dir: &Path) {
     if cfg!(test) || !dir.is_dir() {
         return;
     }
-    if let Some(file) = last_dir_file() {
-        let _ = write_last_dir_to(&file, dir);
+    if let Some(file) = last_dir_file()
+        && let Err(err) = write_last_dir_to(&file, dir)
+    {
+        log::warn!("failed to write {}: {err}", file.display());
     }
 }
 

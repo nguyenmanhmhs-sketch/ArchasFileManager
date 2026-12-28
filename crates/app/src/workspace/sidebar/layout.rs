@@ -425,7 +425,7 @@ impl Sidebar {
         let recent = crate::browse_dialog::merge_history_dirs(
             crate::browse_dialog::read_recent_dirs(),
             settings_recent,
-            10,
+            crate::browse_dialog::DIALOG_HISTORY_MAX,
         );
         if recent.is_empty() {
             return;

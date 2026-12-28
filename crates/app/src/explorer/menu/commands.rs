@@ -168,6 +168,7 @@ impl Explorer {
             C::CopyAddress => self.copy_address(&targets),
             C::EditAddress => self.start_edit_path(window, cx),
             C::ClearHistory => {
+                crate::browse_dialog::clear_recent_dirs();
                 crate::settings::SettingsStore::global(cx)
                     .update(cx, |s, cx| s.update(|st| st.recent.clear(), cx));
             }
