@@ -97,7 +97,8 @@ mod win {
         STR_FILE_SYS_BIND_DATA,
     };
     use windows::core::{
-        BOOL, GUID, HRESULT, HSTRING, IUnknown, Interface as _, PCWSTR, PWSTR, Ref, implement,
+        BOOL, GUID, HRESULT, HSTRING, IUnknown, IUnknownImpl as _, Interface as _, PCWSTR, PWSTR,
+        Ref, implement,
     };
 
     use super::{
