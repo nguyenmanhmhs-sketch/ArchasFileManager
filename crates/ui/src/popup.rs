@@ -54,7 +54,7 @@ const OVERLAP: f32 = 2.;
 const DROP_GAP: f32 = 4.;
 /// Widest a popup window starts, so its panel lays out at its natural width before the window is
 /// fitted to it.
-const START_W: f32 = 640.;
+const START_W: f32 = 1200.;
 
 /// A rectangle in physical screen pixels (right and bottom exclusive).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]

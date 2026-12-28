@@ -136,6 +136,16 @@ fn update_summary_el(
                     )
                     .child(checking_bar("update-header-bar"))
                     .into_any_element()
+            } else if let UpdateState::Failed(err) = state {
+                div()
+                    .id("update-summary-failed")
+                    .text_size(theme::fs_12())
+                    .text_color(theme::danger())
+                    .tooltip(crate::workspace::tooltip(
+                        t!("update.failed", error = err).into_owned(),
+                    ))
+                    .child(summary(state))
+                    .into_any_element()
             } else {
                 div()
                     .text_size(theme::fs_12())

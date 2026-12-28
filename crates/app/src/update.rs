@@ -298,14 +298,14 @@ pub(crate) fn check(channel: Channel) -> Result<Option<Release>, UpdateError> {
                 .is_some_and(|r| release_has_asset(&json, &r.version, &notes_asset(&r.version)));
             (release, has_notes)
         }
-        // The API allows 60 requests an hour per address without signing in, soon used up
-        // where many people share one (a school, an office, a café) (#183).
-        Err(crate::platform::http::HttpError::Status(403 | 429)) => {
-            log::info!("update check: GitHub API limit reached, reading the releases feed");
+        // Fall back to the releases feed (`github.com/.../releases.atom`) whenever the API fails:
+        // rate limits (403/429) on shared IPs (#183), transient 5xx responses, or networks that
+        // block/time out on `api.github.com` while still allowing `github.com`.
+        Err(err) => {
+            log::warn!("update check: GitHub API failed ({err}), reading the releases feed");
             let feed = routed_text(&format!("https://github.com/{repo}/releases.atom"), &[])?;
-            (pick_from_feed(&feed, repo, channel, &current), true)
+            (pick_from_feed(&feed, repo, channel, &current), false)
         }
-        Err(err) => return Err(err.into()),
     };
     Ok(found.map(|mut release| {
         if check_notes {

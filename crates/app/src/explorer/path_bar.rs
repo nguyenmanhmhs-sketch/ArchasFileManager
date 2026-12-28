@@ -82,6 +82,15 @@ fn popup_w() -> gpui::Pixels {
 fn roots_popup_w() -> gpui::Pixels {
     crate::theme::scaled_px(320.)
 }
+/// Width of the address bar's Recent/History dropdown: at least the address bar's own width, and
+/// wide enough to show long full paths without cutting them off to identical prefixes.
+fn recent_popup_w(bar_w: gpui::Pixels, max_chars: usize) -> gpui::Pixels {
+    let min_w = roots_popup_w();
+    let max_w = crate::theme::scaled_px(1120.);
+    let chars = f32::from(u16::try_from(max_chars).unwrap_or(u16::MAX));
+    let estimated = crate::theme::scaled_px(chars * 7.4 + 56.);
+    bar_w.max(estimated).max(min_w).min(max_w)
+}
 fn popup_max_h() -> gpui::Pixels {
     crate::theme::scaled_px(360.)
 }
@@ -1521,7 +1530,7 @@ impl Explorer {
                             .bg(theme::line())
                             .into_any_element()
                     });
-                    let row = MenuRow::new(("path-popup-row", ix), item.name.clone())
+                    let mut row = MenuRow::new(("path-popup-row", ix), item.name.clone())
                         .icon_element(icon)
                         .when_some(item.detail.clone(), MenuRow::detail)
                         .highlighted(popup.keyboard && popup.highlighted == Some(ix))
@@ -1533,7 +1542,11 @@ impl Explorer {
                                 this.popup_go(ix, window, cx);
                             },
                         ))
-                        .into_any_element();
+                        .into_div();
+                    if popup.menu == Menu::Recent {
+                        row = row.tooltip(crate::workspace::tooltip(item.name.clone()));
+                    }
+                    let row = row.into_any_element();
                     line.into_iter().chain([row])
                 })),
                 )
@@ -1545,15 +1558,28 @@ impl Explorer {
                 ))
                 .into_any_element(),
         };
-        // The drives and the recent locations list wider names than a folder's.
-        let wide = matches!(popup.menu, Menu::Roots | Menu::Recent);
+        let panel_w = match popup.menu {
+            Menu::Recent => {
+                let max_chars = popup
+                    .items
+                    .as_deref()
+                    .unwrap_or_default()
+                    .iter()
+                    .map(|item| item.name.chars().count())
+                    .max()
+                    .unwrap_or(0);
+                recent_popup_w(self.path_bar.bounds.get().size.width, max_chars)
+            }
+            Menu::Roots => roots_popup_w(),
+            Menu::Levels | Menu::Tail => popup_w(),
+        };
         let panel = menu_panel("path-popup")
             .aria_label(match popup.menu {
                 Menu::Roots => t!("a11y.roots"),
                 Menu::Recent => t!("path.history"),
                 Menu::Levels | Menu::Tail => t!("a11y.subfolders"),
             })
-            .w(if wide { roots_popup_w() } else { popup_w() })
+            .w(panel_w)
             .child(body);
         // A menu: a short fade where it is, as the context menus.
         if !crate::motion::enabled() {
@@ -2179,5 +2205,13 @@ mod tests {
             names(true, true),
             ["ProgramData", "System Volume Information", "Users"]
         );
+    }
+
+    #[test]
+    fn recent_popup_w_expands_for_bar_and_long_paths_with_bounds() {
+        assert_eq!(recent_popup_w(px(200.), 10), roots_popup_w());
+        assert_eq!(recent_popup_w(px(640.), 10), px(640.));
+        assert!(recent_popup_w(px(320.), 90) > px(600.));
+        assert_eq!(recent_popup_w(px(2000.), 300), theme::scaled_px(1120.));
     }
 }
