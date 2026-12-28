@@ -380,23 +380,24 @@ fn app_main(mut args: Args) {
     // desktop shell without it, and exit. Here, after the one-shot commands the installer waits for
     // (`--quit` above, `--uninstall` in main), with the log open for why, and before this copy
     // opens a window or takes over residency, which the new copy does instead. Not when COM started
-    // this copy (`-Embedding`): COM waits for this process to register its class, so a copy
-    // started elsewhere would leave the caller waiting.
-    if !args.embedding && platform::sys::restart_unguarded(settings::redirection_guard_by_policy) {
+    // this copy (`-Embedding`) or when `arke-dialog-proxy.dll` waits on stdin/stdout pipes
+    // (`--browse-dialog`): a relaunched copy would lose the caller's pipe/COM wait.
+    let caller_waits = args.embedding || args.browse_dialog;
+    if !caller_waits && platform::sys::restart_unguarded(settings::redirection_guard_by_policy) {
         crashlog::flush(Duration::from_millis(200));
         return;
     }
     // Started by the installer (#414): the same, so what it opens doesn't stay tied to Setup.
-    if !args.embedding && platform::sys::restart_outside_setup(args.from_setup) {
+    if !caller_waits && platform::sys::restart_outside_setup(args.from_setup) {
         crashlog::flush(Duration::from_millis(200));
         return;
     }
     // Started as administrator while the shell isn't (a program running elevated opened a folder,
     // #451): hand over to the resident Arke as usual, but never become it. With none running, start
     // again as the user through the desktop shell before anything else
-    // (`platform/src/windows/elevation.rs`). Not when COM started this copy, for the same reason as
-    // above (and COM doesn't start it elevated: its class is per user).
-    let admin = if args.embedding {
+    // (`platform/src/windows/elevation.rs`). Not when COM started this copy or during
+    // `--browse-dialog`, for the same reason as above.
+    let admin = if caller_waits {
         platform::sys::ElevationPlan::Normal
     } else {
         platform::sys::elevation_plan()
@@ -587,7 +588,7 @@ fn app_main(mut args: Args) {
             follow_win_e_hook(&store, &services, cx);
         }
         // The key that brings Arke forward from any program (#293); none is set by default.
-        if bench.is_none() {
+        if bench.is_none() && !browse_dialog {
             let services_for_qs = services.clone();
             let services = services.clone();
             global_hotkey::follow(
@@ -607,10 +608,10 @@ fn app_main(mut args: Args) {
         }
         // The shell registration follows the setting in every process that is running, resident
         // or not; only the resident Arke decides whether the folder verbs call it.
-        if bench.is_none() {
+        if bench.is_none() && !browse_dialog {
             platform::takeover::follow_registration(&store, resident, cx);
         }
-        if bench.is_none() {
+        if bench.is_none() && !browse_dialog {
             follow_jump_list(&store, cx);
             follow_start_menu_setting(&store, &services, cx);
             follow_pin_identity(&store, &services, cx);
@@ -630,7 +631,7 @@ fn app_main(mut args: Args) {
         // notification area for days). `auto_check` skips a tick that comes too soon after a check.
         // A download that is waiting (from before Windows restarted) waits again; with
         // automatic updates on it goes in when Arke quits (`update_quiet.rs`).
-        if bench.is_none() {
+        if bench.is_none() && !browse_dialog {
             let (pending_tx, pending_rx) = flume::bounded(1);
             explorer::spawn_thread("update-cleanup", move || {
                 let _ = pending_tx.send(update::clean_up_old());
@@ -666,14 +667,33 @@ fn app_main(mut args: Args) {
         if !background && bench.is_none() {
             note_launch(start_path.as_deref(), start_page, start_new_window);
         }
+        let dialog_replied = Arc::new(std::sync::atomic::AtomicBool::new(false));
         let first_window_opened = if browse_dialog {
+            let replied_quit = Arc::clone(&dialog_replied);
+            cx.on_app_quit(move |_| {
+                if !replied_quit.swap(true, std::sync::atomic::Ordering::SeqCst) {
+                    crate::browse_dialog::write_stdout_reply(
+                        &crate::browse_dialog::BrowseDialogReply {
+                            paths: None,
+                            filter_index: 0,
+                        },
+                    );
+                }
+                platform::sys::before_quit();
+                crashlog::flush(Duration::from_millis(200));
+                async {}
+            })
+            .detach();
             let req = crate::browse_dialog::read_stdin_request();
+            let replied_done = Arc::clone(&dialog_replied);
             let opened = app_windows::open_browse_dialog_window(
                 cx,
                 &services,
                 req,
-                std::rc::Rc::new(|reply, cx| {
-                    crate::browse_dialog::write_stdout_reply(&reply);
+                std::rc::Rc::new(move |reply, cx| {
+                    if !replied_done.swap(true, std::sync::atomic::Ordering::SeqCst) {
+                        crate::browse_dialog::write_stdout_reply(&reply);
+                    }
                     cx.quit();
                 }),
             );
@@ -686,6 +706,14 @@ fn app_main(mut args: Args) {
             open_explorer(cx, &services, start_path, bench, started_at)
         };
         if !first_window_opened && !resident {
+            if browse_dialog && !dialog_replied.swap(true, std::sync::atomic::Ordering::SeqCst) {
+                crate::browse_dialog::write_stdout_reply(
+                    &crate::browse_dialog::BrowseDialogReply {
+                        paths: None,
+                        filter_index: 0,
+                    },
+                );
+            }
             cx.quit();
             return;
         }

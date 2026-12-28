@@ -100,6 +100,8 @@ pub(crate) struct BrowseDialogRequest {
     pub(crate) initial_dir: Option<PathBuf>,
     pub(crate) default_name: Option<String>,
     #[serde(default)]
+    pub(crate) default_extension: Option<String>,
+    #[serde(default)]
     pub(crate) filters: Vec<FileFilter>,
 }
 
@@ -590,7 +592,7 @@ impl BrowseDialogFooter {
 
     pub(crate) fn submit(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let name = self.name_input.read(cx).text().to_owned();
-        let Some(paths) = resolve_paths(
+        let Some(mut paths) = resolve_paths(
             self.request.mode,
             &self.current_dir,
             &name,
@@ -600,6 +602,18 @@ impl BrowseDialogFooter {
             window.focus(&self.name_input.focus_handle(cx), cx);
             return;
         };
+        if matches!(self.request.mode, BrowseMode::Save)
+            && let Some(ext) = self
+                .request
+                .default_extension
+                .as_deref()
+                .map(|e| e.trim().trim_start_matches('.'))
+                .filter(|e| !e.is_empty())
+            && let Some(target) = paths.first_mut()
+            && target.extension().is_none()
+        {
+            target.set_extension(ext);
+        }
         if matches!(self.request.mode, BrowseMode::Open | BrowseMode::OpenMulti)
             && let [only] = paths.as_slice()
             && only.is_dir()

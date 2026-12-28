@@ -2,6 +2,13 @@
 
 由 `cargo xtask version` 根据 `.changeset/` 中的文件生成；英文版是 [CHANGELOG.md](CHANGELOG.md)。
 
+## 0.13.29 (2026-12-28)
+
+### 修复
+
+- **修复打开／保存文件出现双重对话框（Archas + Windows 资源管理器）**：让 `--browse-dialog` 跳过分离式重启（`RedirectionGuard`、脱离安装程序、提权转交）与后台常驻监听，确保 `arke-dialog-proxy.dll` 在 Chromium／Electron／管理员进程中保持 stdin/stdout 管道不断开，并在按 `X` 或 `Alt+F4` 关闭时保证返回取消 JSON
+- **增强 Windows COM 对话框代理（`dialog-proxy`）**：实现 `Advise`/`Unadvise` 事件回调（`OnFolderChange` / `OnFileOk`），将 `GetCurrentSelection` 委托至 `GetResult()`，应用标准打开／保存默认 `FOS_*` 选项，转发 `default_extension`，为不存在的另存为路径填写 `WIN32_FIND_DATAW.cFileName`，并补充 `path_to_shell_item` 错误日志
+
 ## 0.13.28 (2026-12-28)
 
 ### 修复

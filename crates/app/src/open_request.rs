@@ -540,6 +540,7 @@ pub(crate) fn quick_switch_to_dialog(cx: &mut App, services: &Services) {
         title: (!dlg.title.is_empty()).then_some(dlg.title),
         initial_dir,
         default_name: None,
+        default_extension: None,
         filters: Vec::new(),
     };
     let hwnd = dlg.hwnd;

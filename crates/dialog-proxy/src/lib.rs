@@ -28,6 +28,8 @@ struct BrowseDialogRequest {
     title: Option<String>,
     initial_dir: Option<PathBuf>,
     default_name: Option<String>,
+    #[serde(default)]
+    default_extension: Option<String>,
     filters: Vec<FileFilter>,
 }
 
@@ -84,6 +86,7 @@ mod win {
     use windows::Win32::UI::Shell::Common::{COMDLG_FILTERSPEC, ITEMIDLIST};
     use windows::Win32::UI::Shell::{
         CDCONTROLSTATEF, CDCS_ENABLEDVISIBLE, FDAP, FILEOPENDIALOGOPTIONS, FOS_ALLOWMULTISELECT,
+        FOS_FILEMUSTEXIST, FOS_NOREADONLYRETURN, FOS_OVERWRITEPROMPT, FOS_PATHMUSTEXIST,
         FOS_PICKFOLDERS, FileOpenDialog, FileSaveDialog, IFileDialog, IFileDialog_Impl,
         IFileDialog2, IFileDialog2_Impl, IFileDialogCustomize, IFileDialogCustomize_Impl,
         IFileDialogEvents, IFileOpenDialog, IFileOpenDialog_Impl, IFileSaveDialog,
@@ -176,6 +179,12 @@ mod win {
         // For non-existent Save As paths, pass a bind context with FILE_ATTRIBUTE_NORMAL.
         let mut fd = WIN32_FIND_DATAW::default();
         fd.dwFileAttributes = FILE_ATTRIBUTE_NORMAL.0;
+        if let Some(name) = path.file_name() {
+            let wide: Vec<u16> = name.to_string_lossy().encode_utf16().collect();
+            let max_len = fd.cFileName.len().saturating_sub(1);
+            let copy_len = wide.len().min(max_len);
+            fd.cFileName[..copy_len].copy_from_slice(&wide[..copy_len]);
+        }
         let bind_data: IFileSystemBindData = FileSystemBindData(Mutex::new(fd)).into();
         // SAFETY: CreateBindCtx and RegisterObjectParam create a standard Win32 bind context.
         unsafe {
@@ -328,6 +337,14 @@ mod win {
         unsafe { factory.CreateInstance(None) }
     }
 
+    fn default_dialog_options(is_save: bool) -> FILEOPENDIALOGOPTIONS {
+        if is_save {
+            FOS_OVERWRITEPROMPT | FOS_NOREADONLYRETURN | FOS_PATHMUSTEXIST
+        } else {
+            FOS_PATHMUSTEXIST | FOS_FILEMUSTEXIST
+        }
+    }
+
     #[derive(Default)]
     struct DialogState {
         is_save: bool,
@@ -342,6 +359,8 @@ mod win {
         results: Vec<PathBuf>,
         selected_filter_index: usize,
         fallback_inner: Option<IFileDialog>,
+        events: HashMap<u32, IFileDialogEvents>,
+        next_cookie: u32,
         custom_checks: HashMap<u32, bool>,
         custom_edits: HashMap<u32, String>,
         custom_selected: HashMap<u32, u32>,
@@ -380,6 +399,7 @@ mod win {
                     .clone()
                     .or_else(|| self.default_folder.clone()),
                 default_name: self.file_name.clone(),
+                default_extension: self.default_extension.clone(),
                 filters,
             }
         }
@@ -475,6 +495,7 @@ mod win {
             Self {
                 state: Mutex::new(DialogState {
                     is_save,
+                    options: default_dialog_options(is_save),
                     file_type_index: 1,
                     ..Default::default()
                 }),
@@ -508,15 +529,44 @@ mod win {
             );
             match run_arke_browse_dialog(&req) {
                 Ok(reply) => {
-                    let mut st = self.state.lock();
-                    st.selected_filter_index = reply.filter_index;
                     return match reply.paths {
-                        Some(paths) if !paths.is_empty() => {
+                        Some(mut paths) if !paths.is_empty() => {
+                            let sinks: Vec<IFileDialogEvents> = {
+                                let mut st = self.state.lock();
+                                st.selected_filter_index = reply.filter_index;
+                                if st.is_save
+                                    && let Some(ext) = st
+                                        .default_extension
+                                        .as_deref()
+                                        .map(|e| e.trim().trim_start_matches('.'))
+                                        .filter(|e| !e.is_empty())
+                                {
+                                    for p in &mut paths {
+                                        if p.extension().is_none() {
+                                            p.set_extension(ext);
+                                        }
+                                    }
+                                }
+                                st.results = paths.clone();
+                                st.events.values().cloned().collect()
+                            };
+                            if !sinks.is_empty() {
+                                let dlg: IFileDialog = self.to_interface();
+                                for sink in &sinks {
+                                    // SAFETY: sink is a valid caller-supplied IFileDialogEvents.
+                                    let _ = unsafe { sink.OnFolderChange(&dlg) };
+                                    // SAFETY: sink is a valid caller-supplied IFileDialogEvents.
+                                    if let Err(err) = unsafe { sink.OnFileOk(&dlg) } {
+                                        diag_log("OnFileOkVeto", &format!("{err:?}"));
+                                        return Err(ERROR_CANCELLED.into());
+                                    }
+                                }
+                            }
                             diag_log("ShowResult", &format!("ok count={}", paths.len()));
-                            st.results = paths;
                             Ok(())
                         }
                         _ => {
+                            self.state.lock().selected_filter_index = reply.filter_index;
                             diag_log("ShowResult", "cancelled");
                             Err(ERROR_CANCELLED.into())
                         }
@@ -575,12 +625,21 @@ mod win {
             Ok((st.selected_filter_index + 1) as u32)
         }
 
-        fn Advise(&self, _: Ref<'_, IFileDialogEvents>) -> windows::core::Result<u32> {
-            Ok(1)
+        fn Advise(&self, pfde: Ref<'_, IFileDialogEvents>) -> windows::core::Result<u32> {
+            let sink = pfde.ok()?;
+            let mut st = self.state.lock();
+            st.next_cookie = st.next_cookie.wrapping_add(1).max(1);
+            let cookie = st.next_cookie;
+            st.events.insert(cookie, sink.clone());
+            Ok(cookie)
         }
 
-        fn Unadvise(&self, _: u32) -> windows::core::Result<()> {
-            Ok(())
+        fn Unadvise(&self, dwcookie: u32) -> windows::core::Result<()> {
+            if self.state.lock().events.remove(&dwcookie).is_some() {
+                Ok(())
+            } else {
+                Err(E_INVALIDARG.into())
+            }
         }
 
         fn SetOptions(&self, fos: FILEOPENDIALOGOPTIONS) -> windows::core::Result<()> {
@@ -623,7 +682,13 @@ mod win {
         }
 
         fn GetCurrentSelection(&self) -> windows::core::Result<IShellItem> {
-            Err(E_NOTIMPL.into())
+            let st = self.state.lock();
+            if let Some(inner) = &st.fallback_inner {
+                // SAFETY: inner is a valid native IFileDialog.
+                return unsafe { inner.GetCurrentSelection() };
+            }
+            drop(st);
+            self.GetResult()
         }
 
         fn SetFileName(&self, pszname: &PCWSTR) -> windows::core::Result<()> {
@@ -667,7 +732,9 @@ mod win {
                 return unsafe { inner.GetResult() };
             }
             let first = st.results.first().ok_or(E_FAIL)?;
-            path_to_shell_item(first)
+            path_to_shell_item(first).inspect_err(|err| {
+                diag_log("GetResultErr", &format!("path={first:?} err={err:?}"));
+            })
         }
 
         fn AddPlace(&self, _: Ref<'_, IShellItem>, _: FDAP) -> windows::core::Result<()> {
@@ -935,10 +1002,15 @@ mod win {
             }
             let mut pidls: Vec<*const ITEMIDLIST> = Vec::with_capacity(st.results.len());
             for path in &st.results {
-                if let Ok(item) = path_to_shell_item(path) {
-                    // SAFETY: SHGetIDListFromObject allocates a PIDL freed with CoTaskMemFree below.
-                    if let Ok(pidl) = unsafe { SHGetIDListFromObject(&item) } {
-                        pidls.push(pidl as *const ITEMIDLIST);
+                match path_to_shell_item(path) {
+                    Ok(item) => {
+                        // SAFETY: SHGetIDListFromObject allocates a PIDL freed with CoTaskMemFree below.
+                        if let Ok(pidl) = unsafe { SHGetIDListFromObject(&item) } {
+                            pidls.push(pidl as *const ITEMIDLIST);
+                        }
+                    }
+                    Err(err) => {
+                        diag_log("GetResultsErr", &format!("path={path:?} err={err:?}"));
                     }
                 }
             }
@@ -1118,6 +1190,7 @@ mod tests {
             title: Some("Save As".to_owned()),
             initial_dir: Some(PathBuf::from(r"D:\Zalo")),
             default_name: Some("doc.pdf".to_owned()),
+            default_extension: Some("pdf".to_owned()),
             filters: vec![FileFilter {
                 name: "PDF".to_owned(),
                 extensions: vec!["pdf".to_owned()],
