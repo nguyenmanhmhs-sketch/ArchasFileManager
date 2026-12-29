@@ -396,7 +396,7 @@ pub(crate) fn open_browse_dialog_window(
     let initial_dir =
         crate::browse_dialog::resolve_dialog_initial_dir(recent, request.initial_dir.clone());
     let start = WindowStart {
-        path: initial_dir,
+        path: initial_dir.clone(),
         default: false,
         session: None,
         bounds: None,
@@ -406,7 +406,7 @@ pub(crate) fn open_browse_dialog_window(
     };
     let handle = open_workspace_window(cx, services, start, None, Instant::now(), None)?;
     let _ = handle.update(cx, |ws, window, cx| {
-        ws.attach_browse_dialog(request, on_done, window, cx);
+        ws.attach_browse_dialog(request, initial_dir, on_done, window, cx);
     });
     Some(handle)
 }

@@ -776,14 +776,11 @@ impl Workspace {
     pub(crate) fn attach_browse_dialog(
         &mut self,
         request: crate::browse_dialog::BrowseDialogRequest,
+        initial_dir: PathBuf,
         on_done: crate::browse_dialog::BrowseDone,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        let initial_dir = self.active_view().read(cx).current_path().map_or_else(
-            || std::env::current_dir().unwrap_or_default(),
-            Path::to_path_buf,
-        );
         let footer = cx.new(|cx| {
             crate::browse_dialog::BrowseDialogFooter::new(request, initial_dir, on_done, window, cx)
         });
@@ -819,7 +816,12 @@ impl Workspace {
     ) -> Option<Entity<crate::browse_dialog::BrowseDialogFooter>> {
         let footer = self.browse_dialog.as_ref()?.clone();
         let view = self.active_view().read(cx);
-        if let Some(dir) = view.current_path().map(Path::to_path_buf) {
+        view.browse_mode.set(true);
+        if let Some(dir) = view
+            .display_path()
+            .or_else(|| view.current_path())
+            .map(Path::to_path_buf)
+        {
             let selected = view.menu_targets();
             footer.update(cx, |f, cx| f.sync_location(dir, selected, cx));
         }

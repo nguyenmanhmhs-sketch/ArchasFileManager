@@ -542,6 +542,7 @@ pub(crate) fn quick_switch_to_dialog(cx: &mut App, services: &Services) {
         default_name: None,
         default_extension: None,
         filters: Vec::new(),
+        filter_index: 0,
     };
     let hwnd = dlg.hwnd;
     let _ = crate::app_windows::open_browse_dialog_window(

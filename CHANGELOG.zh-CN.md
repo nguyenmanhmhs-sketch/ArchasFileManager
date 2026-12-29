@@ -2,6 +2,14 @@
 
 由 `cargo xtask version` 根据 `.changeset/` 中的文件生成；英文版是 [CHANGELOG.md](CHANGELOG.md)。
 
+## 0.13.30 (2026-12-29)
+
+### 修复
+
+- **修复打开／保存对话框保存或下载文件丢失／存错位置**：直接将解析后的 `initial_dir` 传入 `BrowseDialogFooter` 避免第 0 帧回退到宿主程序工作目录（如 `Program Files`），实时跟踪 `display_path()` 与 `on_navigated` 避免云盘返回旧文件夹，并将 `SetFileName` 的完整路径拆分出文件名以免锁定在旧目录
+- **保留含点文件名并正确进入文件夹**：转发 `SetFileTypeIndex`（`filter_index`），对 `Bao_cao_28.12`、`..._23.12.2026_-_final-signed` 等含点文件名改为追加扩展名而非覆盖尾段，并在保存模式输入已有文件夹路径时改为进入该文件夹
+- **增强 Windows 路径规范化与云盘 `IShellItem` 创建（`dialog-proxy`）**：规范化 `/` 分隔符、短于 `MAX_PATH` 的 `\\?\` 前缀与末尾空格／点号，为虚拟／云盘（`DriveFS`/`WinFsp`）不存在的另存为路径添加 `SHCreateItemFromRelativeName` 回退，并在 `ShowResult` 中记录返回的第一条路径
+
 ## 0.13.29 (2026-12-28)
 
 ### 修复

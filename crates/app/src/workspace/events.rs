@@ -115,6 +115,12 @@ impl Workspace {
         }
         self.history_landed(source.entity_id(), kind, cx);
         crate::search_history::SearchHistory::record(path, true, cx);
+        if self.active_view().entity_id() == source.entity_id()
+            && let Some(footer) = self.browse_dialog.clone()
+        {
+            let dir = path.to_path_buf();
+            footer.update(cx, |f, _| f.set_current_dir(dir));
+        }
         if kind != NavKind::Refresh && self.browse_dialog.is_none() {
             crate::browse_dialog::remember_last_dir(path);
         }

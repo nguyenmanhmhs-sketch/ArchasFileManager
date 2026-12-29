@@ -103,6 +103,8 @@ pub(crate) struct BrowseDialogRequest {
     pub(crate) default_extension: Option<String>,
     #[serde(default)]
     pub(crate) filters: Vec<FileFilter>,
+    #[serde(default)]
+    pub(crate) filter_index: usize,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -135,6 +137,40 @@ pub(crate) fn clean_input_path(raw: &str) -> &str {
         trimmed[1..trimmed.len() - 1].trim()
     } else {
         trimmed
+    }
+}
+
+/// Treats a trailing segment as a real file extension only when it is 1..=10 ASCII alphanumeric
+/// characters containing at least one ASCII letter, so dotted filenames like `Bao_cao_28.12` or
+/// `167.20261217_KH_ngay_23.12.2026_-_final-signed` keep their full name and get `.ext` appended.
+fn has_real_extension(path: &Path) -> bool {
+    let Some(ext) = path.extension().and_then(|e| e.to_str()) else {
+        return false;
+    };
+    !ext.is_empty()
+        && ext.len() <= 10
+        && ext.bytes().all(|b| b.is_ascii_alphanumeric())
+        && ext.bytes().any(|b| b.is_ascii_alphabetic())
+}
+
+/// Appends the active filter's extension (or `default_ext`) to `target` without clobbering dotted
+/// stems when `target` does not already have a real file extension.
+pub(crate) fn apply_save_extension(
+    target: &mut PathBuf,
+    filter: Option<&FileFilter>,
+    default_ext: Option<&str>,
+) {
+    if has_real_extension(target) {
+        return;
+    }
+    let ext = filter
+        .and_then(FileFilter::default_extension)
+        .or(default_ext)
+        .map(|e| e.trim().trim_start_matches('.'))
+        .filter(|e| !e.is_empty() && *e != "*");
+    if let Some(ext) = ext {
+        target.as_mut_os_string().push(".");
+        target.as_mut_os_string().push(ext);
     }
 }
 
@@ -185,11 +221,7 @@ pub(crate) fn resolve_paths(
             } else {
                 current_dir.join(candidate)
             };
-            if target.extension().is_none()
-                && let Some(ext) = filter.and_then(FileFilter::default_extension)
-            {
-                target.set_extension(ext);
-            }
+            apply_save_extension(&mut target, filter, None);
             Some(vec![target])
         }
     }
@@ -419,9 +451,14 @@ impl BrowseDialogFooter {
         ) {
             window.focus(&focus, cx);
         }
+        let filter_index = if request.filters.is_empty() {
+            0
+        } else {
+            request.filter_index.min(request.filters.len() - 1)
+        };
         Self {
             request,
-            filter_index: 0,
+            filter_index,
             filter_menu_open: false,
             name_input,
             confirm_overwrite: None,
@@ -434,6 +471,10 @@ impl BrowseDialogFooter {
             focus,
             _input_sub: input_sub,
         }
+    }
+
+    pub(crate) fn set_current_dir(&mut self, dir: PathBuf) {
+        self.current_dir = dir;
     }
 
     pub(crate) fn sync_location(
@@ -592,6 +633,34 @@ impl BrowseDialogFooter {
 
     pub(crate) fn submit(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let name = self.name_input.read(cx).text().to_owned();
+        let cleaned = clean_input_path(&name);
+        if matches!(
+            self.request.mode,
+            BrowseMode::Open | BrowseMode::OpenMulti | BrowseMode::Save
+        ) && !cleaned.is_empty()
+        {
+            let candidate = Path::new(cleaned);
+            let raw_path = if candidate.is_absolute() {
+                candidate.to_path_buf()
+            } else {
+                self.current_dir.join(candidate)
+            };
+            if raw_path.is_dir() {
+                self.current_dir.clone_from(&raw_path);
+                let restored = if matches!(self.request.mode, BrowseMode::Save) {
+                    self.request.default_name.clone().unwrap_or_default()
+                } else {
+                    String::new()
+                };
+                self.name_input
+                    .update(cx, |input, cx| input.set_text(&restored, cx));
+                self.last_revealed = None;
+                self.reveal_task = None;
+                self.confirm_overwrite = None;
+                cx.emit(BrowseDialogEvent::OpenFolder(raw_path));
+                return;
+            }
+        }
         let Some(mut paths) = resolve_paths(
             self.request.mode,
             &self.current_dir,
@@ -603,16 +672,13 @@ impl BrowseDialogFooter {
             return;
         };
         if matches!(self.request.mode, BrowseMode::Save)
-            && let Some(ext) = self
-                .request
-                .default_extension
-                .as_deref()
-                .map(|e| e.trim().trim_start_matches('.'))
-                .filter(|e| !e.is_empty())
             && let Some(target) = paths.first_mut()
-            && target.extension().is_none()
         {
-            target.set_extension(ext);
+            apply_save_extension(
+                target,
+                self.active_filter(),
+                self.request.default_extension.as_deref(),
+            );
         }
         if matches!(self.request.mode, BrowseMode::Open | BrowseMode::OpenMulti)
             && let [only] = paths.as_slice()
@@ -1078,5 +1144,40 @@ mod tests {
         assert!(!should_sync_file_name(Some(revealed), revealed));
         assert!(should_sync_file_name(Some(revealed), other));
         assert!(should_sync_file_name(None, revealed));
+    }
+
+    #[test]
+    fn apply_save_extension_handles_dotted_names_and_all_files() {
+        let pdf = FileFilter {
+            name: "PDF (*.pdf)".into(),
+            extensions: vec!["pdf".into()],
+        };
+        let all = FileFilter {
+            name: "All Files (*.*)".into(),
+            extensions: vec!["*".into()],
+        };
+
+        let mut signed = PathBuf::from("167.20261217_KH_ngay_23.12.2026_-_final-signed");
+        apply_save_extension(&mut signed, Some(&pdf), None);
+        assert_eq!(
+            signed,
+            PathBuf::from("167.20261217_KH_ngay_23.12.2026_-_final-signed.pdf")
+        );
+
+        let mut report = PathBuf::from("Bao_cao_28.12");
+        apply_save_extension(&mut report, Some(&pdf), None);
+        assert_eq!(report, PathBuf::from("Bao_cao_28.12.pdf"));
+
+        let mut notes = PathBuf::from("notes.txt");
+        apply_save_extension(&mut notes, Some(&all), Some("pdf"));
+        assert_eq!(notes, PathBuf::from("notes.txt"));
+
+        let mut upper = PathBuf::from("report.PDF");
+        apply_save_extension(&mut upper, Some(&pdf), None);
+        assert_eq!(upper, PathBuf::from("report.PDF"));
+
+        let mut no_ext_all = PathBuf::from("notes");
+        apply_save_extension(&mut no_ext_all, Some(&all), Some("pdf"));
+        assert_eq!(no_ext_all, PathBuf::from("notes.pdf"));
     }
 }

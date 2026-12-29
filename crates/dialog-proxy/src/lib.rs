@@ -31,12 +31,93 @@ struct BrowseDialogRequest {
     #[serde(default)]
     default_extension: Option<String>,
     filters: Vec<FileFilter>,
+    #[serde(default)]
+    filter_index: usize,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 struct BrowseDialogReply {
     paths: Option<Vec<PathBuf>>,
     filter_index: usize,
+}
+
+fn clean_input_str(raw: &str) -> &str {
+    let trimmed = raw.trim();
+    if trimmed.len() >= 2 && trimmed.starts_with('"') && trimmed.ends_with('"') {
+        trimmed[1..trimmed.len() - 1].trim()
+    } else {
+        trimmed
+    }
+}
+
+/// Splits a host-supplied `SetFileName` value into `(optional parent dir, optional bare filename)`
+/// so apps passing a full path (e.g. IDM, Win32/MFC/Delphi) do not lock the Save target to the old
+/// folder when the user navigates elsewhere.
+fn split_initial_file_name(raw: Option<&str>) -> (Option<PathBuf>, Option<String>) {
+    let Some(cleaned) = raw.map(clean_input_str).filter(|s| !s.is_empty()) else {
+        return (None, None);
+    };
+    let Some(sep) = cleaned.rfind(['\\', '/']) else {
+        return (None, Some(cleaned.to_owned()));
+    };
+    let head = &cleaned[..sep];
+    let tail = cleaned[sep + 1..].trim();
+    let dir = if head.is_empty() || head.ends_with(':') {
+        format!("{head}{}", &cleaned[sep..=sep])
+    } else {
+        head.to_owned()
+    };
+    let name = (!tail.is_empty()).then(|| tail.to_owned());
+    (Some(PathBuf::from(dir)), name)
+}
+
+/// Normalizes a Windows path string: converts `/` to `\`, strips `\\?\UNC\` / `\\?\` verbatim
+/// prefixes when the resulting path fits below `MAX_PATH` (248 UTF-16 units), and trims trailing
+/// spaces/dots from the final segment (unless it is a drive root or `.`/`..`).
+fn normalize_win_path_str(raw: &str) -> String {
+    let mut s = raw.replace('/', "\\");
+    if let Some(rest) = s.strip_prefix(r"\\?\UNC\") {
+        let candidate = format!(r"\\{rest}");
+        if candidate.encode_utf16().count() < 248 {
+            s = candidate;
+        }
+    } else if let Some(rest) = s.strip_prefix(r"\\?\")
+        && rest.encode_utf16().count() < 248
+    {
+        s = rest.to_owned();
+    }
+    if let Some(sep) = s.rfind('\\') {
+        let tail = &s[sep + 1..];
+        if !tail.is_empty() && tail != "." && tail != ".." {
+            let trimmed = tail.trim_end_matches([' ', '.']);
+            if !trimmed.is_empty() && trimmed.len() != tail.len() {
+                s.truncate(sep + 1 + trimmed.len());
+            }
+        }
+    }
+    s
+}
+
+/// Treats a trailing segment as a real file extension only when it is 1..=10 ASCII alphanumeric
+/// characters containing at least one ASCII letter (so dotted names like `Bao_cao_28.12` or
+/// `..._23.12.2026_-_final-signed` still receive the default Save extension).
+fn has_real_extension(path: &std::path::Path) -> bool {
+    let Some(ext) = path.extension().and_then(|e| e.to_str()) else {
+        return false;
+    };
+    !ext.is_empty()
+        && ext.len() <= 10
+        && ext.bytes().all(|b| b.is_ascii_alphanumeric())
+        && ext.bytes().any(|b| b.is_ascii_alphabetic())
+}
+
+fn append_save_extension(target: &mut PathBuf, ext: &str) {
+    let ext = ext.trim().trim_start_matches('.');
+    if ext.is_empty() || ext == "*" || has_real_extension(target) {
+        return;
+    }
+    target.as_mut_os_string().push(".");
+    target.as_mut_os_string().push(ext);
 }
 
 fn parse_filter_extensions(spec: &str) -> Vec<String> {
@@ -93,8 +174,8 @@ mod win {
         IFileSaveDialog_Impl, IFileSystemBindData, IFileSystemBindData_Impl, IModalWindow,
         IModalWindow_Impl, IShellItem, IShellItemArray, IShellItemFilter,
         PropertiesSystem::IPropertyStore, SHCreateItemFromParsingName,
-        SHCreateShellItemArrayFromIDLists, SHGetIDListFromObject, SIGDN_FILESYSPATH,
-        STR_FILE_SYS_BIND_DATA,
+        SHCreateItemFromRelativeName, SHCreateShellItemArrayFromIDLists, SHGetIDListFromObject,
+        SIGDN_FILESYSPATH, STR_FILE_SYS_BIND_DATA,
     };
     use windows::core::{
         BOOL, GUID, HRESULT, HSTRING, IUnknown, IUnknownImpl as _, Interface as _, PCWSTR, PWSTR,
@@ -102,7 +183,8 @@ mod win {
     };
 
     use super::{
-        BrowseDialogReply, BrowseDialogRequest, BrowseMode, FileFilter, parse_filter_extensions,
+        BrowseDialogReply, BrowseDialogRequest, BrowseMode, FileFilter, append_save_extension,
+        normalize_win_path_str, parse_filter_extensions, split_initial_file_name,
     };
 
     static DLL_REF_COUNT: AtomicUsize = AtomicUsize::new(0);
@@ -171,7 +253,13 @@ mod win {
         }
     }
 
+    fn normalize_win_path(path: &Path) -> PathBuf {
+        let abs = std::path::absolute(path).unwrap_or_else(|_| path.to_path_buf());
+        PathBuf::from(normalize_win_path_str(&abs.to_string_lossy()))
+    }
+
     fn path_to_shell_item(path: &Path) -> windows::core::Result<IShellItem> {
+        let path = normalize_win_path(path);
         let wide = HSTRING::from(path.as_os_str());
         // SAFETY: SHCreateItemFromParsingName succeeds for existing paths.
         if let Ok(item) = unsafe { SHCreateItemFromParsingName::<_, _, IShellItem>(&wide, None) } {
@@ -181,18 +269,33 @@ mod win {
         let mut fd = WIN32_FIND_DATAW::default();
         fd.dwFileAttributes = FILE_ATTRIBUTE_NORMAL.0;
         if let Some(name) = path.file_name() {
-            let wide: Vec<u16> = name.to_string_lossy().encode_utf16().collect();
+            let name_wide: Vec<u16> = name.to_string_lossy().encode_utf16().collect();
             let max_len = fd.cFileName.len().saturating_sub(1);
-            let copy_len = wide.len().min(max_len);
-            fd.cFileName[..copy_len].copy_from_slice(&wide[..copy_len]);
+            let copy_len = name_wide.len().min(max_len);
+            fd.cFileName[..copy_len].copy_from_slice(&name_wide[..copy_len]);
         }
         let bind_data: IFileSystemBindData = FileSystemBindData(Mutex::new(fd)).into();
         // SAFETY: CreateBindCtx and RegisterObjectParam create a standard Win32 bind context.
-        unsafe {
-            let ctx: IBindCtx = CreateBindCtx(0)?;
-            ctx.RegisterObjectParam(STR_FILE_SYS_BIND_DATA, &bind_data)?;
-            SHCreateItemFromParsingName(&wide, &ctx)
+        let ctx: IBindCtx = unsafe { CreateBindCtx(0)? };
+        // SAFETY: registering IFileSystemBindData on the newly created bind context.
+        unsafe { ctx.RegisterObjectParam(STR_FILE_SYS_BIND_DATA, &bind_data)? };
+        // SAFETY: SHCreateItemFromParsingName with bind context supports non-existent NTFS paths.
+        if let Ok(item) = unsafe { SHCreateItemFromParsingName::<_, _, IShellItem>(&wide, &ctx) } {
+            return Ok(item);
         }
+        // Fallback for virtual/cloud drives (DriveFS/WinFsp) where parsing a missing child fails.
+        if let (Some(parent), Some(name)) = (path.parent(), path.file_name()) {
+            let parent_wide = HSTRING::from(parent.as_os_str());
+            let name_wide = HSTRING::from(name);
+            // SAFETY: resolving existing parent IShellItem then creating relative child item.
+            if let Ok(parent_item) =
+                unsafe { SHCreateItemFromParsingName::<_, _, IShellItem>(&parent_wide, None) }
+            {
+                return unsafe { SHCreateItemFromRelativeName(&parent_item, &name_wide, &ctx) };
+            }
+        }
+        // SAFETY: return original parsing error for diagnostics.
+        unsafe { SHCreateItemFromParsingName(&wide, &ctx) }
     }
 
     fn current_dll_dir() -> Option<PathBuf> {
@@ -392,16 +495,19 @@ mod win {
                     extensions: parse_filter_extensions(spec),
                 })
                 .collect();
+            let (name_dir, clean_name) = split_initial_file_name(self.file_name.as_deref());
             BrowseDialogRequest {
                 mode: self.mode(),
                 title: self.title.clone(),
                 initial_dir: self
                     .initial_folder
                     .clone()
-                    .or_else(|| self.default_folder.clone()),
-                default_name: self.file_name.clone(),
+                    .or_else(|| self.default_folder.clone())
+                    .or(name_dir),
+                default_name: clean_name,
                 default_extension: self.default_extension.clone(),
                 filters,
+                filter_index: self.file_type_index.saturating_sub(1) as usize,
             }
         }
 
@@ -532,20 +638,17 @@ mod win {
                 Ok(reply) => {
                     return match reply.paths {
                         Some(mut paths) if !paths.is_empty() => {
+                            for p in &mut paths {
+                                *p = normalize_win_path(p);
+                            }
                             let sinks: Vec<IFileDialogEvents> = {
                                 let mut st = self.state.lock();
                                 st.selected_filter_index = reply.filter_index;
                                 if st.is_save
-                                    && let Some(ext) = st
-                                        .default_extension
-                                        .as_deref()
-                                        .map(|e| e.trim().trim_start_matches('.'))
-                                        .filter(|e| !e.is_empty())
+                                    && let Some(ext) = st.default_extension.as_deref()
                                 {
                                     for p in &mut paths {
-                                        if p.extension().is_none() {
-                                            p.set_extension(ext);
-                                        }
+                                        append_save_extension(p, ext);
                                     }
                                 }
                                 st.results = paths.clone();
@@ -563,7 +666,10 @@ mod win {
                                     }
                                 }
                             }
-                            diag_log("ShowResult", &format!("ok count={}", paths.len()));
+                            diag_log(
+                                "ShowResult",
+                                &format!("ok count={} first={:?}", paths.len(), paths.first()),
+                            );
                             Ok(())
                         }
                         _ => {
@@ -1170,7 +1276,8 @@ pub use win::{DllCanUnloadNow, DllGetClassObject};
 #[cfg(test)]
 mod tests {
     use super::{
-        BrowseDialogReply, BrowseDialogRequest, BrowseMode, FileFilter, parse_filter_extensions,
+        BrowseDialogReply, BrowseDialogRequest, BrowseMode, FileFilter, append_save_extension,
+        normalize_win_path_str, parse_filter_extensions, split_initial_file_name,
     };
     use std::path::PathBuf;
 
@@ -1185,6 +1292,72 @@ mod tests {
     }
 
     #[test]
+    fn splits_initial_file_name_paths() {
+        assert_eq!(split_initial_file_name(None), (None, None));
+        assert_eq!(split_initial_file_name(Some("  \"\"  ")), (None, None));
+        assert_eq!(
+            split_initial_file_name(Some("report.pdf")),
+            (None, Some("report.pdf".to_owned()))
+        );
+        assert_eq!(
+            split_initial_file_name(Some(r"D:\OldFolder\file.mp4")),
+            (
+                Some(PathBuf::from(r"D:\OldFolder")),
+                Some("file.mp4".to_owned())
+            )
+        );
+        assert_eq!(
+            split_initial_file_name(Some(r#"  "D:/Zalo/notes.txt"  "#)),
+            (Some(PathBuf::from("D:/Zalo")), Some("notes.txt".to_owned()))
+        );
+        assert_eq!(
+            split_initial_file_name(Some(r"D:\file.mp4")),
+            (Some(PathBuf::from(r"D:\")), Some("file.mp4".to_owned()))
+        );
+        assert_eq!(
+            split_initial_file_name(Some(r"D:\OldFolder\")),
+            (Some(PathBuf::from(r"D:\OldFolder")), None)
+        );
+    }
+
+    #[test]
+    fn normalizes_win_paths() {
+        assert_eq!(
+            normalize_win_path_str("D:/Docs/report.pdf "),
+            r"D:\Docs\report.pdf"
+        );
+        assert_eq!(
+            normalize_win_path_str(r"\\?\D:\Docs\report.pdf..."),
+            r"D:\Docs\report.pdf"
+        );
+        assert_eq!(
+            normalize_win_path_str(r"\\?\UNC\server\share\file.txt"),
+            r"\\server\share\file.txt"
+        );
+        let long = format!(r"\\?\D:\{}", "a".repeat(260));
+        assert_eq!(normalize_win_path_str(&long), long);
+        assert_eq!(normalize_win_path_str(r"D:\"), r"D:\");
+    }
+
+    #[test]
+    fn append_save_extension_preserves_dotted_names() {
+        let mut dotted = PathBuf::from("Bao_cao_28.12");
+        append_save_extension(&mut dotted, "pdf");
+        assert_eq!(dotted, PathBuf::from("Bao_cao_28.12.pdf"));
+
+        let mut signed = PathBuf::from("167.20261217_KH_ngay_23.12.2026_-_final-signed");
+        append_save_extension(&mut signed, ".pdf");
+        assert_eq!(
+            signed,
+            PathBuf::from("167.20261217_KH_ngay_23.12.2026_-_final-signed.pdf")
+        );
+
+        let mut real_ext = PathBuf::from("report.PDF");
+        append_save_extension(&mut real_ext, "docx");
+        assert_eq!(real_ext, PathBuf::from("report.PDF"));
+    }
+
+    #[test]
     fn request_and_reply_roundtrip() -> Result<(), serde_json::Error> {
         let req = BrowseDialogRequest {
             mode: BrowseMode::Save,
@@ -1196,11 +1369,13 @@ mod tests {
                 name: "PDF".to_owned(),
                 extensions: vec!["pdf".to_owned()],
             }],
+            filter_index: 2,
         };
         let json = serde_json::to_string(&req)?;
         let back: BrowseDialogRequest = serde_json::from_str(&json)?;
         assert_eq!(back.mode, BrowseMode::Save);
         assert_eq!(back.default_name.as_deref(), Some("doc.pdf"));
+        assert_eq!(back.filter_index, 2);
 
         let reply = BrowseDialogReply {
             paths: Some(vec![PathBuf::from(r"D:\Zalo\out.pdf")]),
