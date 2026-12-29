@@ -694,7 +694,7 @@ fn app_main(mut args: Args) {
                     if !replied_done.swap(true, std::sync::atomic::Ordering::SeqCst) {
                         crate::browse_dialog::write_stdout_reply(&reply);
                     }
-                    cx.quit();
+                    cx.defer(|cx| cx.quit());
                 }),
             );
             opened.is_some()

@@ -603,7 +603,7 @@ impl BrowseDialogFooter {
         };
         (self.on_done)(reply, cx);
         cx.emit(BrowseDialogEvent::Done);
-        window.remove_window();
+        window.defer(cx, |window, _| window.remove_window());
     }
 
     /// Selects `path` (e.g. from double-clicking a file in the list) and submits the dialog.

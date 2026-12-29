@@ -2,6 +2,13 @@
 
 由 `cargo xtask version` 從 `.changeset/` 的檔案產生；英文版是 [CHANGELOG.md](CHANGELOG.md)。
 
+## 0.13.31 (2026-12-29)
+
+### 修正
+
+- **修正 Brave／Chromium 下載無聲取消（`OnFileOk E_NOTIMPL`）**：改以原始 COM vtable 呼叫 `IFileDialogEvents::OnFileOk` 以檢查精確 `HRESULT` — 僅有 `S_FALSE`（`0x00000001`）視為拒絕，而 `S_OK` 與 `E_NOTIMPL`（`0x80004001`，Brave／Chromium／Edge 會回傳）現正常接受檔案而非回傳 `ERROR_CANCELLED`
+- **修正開啟檔案時的 `0xc0000409` 當機與跳出 Windows 檔案總管**：將 `--browse-dialog` 內的 `window.remove_window()` 與 `cx.quit()` 延後至事件分派結束後執行，並改為先解析 stdout JSON 回覆再檢查子程序結束代碼，避免結束階段異常丟失使用者選擇
+
 ## 0.13.30 (2026-12-29)
 
 ### 修正

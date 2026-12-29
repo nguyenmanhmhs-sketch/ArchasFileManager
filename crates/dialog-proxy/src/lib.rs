@@ -120,6 +120,39 @@ fn append_save_extension(target: &mut PathBuf, ext: &str) {
     target.as_mut_os_string().push(ext);
 }
 
+/// Microsoft's `IFileDialogEvents::OnFileOk` contract:
+/// - `S_OK` (`0x00000000`): file accepted.
+/// - `S_FALSE` (`0x00000001`): genuine veto.
+/// - `E_NOTIMPL` (`0x80004001`): handler does not implement validation (Brave/Chromium/Edge);
+///   must be treated as accepted, never as a veto.
+fn is_on_file_ok_veto(hr_code: i32) -> bool {
+    const HR_S_FALSE: i32 = 0x0000_0001;
+    hr_code == HR_S_FALSE
+}
+
+/// Parses `arke.exe --browse-dialog`'s stdout JSON before checking its exit code so a teardown
+/// crash (e.g. `0xc0000409`) after writing a valid reply never discards the user's pick.
+fn resolve_child_reply(
+    line: &str,
+    status_ok: bool,
+    status_desc: &str,
+) -> Result<(BrowseDialogReply, Option<String>), String> {
+    match serde_json::from_str::<BrowseDialogReply>(line.trim()) {
+        Ok(reply) => {
+            let warn = (!status_ok)
+                .then(|| format!("status={status_desc} has_paths={}", reply.paths.is_some()));
+            Ok((reply, warn))
+        }
+        Err(e) => {
+            if status_ok {
+                Err(format!("bad_json({e})"))
+            } else {
+                Err(format!("exit_status({status_desc})"))
+            }
+        }
+    }
+}
+
 fn parse_filter_extensions(spec: &str) -> Vec<String> {
     spec.split(';')
         .filter_map(|part| {
@@ -184,7 +217,8 @@ mod win {
 
     use super::{
         BrowseDialogReply, BrowseDialogRequest, BrowseMode, FileFilter, append_save_extension,
-        normalize_win_path_str, parse_filter_extensions, split_initial_file_name,
+        is_on_file_ok_veto, normalize_win_path_str, parse_filter_extensions, resolve_child_reply,
+        split_initial_file_name,
     };
 
     static DLL_REF_COUNT: AtomicUsize = AtomicUsize::new(0);
@@ -578,10 +612,12 @@ mod win {
             let _ = BufReader::new(stdout).read_line(&mut line);
         }
         let status = child.wait().map_err(|e| format!("wait_err({e})"))?;
-        if !status.success() {
-            return Err(format!("exit_status({status})"));
+        let status_desc = status.to_string();
+        let (reply, warn) = resolve_child_reply(&line, status.success(), &status_desc)?;
+        if let Some(detail) = warn {
+            diag_log("ChildExitAfterReply", &detail);
         }
-        serde_json::from_str::<BrowseDialogReply>(line.trim()).map_err(|e| format!("bad_json({e})"))
+        Ok(reply)
     }
 
     #[implement(
@@ -659,10 +695,23 @@ mod win {
                                 for sink in &sinks {
                                     // SAFETY: sink is a valid caller-supplied IFileDialogEvents.
                                     let _ = unsafe { sink.OnFolderChange(&dlg) };
-                                    // SAFETY: sink is a valid caller-supplied IFileDialogEvents.
-                                    if let Err(err) = unsafe { sink.OnFileOk(&dlg) } {
-                                        diag_log("OnFileOkVeto", &format!("{err:?}"));
+                                    // Call the raw vtable directly so we inspect the exact HRESULT:
+                                    // `windows-rs` turns `E_NOTIMPL` (returned by Brave/Chromium)
+                                    // into `Err` while treating `S_FALSE` (the real veto) as `Ok`.
+                                    // SAFETY: sink is a valid caller-supplied IFileDialogEvents
+                                    // and dlg is a valid IFileDialog.
+                                    let hr = unsafe {
+                                        (windows::core::Interface::vtable(sink).OnFileOk)(
+                                            windows::core::Interface::as_raw(sink),
+                                            windows::core::Interface::as_raw(&dlg),
+                                        )
+                                    };
+                                    if is_on_file_ok_veto(hr.0) {
+                                        diag_log("OnFileOkVeto", &format!("hr=0x{:08x}", hr.0));
                                         return Err(ERROR_CANCELLED.into());
+                                    }
+                                    if hr != S_OK && hr != E_NOTIMPL {
+                                        diag_log("OnFileOkErr", &format!("hr=0x{:08x}", hr.0));
                                     }
                                 }
                             }
@@ -1277,7 +1326,8 @@ pub use win::{DllCanUnloadNow, DllGetClassObject};
 mod tests {
     use super::{
         BrowseDialogReply, BrowseDialogRequest, BrowseMode, FileFilter, append_save_extension,
-        normalize_win_path_str, parse_filter_extensions, split_initial_file_name,
+        is_on_file_ok_veto, normalize_win_path_str, parse_filter_extensions, resolve_child_reply,
+        split_initial_file_name,
     };
     use std::path::PathBuf;
 
@@ -1384,6 +1434,39 @@ mod tests {
         let rjson = serde_json::to_string(&reply)?;
         let rback: BrowseDialogReply = serde_json::from_str(&rjson)?;
         assert_eq!(rback, reply);
+        Ok(())
+    }
+
+    #[test]
+    fn on_file_ok_veto_only_triggers_on_s_false() {
+        assert!(!is_on_file_ok_veto(0x0000_0000)); // S_OK
+        assert!(is_on_file_ok_veto(0x0000_0001)); // S_FALSE
+        assert!(!is_on_file_ok_veto(0x8000_4001_u32.cast_signed())); // E_NOTIMPL (Brave/Chromium)
+        assert!(!is_on_file_ok_veto(0x8000_4005_u32.cast_signed())); // E_FAIL
+    }
+
+    #[test]
+    fn resolve_child_reply_keeps_valid_json_on_teardown_crash() -> Result<(), String> {
+        let json = r#"{"paths":["D:\\Downloads\\test.pdf"],"filter_index":0}"#;
+        let (reply, warn) = resolve_child_reply(json, false, "exit code: 0xc0000409")?;
+        assert_eq!(
+            reply.paths,
+            Some(vec![PathBuf::from(r"D:\Downloads\test.pdf")])
+        );
+        assert!(warn.is_some());
+
+        let (reply_ok, warn_ok) = resolve_child_reply(json, true, "exit code: 0")?;
+        assert_eq!(reply_ok, reply);
+        assert!(warn_ok.is_none());
+
+        assert_eq!(
+            resolve_child_reply("", false, "exit code: 0xc0000409"),
+            Err("exit_status(exit code: 0xc0000409)".to_owned())
+        );
+        assert!(
+            resolve_child_reply("", true, "exit code: 0")
+                .is_err_and(|e| e.starts_with("bad_json("))
+        );
         Ok(())
     }
 }

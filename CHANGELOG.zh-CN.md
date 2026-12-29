@@ -2,6 +2,13 @@
 
 由 `cargo xtask version` 根据 `.changeset/` 中的文件生成；英文版是 [CHANGELOG.md](CHANGELOG.md)。
 
+## 0.13.31 (2026-12-29)
+
+### 修复
+
+- **修复 Brave／Chromium 下载静默取消（`OnFileOk E_NOTIMPL`）**：改用原始 COM vtable 调用 `IFileDialogEvents::OnFileOk` 以检查精确 `HRESULT` — 仅 `S_FALSE`（`0x00000001`）视为否决，而 `S_OK` 与 `E_NOTIMPL`（`0x80004001`，Brave／Chromium／Edge 会返回）现正常接受文件而非返回 `ERROR_CANCELLED`
+- **修复打开文件时的 `0xc0000409` 崩溃与弹出 Windows 资源管理器**：将 `--browse-dialog` 中的 `window.remove_window()` 与 `cx.quit()` 延迟至事件分发结束后执行，并改为先解析 stdout JSON 回复再检查子进程退出码，避免退出阶段异常丢弃用户选择
+
 ## 0.13.30 (2026-12-29)
 
 ### 修复
