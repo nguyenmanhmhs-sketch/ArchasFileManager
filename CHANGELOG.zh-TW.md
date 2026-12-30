@@ -2,6 +2,12 @@
 
 由 `cargo xtask version` 從 `.changeset/` 的檔案產生；英文版是 [CHANGELOG.md](CHANGELOG.md)。
 
+## 0.13.32 (2026-12-30)
+
+### 修正
+
+- **修正 Microsoft Office 另存新檔格式錯誤（選 `PDF` 卻存成 `.pdf.docx`）**：在使用者變更 **存檔類型** 時，改於 `OnFileOk` 前透過原始 COM vtable 送出 `IFileDialogEvents::OnTypeChange`，雙向同步 `file_type_index` 與 `selected_filter_index`，切換篩選後不再附加舊的 `default_extension`，並於 `dialog-proxy.log` 記錄 `filter_index` 與 `OnTypeChange`
+
 ## 0.13.31 (2026-12-29)
 
 ### 修正

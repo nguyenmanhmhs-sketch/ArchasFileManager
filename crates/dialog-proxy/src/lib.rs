@@ -153,6 +153,16 @@ fn resolve_child_reply(
     }
 }
 
+/// Returns `true` when the user selected a different `Save as type` / `Files of type` entry than
+/// the dialog opened with, so hosts like Microsoft Word receive `IFileDialogEvents::OnTypeChange`.
+fn should_notify_type_change(initial_filter_index: usize, selected_filter_index: usize) -> bool {
+    initial_filter_index != selected_filter_index
+}
+
+fn filter_index_to_1based(idx: usize) -> u32 {
+    u32::try_from(idx.saturating_add(1)).unwrap_or(u32::MAX)
+}
+
 fn parse_filter_extensions(spec: &str) -> Vec<String> {
     spec.split(';')
         .filter_map(|part| {
@@ -217,7 +227,8 @@ mod win {
 
     use super::{
         BrowseDialogReply, BrowseDialogRequest, BrowseMode, FileFilter, append_save_extension,
-        is_on_file_ok_veto, normalize_win_path_str, parse_filter_extensions, resolve_child_reply,
+        filter_index_to_1based, is_on_file_ok_veto, normalize_win_path_str,
+        parse_filter_extensions, resolve_child_reply, should_notify_type_change,
         split_initial_file_name,
     };
 
@@ -660,14 +671,16 @@ mod win {
                 st.fallback_inner = None;
                 st.to_request()
             };
+            let initial_filter_index = req.filter_index;
             diag_log(
                 "Show",
                 &format!(
-                    "mode={:?} initial_dir={:?} default_name={:?} filters={}",
+                    "mode={:?} initial_dir={:?} default_name={:?} filters={} filter_index={}",
                     req.mode,
                     req.initial_dir,
                     req.default_name,
-                    req.filters.len()
+                    req.filters.len(),
+                    req.filter_index
                 ),
             );
             match run_arke_browse_dialog(&req) {
@@ -677,10 +690,14 @@ mod win {
                             for p in &mut paths {
                                 *p = normalize_win_path(p);
                             }
+                            let type_changed =
+                                should_notify_type_change(initial_filter_index, reply.filter_index);
                             let sinks: Vec<IFileDialogEvents> = {
                                 let mut st = self.state.lock();
                                 st.selected_filter_index = reply.filter_index;
+                                st.file_type_index = filter_index_to_1based(reply.filter_index);
                                 if st.is_save
+                                    && !type_changed
                                     && let Some(ext) = st.default_extension.as_deref()
                                 {
                                     for p in &mut paths {
@@ -695,6 +712,27 @@ mod win {
                                 for sink in &sinks {
                                     // SAFETY: sink is a valid caller-supplied IFileDialogEvents.
                                     let _ = unsafe { sink.OnFolderChange(&dlg) };
+                                    if type_changed {
+                                        // Notify hosts like Microsoft Word/Excel/PowerPoint when
+                                        // the user changed "Save as type" (e.g. DOCX -> PDF);
+                                        // without `OnTypeChange`, Office keeps its initial export
+                                        // format and appends `.docx` onto `.pdf` filenames.
+                                        // SAFETY: sink is a valid caller-supplied
+                                        // IFileDialogEvents and dlg is a valid IFileDialog.
+                                        let hr = unsafe {
+                                            (windows::core::Interface::vtable(sink).OnTypeChange)(
+                                                windows::core::Interface::as_raw(sink),
+                                                windows::core::Interface::as_raw(&dlg),
+                                            )
+                                        };
+                                        diag_log(
+                                            "OnTypeChange",
+                                            &format!(
+                                                "old={initial_filter_index} new={} hr=0x{:08x}",
+                                                reply.filter_index, hr.0
+                                            ),
+                                        );
+                                    }
                                     // Call the raw vtable directly so we inspect the exact HRESULT:
                                     // `windows-rs` turns `E_NOTIMPL` (returned by Brave/Chromium)
                                     // into `Err` while treating `S_FALSE` (the real veto) as `Ok`.
@@ -717,12 +755,20 @@ mod win {
                             }
                             diag_log(
                                 "ShowResult",
-                                &format!("ok count={} first={:?}", paths.len(), paths.first()),
+                                &format!(
+                                    "ok count={} filter_index={} first={:?}",
+                                    paths.len(),
+                                    reply.filter_index,
+                                    paths.first()
+                                ),
                             );
                             Ok(())
                         }
                         _ => {
-                            self.state.lock().selected_filter_index = reply.filter_index;
+                            let mut st = self.state.lock();
+                            st.selected_filter_index = reply.filter_index;
+                            st.file_type_index = filter_index_to_1based(reply.filter_index);
+                            drop(st);
                             diag_log("ShowResult", "cancelled");
                             Err(ERROR_CANCELLED.into())
                         }
@@ -768,7 +814,9 @@ mod win {
         }
 
         fn SetFileTypeIndex(&self, ifiletype: u32) -> windows::core::Result<()> {
-            self.state.lock().file_type_index = ifiletype;
+            let mut st = self.state.lock();
+            st.file_type_index = ifiletype;
+            st.selected_filter_index = ifiletype.saturating_sub(1) as usize;
             Ok(())
         }
 
@@ -778,7 +826,7 @@ mod win {
                 // SAFETY: inner is a valid native IFileDialog.
                 return unsafe { inner.GetFileTypeIndex() };
             }
-            Ok((st.selected_filter_index + 1) as u32)
+            Ok(filter_index_to_1based(st.selected_filter_index))
         }
 
         fn Advise(&self, pfde: Ref<'_, IFileDialogEvents>) -> windows::core::Result<u32> {
@@ -1326,7 +1374,8 @@ pub use win::{DllCanUnloadNow, DllGetClassObject};
 mod tests {
     use super::{
         BrowseDialogReply, BrowseDialogRequest, BrowseMode, FileFilter, append_save_extension,
-        is_on_file_ok_veto, normalize_win_path_str, parse_filter_extensions, resolve_child_reply,
+        filter_index_to_1based, is_on_file_ok_veto, normalize_win_path_str,
+        parse_filter_extensions, resolve_child_reply, should_notify_type_change,
         split_initial_file_name,
     };
     use std::path::PathBuf;
@@ -1468,5 +1517,14 @@ mod tests {
                 .is_err_and(|e| e.starts_with("bad_json("))
         );
         Ok(())
+    }
+
+    #[test]
+    fn type_change_and_1based_filter_index() {
+        assert!(!should_notify_type_change(0, 0));
+        assert!(should_notify_type_change(0, 12));
+        assert_eq!(filter_index_to_1based(0), 1);
+        assert_eq!(filter_index_to_1based(12), 13);
+        assert_eq!(filter_index_to_1based(usize::MAX), u32::MAX);
     }
 }
