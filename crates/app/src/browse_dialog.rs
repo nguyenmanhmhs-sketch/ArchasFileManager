@@ -75,10 +75,6 @@ impl FileFilter {
             .find(|e| !e.is_empty() && *e != "*")
     }
 
-    #[cfg_attr(
-        not(test),
-        expect(dead_code, reason = "used by tests and upcoming list filtering")
-    )]
     pub(crate) fn matches(&self, path: &Path, is_dir: bool) -> bool {
         if is_dir || self.extensions.is_empty() || self.extensions.iter().any(|e| e == "*") {
             return true;
@@ -172,6 +168,72 @@ pub(crate) fn apply_save_extension(
         target.as_mut_os_string().push(".");
         target.as_mut_os_string().push(ext);
     }
+}
+
+/// Replaces a trailing extension on `name` with `new_ext` only when the current extension matches
+/// `default_ext` or a concrete (non-wildcard) entry in `filters`. Preserves directory prefixes and
+/// dotted stems (e.g. `Bao_cao_28.12` stays untouched).
+fn replace_known_filter_extension(
+    name: &str,
+    filters: &[FileFilter],
+    default_ext: Option<&str>,
+    new_ext: &str,
+) -> String {
+    let new_ext = new_ext.trim().trim_start_matches('.');
+    if new_ext.is_empty() || new_ext == "*" {
+        return name.to_owned();
+    }
+    let Some(cur_ext) = Path::new(name).extension().and_then(|e| e.to_str()) else {
+        return name.to_owned();
+    };
+    if cur_ext.eq_ignore_ascii_case(new_ext) {
+        return name.to_owned();
+    }
+    let matches_default = default_ext
+        .map(|e| e.trim().trim_start_matches('.'))
+        .filter(|e| !e.is_empty() && *e != "*")
+        .is_some_and(|e| e.eq_ignore_ascii_case(cur_ext));
+    let matches_filter = filters.iter().any(|f| {
+        f.extensions.iter().any(|e| {
+            let bare = e.trim().trim_start_matches('.');
+            !bare.is_empty() && bare != "*" && bare.eq_ignore_ascii_case(cur_ext)
+        })
+    });
+    if !(matches_default || matches_filter) {
+        return name.to_owned();
+    }
+    let prefix_len = name.len().saturating_sub(cur_ext.len());
+    if prefix_len == 0 || name.as_bytes()[prefix_len - 1] != b'.' {
+        return name.to_owned();
+    }
+    format!("{}{new_ext}", &name[..prefix_len])
+}
+
+/// When a Save path explicitly carries an extension that does not match the active filter (e.g.
+/// user typed `.docx` while `Save as type` is `*.doc`), returns the first concrete filter index
+/// matching that extension so the host exports the matching binary format.
+pub(crate) fn match_filter_by_extension(
+    path: &Path,
+    filters: &[FileFilter],
+    current_index: usize,
+) -> Option<usize> {
+    if filters
+        .get(current_index)
+        .is_some_and(|f| f.matches(path, false))
+    {
+        return None;
+    }
+    let ext = path.extension().and_then(|e| e.to_str())?;
+    filters
+        .iter()
+        .position(|f| {
+            !f.extensions.is_empty()
+                && !f.extensions.iter().any(|e| e == "*")
+                && f.extensions
+                    .iter()
+                    .any(|e| e.trim_start_matches('.').eq_ignore_ascii_case(ext))
+        })
+        .filter(|&ix| ix != current_index)
 }
 
 /// Resolves the final path(s) from `current_dir`, typed `file_name`, `selected` items, and active
@@ -498,8 +560,21 @@ impl BrowseDialogFooter {
                 && let Some(name) = single.file_name().and_then(|n| n.to_str())
             {
                 self.last_revealed = None;
+                let text = if matches!(self.request.mode, BrowseMode::Save)
+                    && let Some(active_ext) =
+                        self.active_filter().and_then(FileFilter::default_extension)
+                {
+                    replace_known_filter_extension(
+                        name,
+                        &self.request.filters,
+                        self.request.default_extension.as_deref(),
+                        active_ext,
+                    )
+                } else {
+                    name.to_owned()
+                };
                 self.name_input
-                    .update(cx, |input, cx| input.set_text(name, cx));
+                    .update(cx, |input, cx| input.set_text(&text, cx));
             }
             if cleared_overwrite {
                 cx.notify();
@@ -519,6 +594,22 @@ impl BrowseDialogFooter {
     fn select_filter(&mut self, ix: usize, cx: &mut Context<Self>) {
         if ix < self.request.filters.len() {
             self.filter_index = ix;
+        }
+        if matches!(self.request.mode, BrowseMode::Save)
+            && let Some(new_ext) = self.active_filter().and_then(FileFilter::default_extension)
+        {
+            let current = self.name_input.read(cx).text().to_owned();
+            let updated = replace_known_filter_extension(
+                &current,
+                &self.request.filters,
+                self.request.default_extension.as_deref(),
+                new_ext,
+            );
+            if updated != current {
+                self.name_input
+                    .update(cx, |input, cx| input.set_text(&updated, cx));
+                self.confirm_overwrite = None;
+            }
         }
         self.filter_menu_open = false;
         cx.notify();
@@ -674,6 +765,11 @@ impl BrowseDialogFooter {
         if matches!(self.request.mode, BrowseMode::Save)
             && let Some(target) = paths.first_mut()
         {
+            if let Some(matched_ix) =
+                match_filter_by_extension(target, &self.request.filters, self.filter_index)
+            {
+                self.filter_index = matched_ix;
+            }
             apply_save_extension(
                 target,
                 self.active_filter(),
@@ -1179,5 +1275,97 @@ mod tests {
         let mut no_ext_all = PathBuf::from("notes");
         apply_save_extension(&mut no_ext_all, Some(&all), Some("pdf"));
         assert_eq!(no_ext_all, PathBuf::from("notes.pdf"));
+    }
+
+    #[test]
+    fn replace_known_filter_extension_syncs_save_name() {
+        let filters = vec![
+            FileFilter {
+                name: "Word Document (*.docx)".into(),
+                extensions: vec!["docx".into()],
+            },
+            FileFilter {
+                name: "Word 97-2003 Document (*.doc)".into(),
+                extensions: vec!["doc".into()],
+            },
+            FileFilter {
+                name: "PDF (*.pdf)".into(),
+                extensions: vec!["pdf".into()],
+            },
+        ];
+
+        assert_eq!(
+            replace_known_filter_extension("Report.docx", &filters, Some("docx"), "pdf"),
+            "Report.pdf"
+        );
+        assert_eq!(
+            replace_known_filter_extension(
+                "Dang Minh Khoa's Confirmation Letter.docx",
+                &filters,
+                Some("doc"),
+                "doc"
+            ),
+            "Dang Minh Khoa's Confirmation Letter.doc"
+        );
+        assert_eq!(
+            replace_known_filter_extension("Bao_cao_28.12", &filters, Some("docx"), "pdf"),
+            "Bao_cao_28.12"
+        );
+        assert_eq!(
+            replace_known_filter_extension(
+                r"D:\Work\Report.v2.DOCX",
+                &filters,
+                Some("docx"),
+                "pdf"
+            ),
+            r"D:\Work\Report.v2.pdf"
+        );
+        assert_eq!(
+            replace_known_filter_extension("Report.docx", &filters, Some("docx"), "*"),
+            "Report.docx"
+        );
+    }
+
+    #[test]
+    fn match_filter_by_extension_switches_index_on_explicit_type() {
+        let filters = vec![
+            FileFilter {
+                name: "Word Document (*.docx)".into(),
+                extensions: vec!["docx".into()],
+            },
+            FileFilter {
+                name: "All Files (*.*)".into(),
+                extensions: vec!["*".into()],
+            },
+            FileFilter {
+                name: "Word 97-2003 Document (*.doc)".into(),
+                extensions: vec!["doc".into()],
+            },
+            FileFilter {
+                name: "PDF (*.pdf)".into(),
+                extensions: vec!["pdf".into()],
+            },
+        ];
+
+        assert_eq!(
+            match_filter_by_extension(Path::new("Letter.docx"), &filters, 2),
+            Some(0)
+        );
+        assert_eq!(
+            match_filter_by_extension(Path::new("Letter.PDF"), &filters, 0),
+            Some(3)
+        );
+        assert_eq!(
+            match_filter_by_extension(Path::new("Letter.docx"), &filters, 0),
+            None
+        );
+        assert_eq!(
+            match_filter_by_extension(Path::new("Letter.docx"), &filters, 1),
+            None
+        );
+        assert_eq!(
+            match_filter_by_extension(Path::new("Letter.xyz"), &filters, 2),
+            None
+        );
     }
 }

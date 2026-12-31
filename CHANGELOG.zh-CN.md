@@ -2,6 +2,12 @@
 
 由 `cargo xtask version` 根据 `.changeset/` 中的文件生成；英文版是 [CHANGELOG.md](CHANGELOG.md)。
 
+## 0.13.33 (2026-12-31)
+
+### 修复
+
+- **修复另存为扩展名与保存类型不一致（例如 Word 将 `.doc` 内容写入 `.docx`）**：在保存模式切换 **保存类型** 或点选列表中其他文件借用文件名时自动替换已知筛选扩展名，手动输入明确筛选扩展名时自动切换对应的 `filter_index`，并在 `dialog-proxy` 中于 `OnFileOk` 前始终发送 `IFileDialogEvents::OnTypeChange`（对齐原生 `comdlg32.dll`），同时在 `Show` 中记录 `default_ext`
+
 ## 0.13.32 (2026-12-30)
 
 ### 修复

@@ -675,10 +675,11 @@ mod win {
             diag_log(
                 "Show",
                 &format!(
-                    "mode={:?} initial_dir={:?} default_name={:?} filters={} filter_index={}",
+                    "mode={:?} initial_dir={:?} default_name={:?} default_ext={:?} filters={} filter_index={}",
                     req.mode,
                     req.initial_dir,
                     req.default_name,
+                    req.default_extension,
                     req.filters.len(),
                     req.filter_index
                 ),
@@ -712,27 +713,25 @@ mod win {
                                 for sink in &sinks {
                                     // SAFETY: sink is a valid caller-supplied IFileDialogEvents.
                                     let _ = unsafe { sink.OnFolderChange(&dlg) };
-                                    if type_changed {
-                                        // Notify hosts like Microsoft Word/Excel/PowerPoint when
-                                        // the user changed "Save as type" (e.g. DOCX -> PDF);
-                                        // without `OnTypeChange`, Office keeps its initial export
-                                        // format and appends `.docx` onto `.pdf` filenames.
-                                        // SAFETY: sink is a valid caller-supplied
-                                        // IFileDialogEvents and dlg is a valid IFileDialog.
-                                        let hr = unsafe {
-                                            (windows::core::Interface::vtable(sink).OnTypeChange)(
-                                                windows::core::Interface::as_raw(sink),
-                                                windows::core::Interface::as_raw(&dlg),
-                                            )
-                                        };
-                                        diag_log(
-                                            "OnTypeChange",
-                                            &format!(
-                                                "old={initial_filter_index} new={} hr=0x{:08x}",
-                                                reply.filter_index, hr.0
-                                            ),
-                                        );
-                                    }
+                                    // Always notify hosts like Microsoft Word/Excel/PowerPoint
+                                    // before `OnFileOk` (matching native `comdlg32.dll`) so their
+                                    // internal export converter always syncs to `GetFileTypeIndex()`
+                                    // even if `SetFileTypeIndex` was never called or matched 1.
+                                    // SAFETY: sink is a valid caller-supplied
+                                    // IFileDialogEvents and dlg is a valid IFileDialog.
+                                    let hr = unsafe {
+                                        (windows::core::Interface::vtable(sink).OnTypeChange)(
+                                            windows::core::Interface::as_raw(sink),
+                                            windows::core::Interface::as_raw(&dlg),
+                                        )
+                                    };
+                                    diag_log(
+                                        "OnTypeChange",
+                                        &format!(
+                                            "initial={initial_filter_index} selected={} hr=0x{:08x}",
+                                            reply.filter_index, hr.0
+                                        ),
+                                    );
                                     // Call the raw vtable directly so we inspect the exact HRESULT:
                                     // `windows-rs` turns `E_NOTIMPL` (returned by Brave/Chromium)
                                     // into `Err` while treating `S_FALSE` (the real veto) as `Ok`.

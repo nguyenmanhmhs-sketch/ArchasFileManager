@@ -2,6 +2,12 @@
 
 由 `cargo xtask version` 從 `.changeset/` 的檔案產生；英文版是 [CHANGELOG.md](CHANGELOG.md)。
 
+## 0.13.33 (2026-12-31)
+
+### 修正
+
+- **修正另存新檔副檔名與存檔類型不一致（例如 Word 將 `.doc` 內容寫入 `.docx`）**：在儲存模式切換 **存檔類型** 或點選清單中其他檔案借用檔名時自動替換已知篩選副檔名，於手動輸入明確篩選副檔名時自動切換對應的 `filter_index`，並在 `dialog-proxy` 中於 `OnFileOk` 前一律送出 `IFileDialogEvents::OnTypeChange`（比照原生 `comdlg32.dll`），同時於 `Show` 紀錄 `default_ext`
+
 ## 0.13.32 (2026-12-30)
 
 ### 修正
